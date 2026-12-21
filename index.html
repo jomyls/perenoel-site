@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dictionnaire du père Noël</title>
+<meta name="claude:search" content="Tableau de badges qui fait parler le père Noël : on touche une situation (bonjour, cadeaux, lutins, rennes, au revoir…) et le père Noël dit une de ses répliques préenregistrées en français québécois. Un champ de recherche trouve le prénom de l'enfant parmi une liste de prénoms pour un « Joyeux Noël », de longs messages personnalisés et des répliques de distribution des cadeaux. Ressemble à une table de sons festive, rouge et vert, avec un grand panneau qui affiche la réplique en cours.">
+<script>
+/* Diagnostic : affiche les erreurs JavaScript à l'écran (Safari sur iPhone n'a pas de console visible) */
+window.onerror = function (msg, src, ligne) {
+  var d = document.getElementById('diag');
+  if (!d) { d = document.createElement('p'); d.id = 'diag'; d.setAttribute('style', 'background:#fff3c4;color:#3a2200;padding:8px 12px;margin:8px;border-radius:8px;font:13px monospace'); document.body.insertBefore(d, document.body.firstChild); }
+  d.textContent += 'Erreur : ' + msg + ' (ligne ' + ligne + ') ';
+};
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@500;700&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:#fbf7f2;--ink:#241414;--mute:#6d5552;--red:#b3122b;--red2:#8e0c21;--pine:#1f5c3d;--gold:#f2b632;
+--card:#fff;--line:#ead9d2;--h2:var(--red)}
+/* Couleurs sombres sans light-dark() : Safari ne le comprend qu'à partir de 17.5 */
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#14090b;--ink:#f6ece6;--mute:#c9b3ad;--red2:#6e0a1a;--pine:#2f8a5c;--card:#22121a;--line:#3a2228;--h2:#ff6b7f}}
+:root[data-theme=dark]{--bg:#14090b;--ink:#f6ece6;--mute:#c9b3ad;--red2:#6e0a1a;--pine:#2f8a5c;--card:#22121a;--line:#3a2228;--h2:#ff6b7f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:300px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:hidden;overflow-x:clip}
+h1,h2{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;margin:0}
+header{padding-bottom:12px!important;background:radial-gradient(circle at 80% -20%,#d8233f 0,var(--red) 45%,var(--red2) 100%);color:#fff;padding:20px 16px 22px;position:relative;overflow:hidden}
+header::after{content:"";position:absolute;top:0;right:0;bottom:0;left:0;background:radial-gradient(2px 2px at 12% 30%,#fff9 50%,transparent),radial-gradient(2px 2px at 30% 70%,#fff7 50%,transparent),radial-gradient(3px 3px at 55% 20%,#fff8 50%,transparent),radial-gradient(2px 2px at 72% 60%,#fff6 50%,transparent),radial-gradient(3px 3px at 90% 35%,#fff7 50%,transparent),radial-gradient(2px 2px at 45% 88%,#fff6 50%,transparent);pointer-events:none}
+.wrap{max-width:1000px;margin:0 auto}
+h1{font-size:clamp(30px,7vw,46px);font-weight:800}
+header p{margin:4px 0 14px;opacity:.9}
+form{position:relative;z-index:1;max-width:520px}
+label{display:block;font-weight:700;font-size:14px;margin-bottom:4px}
+input[type=search]{width:100%;font:600 17px Nunito,sans-serif;padding:12px 16px;border-radius:14px;border:2px solid #ffffff66;background:#fff;color:#241414}
+input[type=search]:focus{outline:3px solid var(--gold);outline-offset:1px}
+.sugg{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.sugg button{font:700 15px Nunito,sans-serif;min-height:40px;padding:6px 14px;border-radius:99px;border:0;background:#fff;color:var(--red2);cursor:pointer}
+.sugg button.alt{background:transparent;color:#fff;border:1.5px solid #ffffff99}
+.sugg p{margin:0;font-size:14px;opacity:.95;width:100%}
+.msgs{font-size:13px;font-weight:700;margin-top:10px;opacity:.9}
+.say{max-height:46vh;overflow-y:auto}
+.stage{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;background:#ffffff1a;border:1px solid #ffffff33;border-radius:22px;padding:14px;position:relative;z-index:1}
+.santa{width:clamp(84px,22vw,120px);height:clamp(84px,22vw,120px)}
+.santa .mouth{transform-origin:60px 78px;transition:transform .12s}
+.talk .santa .mouth{animation:talk .28s infinite alternate}
+@keyframes talk{to{transform:scaleY(1.9)}}
+.say{min-height:4.6em}
+.stage{padding:10px}
+.santa{width:clamp(64px,18vw,100px);height:clamp(64px,18vw,100px)}
+.say .sit{font-size:13px;text-transform:none;opacity:.85;font-weight:700}
+.say q{display:block;font-size:clamp(17px,4.4vw,21px);font-weight:700;quotes:"« " " »";margin-top:2px}
+.say .ex{font-size:13px;opacity:.8;margin-top:6px}
+.pick{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.pick button{font:700 14px Nunito,sans-serif;min-height:36px;min-width:44px;border-radius:99px;border:1px solid #ffffff66;background:transparent;color:#fff;padding:0 12px;cursor:pointer}
+.pick button[aria-current=true]{background:var(--gold);border-color:var(--gold);color:#3a2200}
+main{padding:8px 16px 40px}
+.saisie .bar{position:relative!important}
+.bar{position:-webkit-sticky;position:sticky;top:0;z-index:2;background:var(--red2);color:#fff;padding:10px 16px 0;box-shadow:0 6px 16px #0003}
+nav{display:flex;gap:8px;overflow-x:auto;padding:10px 0;scrollbar-width:none}
+nav a{flex:none;font:700 14px Nunito,sans-serif;color:#fff;text-decoration:none;border:1.5px solid #ffffff80;border-radius:99px;padding:7px 14px}
+section{padding-top:14px}
+h2{font-size:24px;font-weight:800;color:var(--red);display:flex;align-items:baseline;gap:8px}
+h2 small{font:600 13px Nunito,sans-serif;color:var(--mute)}
+h2{color:var(--h2)}
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.badges button{font:700 15px Nunito,sans-serif;min-height:44px;padding:8px 16px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:8px;box-shadow:0 2px 0 var(--line)}
+.badges button:hover{border-color:var(--pine)}
+.badges button.on{background:var(--pine);border-color:var(--pine);color:#fff;box-shadow:0 2px 0 #0f3322}
+.badges .n{font-size:12px;font-weight:700;opacity:.6}
+button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.foot{color:var(--mute);font-size:13px;margin-top:28px;border-top:1px solid var(--line);padding-top:12px}
+.foot a{color:inherit}
+@media (prefers-reduced-motion:reduce){.talk .santa .mouth{animation:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>Dictionnaire du père Noël</h1>
+    <p>Tape le prénom de l'enfant, ou touche une situation : le père Noël répond.</p>
+    <form id="pf" role="search" autocomplete="off">
+      <label for="prenom">Prénom de l'enfant</label>
+      <input id="prenom" name="prenom" type="search" placeholder="Ex. Amandine, Mathieu…" enterkeyhint="search" spellcheck="false">
+      <div id="sugg" class="sugg" aria-live="polite"></div>
+    </form>
+  </div>
+</header>
+<div class="bar"><div class="wrap">
+    <div class="stage" id="stage" aria-live="polite">
+      <svg class="santa" viewBox="0 0 120 120" aria-hidden="true">
+        <circle cx="60" cy="60" r="58" fill="#ffffff22"/>
+        <path d="M22 52 Q60 -8 98 52 Z" fill="#d8233f"/><path d="M90 40 q18 -6 16 18" stroke="#d8233f" stroke-width="10" fill="none" stroke-linecap="round"/>
+        <circle cx="106" cy="62" r="8" fill="#fff"/>
+        <rect x="18" y="46" width="84" height="14" rx="7" fill="#fff"/>
+        <ellipse cx="60" cy="68" rx="28" ry="22" fill="#f4c7a8"/>
+        <circle cx="49" cy="64" r="3.2" fill="#2a1a14"/><circle cx="71" cy="64" r="3.2" fill="#2a1a14"/>
+        <circle cx="60" cy="72" r="5" fill="#e88f80"/>
+        <path d="M30 72 Q32 112 60 114 Q88 112 90 72 Q78 84 60 84 Q42 84 30 72Z" fill="#fff"/>
+        <ellipse class="mouth" cx="60" cy="78" rx="7" ry="2.6" fill="#7a1222"/>
+        <path d="M44 80 q8 -6 16 -2 q8 -4 16 2" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/>
+      </svg>
+      <div class="say" id="say">
+        <div class="sit">Prêt</div>
+        <q>Ho! Ho! Ho! Touche un badge pour m'entendre.</q>
+      </div>
+    </div>
+    <nav id="nav" aria-label="Catégories"></nav>
+  </div></div>
+<main class="wrap">
+  <div id="cats"><p>Chargement du dictionnaire…</p></div>
+  <p class="foot">Voix : synthèse Windows « Claude » (fr-CA), grave et légèrement rauque, accordée sur le rire. Rire : « SantaClaus_HoHoHo » de Bollenator, rendu plus grave, <a href="https://freesound.org/people/Bollenator/sounds/325180/">Freesound</a>, licence CC0. Prototype de test, sans reconnaissance vocale.</p>
+</main>
+<script>
+// Variables globales en var : l'ancien Safari de l'iPhone ne retrouve pas les const/let ni les variables
+// d'une fonction englobante quand une fonction est rappelée plus tard (TJ-313)
+  var cible = e => e.target.nodeType === 1 ? e.target : e.target.parentElement;
+  var esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  var stage = document.getElementById('stage'), say = document.getElementById('say');
+  var audio = null, last = {}, sits = {}, current = null;
+
+  function jouer(src) {
+    if (audio) { audio.pause(); audio = null; }
+    audio = new Audio(src);
+    var stop = () => stage.classList.remove('talk');
+    audio.addEventListener('playing', () => stage.classList.add('talk'));
+    audio.addEventListener('ended', stop); audio.addEventListener('pause', stop);
+    audio.addEventListener('error', () => { stop(); window.onerror('son illisible (code ' + (audio.error && audio.error.code) + ') : ' + src, '', 0); });
+    var essai = audio.play();
+    if (essai && essai.catch) essai.catch(err => { stop(); if (err && err.name === 'AbortError') return; window.onerror('son refusé : ' + (err && err.name) + ' ' + (err && err.message), '', 0); });
+  }
+
+  function play(id, i) {
+    var s = sits[id]; if (!s) return;
+    if (i == null) {
+      var n = s.repliques.length;
+      i = Math.floor(Math.random() * n);
+      if (n > 1 && i === last[id]) i = (i + 1) % n;
+    }
+    last[id] = i;
+    if (audio) { audio.pause(); audio = null; }
+    document.querySelectorAll('.badges .on').forEach(b => b.classList.remove('on'));
+    var actif = document.querySelector(`[data-id="${id}"]`); if (actif) actif.classList.add('on');
+    current = id; nomChoisi = null;
+    var r = s.repliques[i];
+    say.innerHTML = `<div class="sit">${esc(s.cat)} · ${esc(s.label)}</div><q>${esc(r.texte)}</q>
+      <div class="ex">L'enfant dit : ${s.exemples.map(esc).join(' · ')}</div>
+      <div class="pick" role="group" aria-label="Choisir la réplique">${s.repliques.map((_, k) =>
+        `<button type="button" data-k="${k}" aria-current="${k === i}">Réplique ${k + 1}</button>`).join('')}</div>`;
+    jouer(`audio/${encodeURIComponent(id)}-${i + 1}.mp3`);
+  }
+
+  // Prénoms : Banque de prénoms de Retraite Québec (CC-BY 4.0)
+  var norm = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim().replace(/[\s-]+/g, '-');
+  var champ = document.getElementById('prenom'), sugg = document.getElementById('sugg');
+  var prenoms = [], messages = [], nomChoisi = null;
+  // Remplit un message : {nom}, {Nom} en début de phrase, [masculin|féminin] selon le genre
+  var remplir = (t, p) => t.split('{Nom}').join(p.nom[0].toUpperCase() + p.nom.slice(1)).split('{nom}').join(p.nom)
+    .replace(/\[([^|\]]*)\|([^\]]*)\]/g, (_, m, f) => p.genre === 'f' ? f : m);
+  var GROUPES = [['messages', 'Messages pour'], ['cadeaux', 'Distribution des cadeaux pour']];
+  var boutonsMessages = (p, actif) => GROUPES.map(([g, titre]) => {
+    var liste = messages.filter(m => (m.groupe || 'messages') === g && !(m.prenomsSeulement && p.generique));
+    return liste.length ? `<div class="msgs">${titre} ${esc(p.nom)} :</div>
+      <div class="pick" role="group" aria-label="${titre} ${esc(p.nom)}">${liste.map(m =>
+        `<button type="button" data-m="${esc(m.id)}" aria-current="${m.id === actif}">${esc(m.label)}</button>`).join('')}</div>` : '';
+  }).join('');
+  function direNom(p) {
+    document.querySelectorAll('.badges .on').forEach(b => b.classList.remove('on'));
+    current = null; nomChoisi = p;
+    var quoi = p.generique ? 'pas dans la liste' : (p.genre === 'f' ? 'fille' : 'garçon');
+    say.innerHTML = `<div class="sit">Prénom · ${quoi}</div><q>Ho! Ho! Ho! Joyeux Noël, ${esc(p.nom)}!</q>${boutonsMessages(p)}`;
+    jouer(`audio/prenoms/${encodeURIComponent(p.id)}.mp3`);
+  }
+  function direMessage(id) {
+    var p = nomChoisi, m = messages.find(x => x.id === id);
+    if (!p || !m) return;
+    var texte = (m.rire ? 'Ho! Ho! Ho! ' : '') + remplir(m.texte, p) + (m.rireFin ? ' Ho! Ho! Ho!' : '');
+    say.innerHTML = `<div class="sit">Message pour ${esc(p.nom)} · ${esc(m.label)}</div><q>${esc(texte)}</q>${boutonsMessages(p, m.id)}`;
+    jouer(`audio/messages/${encodeURIComponent(p.id)}-${encodeURIComponent(m.id)}.mp3`);
+  }
+  function chercher() {
+    var q = norm(champ.value);
+    if (!q) { sugg.innerHTML = ''; return; }
+    var debut = prenoms.filter(p => !p.generique && p.cle.startsWith(q));
+    var dedans = prenoms.filter(p => !p.generique && !p.cle.startsWith(q) && p.cle.includes(q));
+    var res = debut.concat(dedans).slice(0, 8);
+    sugg.innerHTML = res.length
+      ? res.map(p => `<button type="button" data-p="${esc(p.id)}">${esc(p.nom)}</button>`).join('')
+      : `<p>Ce prénom n'est pas dans la liste. Le père Noël peut dire :</p>
+         <button type="button" class="alt" data-p="mon-grand">« mon grand »</button>
+         <button type="button" class="alt" data-p="ma-belle">« ma belle »</button>`;
+  }
+  champ.addEventListener('input', chercher);
+  champ.addEventListener('keyup', chercher);
+  // iPhone : clavier ouvert, le panneau fixe peut recouvrir les suggestions ; on le libère pendant la saisie
+  champ.addEventListener('focus', () => document.body.classList.add('saisie'));
+  champ.addEventListener('blur', () => setTimeout(() => document.body.classList.remove('saisie'), 300));
+  document.getElementById('pf').addEventListener('submit', e => {
+    e.preventDefault();
+    var b = sugg.querySelector('button'); if (b) b.click();
+  });
+  sugg.addEventListener('click', e => {
+    var b = cible(e).closest('button[data-p]');
+    var p = b && prenoms.find(x => x.id === b.dataset.p);
+    if (p) { champ.blur(); direNom(p); }
+  });
+  fetch('messages.json').then(r => r.json()).then(d => { messages = d.messages; }).catch(() => {});
+  fetch('prenoms.json').then(r => r.json()).then(l => {
+    prenoms = l.map(p => Object.assign({}, p, { cle: norm(p.nom) }));
+    champ.placeholder = `Ex. ${l.filter(p => !p.generique).slice(0, 2).map(p => p.nom).join(', ')}…`;
+    chercher();
+  }).catch(err => { champ.placeholder = 'Liste de prénoms indisponible'; window.onerror('prénoms : ' + err, '', 0); });
+
+  say.addEventListener('click', e => {
+    var b = cible(e).closest('button[data-k]');
+    if (b && current) play(current, +b.dataset.k);
+    var m = cible(e).closest('button[data-m]');
+    if (m) direMessage(m.dataset.m);
+  });
+
+  fetch('dictionnaire.json').then(r => r.json()).then(d => {
+    document.getElementById('nav').innerHTML = d.categories.map(c =>
+      `<a href="#${esc(c.id)}">${esc(c.label)}</a>`).join('');
+    document.getElementById('cats').innerHTML = d.categories.map(c => {
+      c.situations.forEach(s => sits[s.id] = Object.assign({}, s, { cat: c.label }));
+      return `<section id="${esc(c.id)}"><h2>${esc(c.label)} <small>${c.situations.length} situations</small></h2>
+        <div class="badges">${c.situations.map(s =>
+          `<button type="button" data-id="${esc(s.id)}">${esc(s.label)} <span class="n">${s.repliques.length}</span></button>`).join('')}</div></section>`;
+    }).join('');
+    document.getElementById('cats').addEventListener('click', e => {
+      var b = cible(e).closest('button[data-id]');
+      if (b) play(b.dataset.id);
+    });
+    addEventListener('claude:export', e => e.detail.setRows('#cats', Object.values(sits).flatMap(s =>
+      s.repliques.map((r, k) => ({ 'Catégorie': s.cat, 'Situation': s.label, 'Réplique': `${k + 1}. ${r.texte}`, 'L\'enfant dit': s.exemples.join(' · ') })))));
+  }).catch(() => {
+    document.getElementById('cats').innerHTML = '<p>Le dictionnaire n\'a pas pu être chargé.</p>';
+  });
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>

@@ -1,0 +1,54 @@
+[
+{
+"id": "amandine",
+"nom": "Amandine",
+"genre": "f"
+},
+{
+"id": "camille",
+"nom": "Camille",
+"genre": "f"
+},
+{
+"id": "adele",
+"nom": "Adèle",
+"genre": "f"
+},
+{
+"id": "marie-noelle",
+"nom": "Marie-Noëlle",
+"genre": "f"
+},
+{
+"id": "mathieu",
+"nom": "Mathieu",
+"genre": "g"
+},
+{
+"id": "melissa",
+"nom": "Mélissa",
+"genre": "f"
+},
+{
+"id": "jean-yves",
+"nom": "Jean-Yves",
+"genre": "g"
+},
+{
+"id": "vivianne",
+"nom": "Vivianne",
+"genre": "f"
+},
+{
+"id": "mon-grand",
+"nom": "mon grand",
+"genre": "g",
+"generique": true
+},
+{
+"id": "ma-belle",
+"nom": "ma belle",
+"genre": "f",
+"generique": true
+}
+]

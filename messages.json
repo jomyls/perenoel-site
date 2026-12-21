@@ -1,0 +1,73 @@
+{
+  "note": "Longs messages dits avec le prénom choisi. {nom} = prénom, {Nom} = prénom en début de phrase. [masculin|féminin] s'accorde selon le genre du prénom. rire = Ho Ho Ho au début ; rireFin = Ho Ho Ho à la fin. groupe = messages (longs messages) ou cadeaux (distribution des cadeaux). prenomsSeulement = pas pour « mon grand » / « ma belle ».",
+  "messages": [
+    {
+      "id": "appel",
+      "label": "L'appel du pôle Nord",
+      "rire": true,
+      "texte": "Allô, {nom}! C'est le père Noël qui t'appelle, directement du pôle Nord. Mes lutins m'ont tellement parlé de toi que je voulais t'entendre moi-même. Ici, la neige tombe à gros flocons, les rennes se reposent dans l'étable, et Mère Noël prépare des biscuits au chocolat. Mais aujourd'hui, la personne la plus importante pour moi, c'est toi, {nom}!",
+      "groupe": "messages"
+    },
+    {
+      "id": "sage",
+      "label": "Le grand livre des enfants sages",
+      "texte": "{Nom}, ce matin, j'ai ouvert mon grand livre doré. Et devine quoi? Ton nom est écrit en lettres brillantes, sur la page des enfants sages! Tu as été [gentil|gentille] avec ta famille, tu as aidé à la maison, et tu as un très grand cœur. Je suis très fier de toi. Continue comme ça, et la magie de Noël va toujours t'accompagner.",
+      "groupe": "messages"
+    },
+    {
+      "id": "cadeaux",
+      "label": "La liste de cadeaux",
+      "texte": "Dis-moi, {nom}, as-tu préparé ta liste de cadeaux? Mes lutins travaillent jour et nuit dans l'atelier. Ils fabriquent des jouets, ils emballent les boîtes, et ils chantent en même temps! Je ne peux pas tout promettre, mais je vais faire de mon mieux pour que ton Noël soit magique. Et n'oublie jamais : le plus beau des cadeaux, c'est d'être avec ceux qu'on aime.",
+      "groupe": "messages"
+    },
+    {
+      "id": "nuit",
+      "label": "La nuit de Noël",
+      "texte": "{Nom}, écoute-moi bien. La nuit de Noël, quand toute la maison dormira, mon traîneau va se poser tout doucement près de chez toi. Tornade, Comète et tous mes rennes connaissent le chemin par cœur. Si tu veux, laisse-moi un biscuit, et une carotte pour mes rennes. Mais surtout, il faut bien dormir! Sinon, je ne pourrai pas passer.",
+      "groupe": "messages"
+    },
+    {
+      "id": "encouragement",
+      "label": "Un petit encouragement",
+      "texte": "{Nom}, mes lutins m'ont dit qu'il y a eu quelques petites chicanes, cette année. Tu sais quoi? Ça arrive à tout le monde, même à mes lutins! Ce qui compte, c'est de s'excuser, et de faire mieux la fois d'après. Je sais que tu peux être encore plus [gentil|gentille], et je te fais confiance. Fais un gros câlin à ta famille de ma part.",
+      "groupe": "messages"
+    },
+    {
+      "id": "au_revoir",
+      "label": "Au revoir et joyeux Noël",
+      "rireFin": true,
+      "texte": "Bon, {nom}, je dois retourner à l'atelier, il reste encore beaucoup de cadeaux à emballer. Avant de partir, je veux te dire une chose importante : tu es [un enfant extraordinaire|une enfant extraordinaire], et je pense très fort à toi. Sois sage, écoute bien tes parents, et fais de beaux rêves. Joyeux Noël, {nom}!",
+      "groupe": "messages"
+    },
+    {
+      "id": "cadeau_sac",
+      "groupe": "cadeaux",
+      "prenomsSeulement": true,
+      "label": "Dans mon sac…",
+      "rireFin": true,
+      "texte": "Oh! Regardez ce que j'ai trouvé au fond de mon grand sac! Celui-là, il est pour… {nom}!"
+    },
+    {
+      "id": "cadeau_etiquette",
+      "groupe": "cadeaux",
+      "prenomsSeulement": true,
+      "label": "L'étiquette",
+      "texte": "Voyons voir l'étiquette… C'est écrit, en lettres dorées : {nom}! Viens chercher ton cadeau, [mon grand|ma belle]!"
+    },
+    {
+      "id": "cadeau_lutins",
+      "groupe": "cadeaux",
+      "prenomsSeulement": true,
+      "label": "Emballé par les lutins",
+      "rire": true,
+      "texte": "{Nom}, mes lutins ont emballé ce cadeau spécialement pour toi. Fais attention, il est rempli de magie de Noël!"
+    },
+    {
+      "id": "cadeau_atelier",
+      "groupe": "cadeaux",
+      "prenomsSeulement": true,
+      "label": "Tout droit de l'atelier",
+      "texte": "Joyeux Noël, {nom}! Ce cadeau arrive tout droit de mon atelier du pôle Nord. J'espère qu'il va te faire très plaisir!"
+    }
+  ]
+}

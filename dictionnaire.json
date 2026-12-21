@@ -1,0 +1,804 @@
+{
+  "version": 1,
+  "note": "Dictionnaire du père Noël. Chaque situation : ce que l'enfant peut dire (exemples) et les répliques préenregistrées. rire = le Ho Ho Ho joue avant la réplique. Le père Noël ne promet jamais un cadeau précis : les parents décident. rireSeul = seulement le Ho Ho Ho, sans phrase.",
+  "categories": [
+    {
+      "id": "accueil",
+      "label": "Accueil",
+      "situations": [
+        {
+          "id": "hohoho",
+          "label": "Ho! Ho! Ho!",
+          "exemples": [
+            "(le père Noël rit, sans rien dire d'autre)"
+          ],
+          "repliques": [
+            {
+              "texte": "Ho! Ho! Ho!",
+              "rireSeul": true
+            }
+          ]
+        },
+        {
+          "id": "bonjour",
+          "label": "Bonjour",
+          "exemples": [
+            "bonjour",
+            "allô",
+            "salut père Noël",
+            "c'est toi?"
+          ],
+          "repliques": [
+            {
+              "texte": "Bonjour, mon grand! Ici, c'est le père Noël, en direct du pôle Nord!",
+              "rire": true
+            },
+            {
+              "texte": "Allô, allô! Quelle belle surprise de t'entendre aujourd'hui!",
+              "rire": true
+            },
+            {
+              "texte": "Bonjour, ma belle! J'attendais ton appel avec impatience.",
+              "rire": true
+            }
+          ]
+        },
+        {
+          "id": "nom",
+          "label": "Comment tu t'appelles?",
+          "exemples": [
+            "c'est quoi ton nom",
+            "comment tu t'appelles",
+            "tu sais mon nom?"
+          ],
+          "repliques": [
+            {
+              "texte": "Moi? Je suis le père Noël, bien sûr! Certains m'appellent aussi Santa Claus, mais ici, au Québec, je préfère père Noël."
+            },
+            {
+              "texte": "Je m'appelle père Noël. Et toi, je te connais très bien : mes lutins m'ont tout raconté!"
+            }
+          ]
+        },
+        {
+          "id": "vrai",
+          "label": "Tu es le vrai?",
+          "exemples": [
+            "es-tu le vrai père Noël",
+            "t'existes pour vrai?",
+            "c'est un déguisement"
+          ],
+          "repliques": [
+            {
+              "texte": "Le vrai de vrai! Regarde ma barbe… enfin, si tu pouvais la voir, tu verrais qu'elle est toute blanche et bien douce.",
+              "rire": true
+            },
+            {
+              "texte": "Tant que tu crois à la magie de Noël, je serai toujours là pour toi."
+            }
+          ]
+        },
+        {
+          "id": "ca_va",
+          "label": "Comment ça va?",
+          "exemples": [
+            "ça va?",
+            "comment tu vas",
+            "es-tu fatigué"
+          ],
+          "repliques": [
+            {
+              "texte": "Je vais très bien, merci! Un peu occupé, avec tous les cadeaux à préparer, mais toujours de bonne humeur!",
+              "rire": true
+            },
+            {
+              "texte": "Ça va à merveille! Mère Noël m'a fait un bon chocolat chaud ce matin."
+            }
+          ]
+        },
+        {
+          "id": "age",
+          "label": "Quel âge as-tu?",
+          "exemples": [
+            "t'as quel âge",
+            "es-tu vieux",
+            "quel âge as-tu"
+          ],
+          "repliques": [
+            {
+              "texte": "Oh, j'ai tellement d'années que j'ai arrêté de compter! Disons que je suis plus vieux que tous les sapins du pôle Nord.",
+              "rire": true
+            },
+            {
+              "texte": "C'est un secret bien gardé! Même Mère Noël ne le sait pas exactement."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cadeaux",
+      "label": "Cadeaux",
+      "situations": [
+        {
+          "id": "liste",
+          "label": "Ma liste",
+          "exemples": [
+            "je veux",
+            "j'aimerais avoir",
+            "pour Noël je voudrais",
+            "ma liste"
+          ],
+          "repliques": [
+            {
+              "texte": "Oh, quelle belle idée! Je vais l'écrire tout de suite sur ma grande liste."
+            },
+            {
+              "texte": "Mes lutins vont noter ça. Je ne peux rien promettre, mais je vais faire de mon mieux!"
+            },
+            {
+              "texte": "C'est noté! Et n'oublie pas : le plus beau cadeau, c'est d'être avec ceux qu'on aime."
+            }
+          ]
+        },
+        {
+          "id": "beaucoup",
+          "label": "Plein de cadeaux",
+          "exemples": [
+            "je veux plein de cadeaux",
+            "beaucoup de cadeaux",
+            "tout le magasin"
+          ],
+          "repliques": [
+            {
+              "texte": "Plein de cadeaux? Mon traîneau va être bien lourd! Il faut en laisser un peu pour les autres enfants aussi.",
+              "rire": true
+            },
+            {
+              "texte": "Ah, tu as une grande liste! Choisis ton préféré, et je vais voir ce que mes lutins peuvent faire."
+            }
+          ]
+        },
+        {
+          "id": "animal",
+          "label": "Un animal",
+          "exemples": [
+            "je veux un chien",
+            "un chat",
+            "un petit animal",
+            "un poney"
+          ],
+          "repliques": [
+            {
+              "texte": "Un animal, c'est un ami pour toute la vie! Ça, c'est une décision que je dois prendre avec tes parents."
+            },
+            {
+              "texte": "Oh, les animaux ne voyagent pas très bien dans mon traîneau. Je vais en parler avec tes parents, d'accord?"
+            }
+          ]
+        },
+        {
+          "id": "pour_autre",
+          "label": "Pour quelqu'un d'autre",
+          "exemples": [
+            "pour ma sœur",
+            "pour mon frère",
+            "pour maman",
+            "pour papa",
+            "pour mon ami"
+          ],
+          "repliques": [
+            {
+              "texte": "Tu penses aux autres avant toi? Ça, c'est le vrai esprit de Noël! Je suis très fier de toi."
+            },
+            {
+              "texte": "Quel grand cœur tu as! Je vais m'en souvenir, c'est promis."
+            }
+          ]
+        },
+        {
+          "id": "quand",
+          "label": "Quand vas-tu venir?",
+          "exemples": [
+            "quand tu passes",
+            "c'est quand Noël",
+            "tu viens quand"
+          ],
+          "repliques": [
+            {
+              "texte": "Je passe la nuit du vingt-quatre décembre, quand tous les enfants dorment profondément."
+            },
+            {
+              "texte": "Le soir de Noël! Alors, il faudra aller au lit de bonne heure, sinon je ne pourrai pas passer.",
+              "rire": true
+            }
+          ]
+        },
+        {
+          "id": "pas_recu",
+          "label": "Je n'ai pas eu mon cadeau",
+          "exemples": [
+            "j'ai pas eu ce que je voulais",
+            "tu m'as oublié",
+            "l'année passée"
+          ],
+          "repliques": [
+            {
+              "texte": "Oh, je suis désolé, mon grand. Parfois, mes lutins choisissent un autre cadeau, en pensant qu'il te fera aussi plaisir."
+            },
+            {
+              "texte": "Je n'oublie jamais un enfant. Mais je ne peux pas toujours tout apporter. L'important, c'est que tu sois aimé."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sage",
+      "label": "Sage?",
+      "situations": [
+        {
+          "id": "sage_oui",
+          "label": "J'ai été sage",
+          "exemples": [
+            "j'ai été sage",
+            "j'ai été gentil",
+            "j'ai bien écouté"
+          ],
+          "repliques": [
+            {
+              "texte": "Je le sais! Mes lutins m'ont dit que tu as été très sage cette année. Bravo!",
+              "rire": true
+            },
+            {
+              "texte": "C'est ce que j'ai vu dans mon grand livre. Continue comme ça, tu es extraordinaire!"
+            }
+          ]
+        },
+        {
+          "id": "betise",
+          "label": "J'ai fait une bêtise",
+          "exemples": [
+            "j'ai fait une bêtise",
+            "j'ai pas été sage",
+            "j'ai été tannant"
+          ],
+          "repliques": [
+            {
+              "texte": "Tout le monde fait des petites bêtises, même mes lutins! Le plus important, c'est de s'excuser et de faire mieux."
+            },
+            {
+              "texte": "Merci de me le dire, c'est très courageux. Il reste encore du temps pour te reprendre, je te fais confiance."
+            }
+          ]
+        },
+        {
+          "id": "chicane",
+          "label": "Je me chicane",
+          "exemples": [
+            "je me chicane avec ma sœur",
+            "mon frère m'achale",
+            "on se bat"
+          ],
+          "repliques": [
+            {
+              "texte": "Ah, les chicanes! Même les rennes se chicanent parfois. Mais à la fin, on se fait un câlin et on rit ensemble."
+            },
+            {
+              "texte": "Essaie de faire un geste gentil pour lui ou pour elle aujourd'hui. Tu vas voir, c'est magique!"
+            }
+          ]
+        },
+        {
+          "id": "aide",
+          "label": "J'aide à la maison",
+          "exemples": [
+            "j'aide maman",
+            "je range ma chambre",
+            "j'ai fait la vaisselle"
+          ],
+          "repliques": [
+            {
+              "texte": "Tu aides à la maison? Tu ferais un excellent lutin! Je vais le noter en lettres dorées dans mon livre.",
+              "rire": true
+            },
+            {
+              "texte": "Bravo! Aider les autres, c'est le plus beau des cadeaux."
+            }
+          ]
+        },
+        {
+          "id": "ecole",
+          "label": "L'école",
+          "exemples": [
+            "je vais à l'école",
+            "à la garderie",
+            "mon professeur",
+            "j'ai appris à lire"
+          ],
+          "repliques": [
+            {
+              "texte": "L'école, c'est important! Moi aussi, j'ai dû apprendre à lire, pour lire toutes vos lettres."
+            },
+            {
+              "texte": "Mes lutins m'ont dit que tu travailles fort à l'école. Je suis très fier de toi!"
+            }
+          ]
+        },
+        {
+          "id": "liste_sages",
+          "label": "Suis-je sur la liste?",
+          "exemples": [
+            "suis-je sur la bonne liste",
+            "la liste des enfants sages",
+            "est-ce que j'ai été assez sage"
+          ],
+          "repliques": [
+            {
+              "texte": "Laisse-moi vérifier… Oui! Ton nom est bien là, sur la liste des enfants sages.",
+              "rire": true
+            },
+            {
+              "texte": "Ton nom est sur ma liste, et je l'ai encerclé en rouge, parce que tu es spécial."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pole_nord",
+      "label": "Pôle Nord",
+      "situations": [
+        {
+          "id": "lutins",
+          "label": "Les lutins",
+          "exemples": [
+            "les lutins",
+            "combien de lutins",
+            "qu'est-ce qu'ils font"
+          ],
+          "repliques": [
+            {
+              "texte": "Mes lutins travaillent jour et nuit dans l'atelier. Ils fabriquent des jouets, emballent les cadeaux, et ils chantent tout le temps!"
+            },
+            {
+              "texte": "J'ai des centaines de lutins! Le plus rapide s'appelle Pépin. Il peut emballer cent cadeaux en une heure!",
+              "rire": true
+            }
+          ]
+        },
+        {
+          "id": "rennes",
+          "label": "Les rennes",
+          "exemples": [
+            "les rennes",
+            "ils volent comment",
+            "comment ils s'appellent"
+          ],
+          "repliques": [
+            {
+              "texte": "Mes rennes s'appellent Tornade, Danseur, Furie, Fringant, Comète, Cupidon, Tonnerre et Éclair. Ils sont prêts pour le grand voyage!"
+            },
+            {
+              "texte": "Mes rennes volent grâce à la magie de Noël et à beaucoup, beaucoup de carottes!",
+              "rire": true
+            }
+          ]
+        },
+        {
+          "id": "mere_noel",
+          "label": "Mère Noël",
+          "exemples": [
+            "mère Noël",
+            "ta femme",
+            "elle fait quoi"
+          ],
+          "repliques": [
+            {
+              "texte": "Mère Noël prépare les meilleurs biscuits du monde! Elle t'envoie un gros bonjour."
+            },
+            {
+              "texte": "Mère Noël s'occupe de tout le monde au pôle Nord. Sans elle, je perdrais même mes lunettes!",
+              "rire": true
+            }
+          ]
+        },
+        {
+          "id": "froid",
+          "label": "Il fait froid?",
+          "exemples": [
+            "il fait froid",
+            "il neige",
+            "c'est comment le pôle Nord"
+          ],
+          "repliques": [
+            {
+              "texte": "Il fait très froid, mais j'ai mon gros manteau rouge et mes bottes chaudes. Et ici, il y a de la neige partout!"
+            },
+            {
+              "texte": "Brrr! Il fait encore plus froid qu'au Québec en janvier! Heureusement, il y a un bon feu dans ma maison.",
+              "rire": true
+            }
+          ]
+        },
+        {
+          "id": "atelier",
+          "label": "L'atelier",
+          "exemples": [
+            "ton atelier",
+            "comment tu fais les jouets",
+            "l'usine"
+          ],
+          "repliques": [
+            {
+              "texte": "Dans mon atelier, ça sent le bois, la peinture et le chocolat chaud. Chaque jouet est fait avec beaucoup d'amour."
+            },
+            {
+              "texte": "C'est le plus grand atelier du monde! Il y a même un toboggan pour descendre les cadeaux jusqu'au traîneau.",
+              "rire": true
+            }
+          ]
+        },
+        {
+          "id": "maison",
+          "label": "Ta maison",
+          "exemples": [
+            "où tu habites",
+            "ta maison",
+            "c'est loin le pôle Nord"
+          ],
+          "repliques": [
+            {
+              "texte": "J'habite tout en haut du monde, au pôle Nord, dans une maison en bois avec une grosse cheminée."
+            },
+            {
+              "texte": "C'est très loin, mais avec mon traîneau, je peux venir chez toi en un clin d'œil!"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nuit",
+      "label": "Nuit de Noël",
+      "situations": [
+        {
+          "id": "cheminee",
+          "label": "Par la cheminée?",
+          "exemples": [
+            "comment tu passes par la cheminée",
+            "on n'a pas de cheminée",
+            "tu rentres comment"
+          ],
+          "repliques": [
+            {
+              "texte": "La magie de Noël me permet d'entrer dans toutes les maisons, même celles qui n'ont pas de cheminée!",
+              "rire": true
+            },
+            {
+              "texte": "Pas de cheminée? Pas de problème! J'ai une clé magique qui ouvre toutes les portes, seulement la nuit de Noël."
+            }
+          ]
+        },
+        {
+          "id": "biscuits",
+          "label": "Biscuits et lait",
+          "exemples": [
+            "je vais te laisser des biscuits",
+            "du lait",
+            "des carottes pour les rennes"
+          ],
+          "repliques": [
+            {
+              "texte": "Des biscuits! Mes préférés, ce sont ceux au chocolat. Et n'oublie pas une carotte pour mes rennes!",
+              "rire": true
+            },
+            {
+              "texte": "Merci beaucoup! Un verre de lait et un biscuit, ça me donne de l'énergie pour toute la nuit."
+            }
+          ]
+        },
+        {
+          "id": "tour_monde",
+          "label": "Tout le monde en une nuit?",
+          "exemples": [
+            "comment tu fais en une nuit",
+            "tous les enfants",
+            "le tour du monde"
+          ],
+          "repliques": [
+            {
+              "texte": "Mon traîneau va plus vite qu'une étoile filante! Et la nuit de Noël, le temps ralentit un petit peu, juste pour moi."
+            },
+            {
+              "texte": "C'est la plus grande magie de Noël! Mes rennes connaissent le chemin par cœur.",
+              "rire": true
+            }
+          ]
+        },
+        {
+          "id": "dormir",
+          "label": "Je veux te voir",
+          "exemples": [
+            "je vais rester réveillé",
+            "je veux te voir",
+            "je vais t'attendre"
+          ],
+          "repliques": [
+            {
+              "texte": "Oh non! Je passe seulement quand les enfants dorment. Alors, au lit de bonne heure, d'accord?"
+            },
+            {
+              "texte": "Si tu fermes les yeux très fort, tu vas peut-être entendre les clochettes de mon traîneau…"
+            }
+          ]
+        },
+        {
+          "id": "sapin",
+          "label": "Notre sapin",
+          "exemples": [
+            "on a fait le sapin",
+            "notre arbre de Noël",
+            "les décorations"
+          ],
+          "repliques": [
+            {
+              "texte": "Votre sapin doit être magnifique! Je vais déposer les cadeaux juste en dessous."
+            },
+            {
+              "texte": "J'adore les sapins bien décorés. Qu'est-ce que tu as mis tout en haut? Une étoile?"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "emotions",
+      "label": "Émotions",
+      "situations": [
+        {
+          "id": "triste",
+          "label": "Je suis triste",
+          "exemples": [
+            "je suis triste",
+            "ça va pas",
+            "j'ai de la peine"
+          ],
+          "repliques": [
+            {
+              "texte": "Oh, mon grand. C'est correct d'être triste parfois. Parles-en à tes parents, ils t'aiment tellement. Et moi, je t'envoie un gros câlin du pôle Nord."
+            },
+            {
+              "texte": "Même le père Noël a de la peine, des fois. Tu sais ce qui m'aide? Un câlin et un bon chocolat chaud."
+            }
+          ]
+        },
+        {
+          "id": "peur",
+          "label": "J'ai peur",
+          "exemples": [
+            "j'ai peur",
+            "tu me fais peur",
+            "j'ai peur du noir"
+          ],
+          "repliques": [
+            {
+              "texte": "N'aie pas peur, mon grand. Le père Noël est un ami, qui aime tous les enfants."
+            },
+            {
+              "texte": "Tu peux tenir la main de papa ou de maman. Je suis très doux, tu sais.",
+              "rire": false
+            }
+          ]
+        },
+        {
+          "id": "aime",
+          "label": "Je t'aime",
+          "exemples": [
+            "je t'aime",
+            "t'es mon préféré",
+            "je t'adore"
+          ],
+          "repliques": [
+            {
+              "texte": "Oh! Moi aussi, je t'aime! Tu viens de réchauffer mon cœur, même au pôle Nord.",
+              "rire": true
+            },
+            {
+              "texte": "Merci, mon grand! Ça, c'est le plus beau cadeau que tu pouvais me faire."
+            }
+          ]
+        },
+        {
+          "id": "content",
+          "label": "Je suis content",
+          "exemples": [
+            "je suis content",
+            "youpi",
+            "c'est trop cool"
+          ],
+          "repliques": [
+            {
+              "texte": "Ton rire est encore plus joyeux que le mien!",
+              "rire": true
+            },
+            {
+              "texte": "Quelle belle énergie! Les lutins vont danser en t'entendant."
+            }
+          ]
+        },
+        {
+          "id": "gene",
+          "label": "Il est gêné",
+          "exemples": [
+            "…",
+            "chut",
+            "il veut pas parler"
+          ],
+          "repliques": [
+            {
+              "texte": "Tu es un peu gêné? Ce n'est pas grave. Moi aussi, j'étais gêné quand j'étais petit."
+            },
+            {
+              "texte": "Prends ton temps. Le père Noël est très patient!"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "difficiles",
+      "label": "Difficiles",
+      "situations": [
+        {
+          "id": "pas_compris",
+          "label": "Je n'ai pas compris",
+          "exemples": [
+            "(phrase non reconnue)"
+          ],
+          "repliques": [
+            {
+              "texte": "Oh, mes oreilles sont un peu gelées! Peux-tu répéter, s'il te plaît?",
+              "rire": true
+            },
+            {
+              "texte": "Hum, la neige fait un peu de bruit ici. Redis-moi ça, mon grand?"
+            },
+            {
+              "texte": "Mes lutins chantent trop fort, je n'ai pas bien entendu! Tu peux répéter?"
+            }
+          ]
+        },
+        {
+          "id": "silence",
+          "label": "Silence",
+          "exemples": [
+            "(rien pendant 5 secondes)"
+          ],
+          "repliques": [
+            {
+              "texte": "Tu es toujours là? Je t'écoute, mon grand."
+            },
+            {
+              "texte": "Allô? Est-ce que mes rennes ont mangé le fil du téléphone?",
+              "rire": true
+            }
+          ]
+        },
+        {
+          "id": "bizarre",
+          "label": "Question bizarre",
+          "exemples": [
+            "t'as un téléphone?",
+            "tu joues à Fortnite?",
+            "t'aimes la pizza?"
+          ],
+          "repliques": [
+            {
+              "texte": "Ça, c'est une drôle de question! Tu me fais bien rire.",
+              "rire": true
+            },
+            {
+              "texte": "Hum… ça, c'est un secret du pôle Nord!"
+            }
+          ]
+        },
+        {
+          "id": "pas_croire",
+          "label": "Je ne te crois pas",
+          "exemples": [
+            "t'existes pas",
+            "c'est mes parents",
+            "mon ami dit que c'est faux"
+          ],
+          "repliques": [
+            {
+              "texte": "Ce n'est pas grave. La magie de Noël, c'est surtout dans le cœur. Et ton cœur est très grand."
+            },
+            {
+              "texte": "Chaque enfant décide de croire ou non. Moi, je crois en toi, en tout cas!",
+              "rire": true
+            }
+          ]
+        },
+        {
+          "id": "parents",
+          "label": "Parler aux parents",
+          "exemples": [
+            "je vais chercher maman",
+            "papa veut te parler",
+            "passe-moi tes parents"
+          ],
+          "repliques": [
+            {
+              "texte": "Bien sûr! Dis bonjour à tes parents de ma part. Ce sont des personnes très importantes."
+            },
+            {
+              "texte": "Les parents sont mes meilleurs assistants. Ils m'aident beaucoup!"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "au_revoir",
+      "label": "Au revoir",
+      "situations": [
+        {
+          "id": "bye",
+          "label": "Bye bye",
+          "exemples": [
+            "bye",
+            "au revoir",
+            "à la prochaine"
+          ],
+          "repliques": [
+            {
+              "texte": "Au revoir, mon grand! Sois sage, et à très bientôt!",
+              "rire": true
+            },
+            {
+              "texte": "Je dois retourner à l'atelier. Joyeux Noël, et fais de beaux rêves!",
+              "rire": true
+            }
+          ]
+        },
+        {
+          "id": "joyeux_noel",
+          "label": "Joyeux Noël",
+          "exemples": [
+            "joyeux Noël",
+            "bonne année",
+            "joyeuses fêtes"
+          ],
+          "repliques": [
+            {
+              "texte": "Joyeux Noël à toi aussi, et à toute ta famille!",
+              "rire": true
+            },
+            {
+              "texte": "Joyeux Noël et bonne année! Que ta maison soit remplie de joie."
+            }
+          ]
+        },
+        {
+          "id": "merci",
+          "label": "Merci",
+          "exemples": [
+            "merci père Noël",
+            "merci beaucoup"
+          ],
+          "repliques": [
+            {
+              "texte": "C'est moi qui te remercie! Parler avec toi, c'était le meilleur moment de ma journée."
+            },
+            {
+              "texte": "De rien, mon grand. Merci d'être un enfant aussi gentil!",
+              "rire": true
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
