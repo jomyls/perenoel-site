@@ -40,6 +40,7 @@ input[type=search]:focus{outline:3px solid var(--gold);outline-offset:1px}
 .sugg button{font:700 15px Nunito,sans-serif;min-height:40px;padding:6px 14px;border-radius:99px;border:0;background:#fff;color:var(--red2);cursor:pointer}
 .sugg button.alt{background:transparent;color:#fff;border:1.5px solid #ffffff99}
 .sugg p{margin:0;font-size:14px;opacity:.95;width:100%}
+.encore{margin:6px 0 0;font-weight:700;color:var(--red)}
 .msgs{font-size:13px;font-weight:700;margin-top:10px;opacity:.9}
 .say{max-height:46vh;overflow-y:auto}
 .stage{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;background:#ffffff1a;border:1px solid #ffffff33;border-radius:22px;padding:14px;position:relative;z-index:1}
@@ -129,7 +130,9 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
     audio.addEventListener('ended', stop); audio.addEventListener('pause', stop);
     audio.addEventListener('error', () => { stop(); window.onerror('son illisible (code ' + (audio.error && audio.error.code) + ') : ' + src, '', 0); });
     var essai = audio.play();
-    if (essai && essai.catch) essai.catch(err => { stop(); if (err && err.name === 'AbortError') return; window.onerror('son refusé : ' + (err && err.name) + ' ' + (err && err.message), '', 0); });
+    if (essai && essai.catch) essai.catch(err => { stop(); if (err && err.name === 'AbortError') return;
+      if (err && err.name === 'NotAllowedError') { var q = say.querySelector('q'); if (q) q.insertAdjacentHTML('afterend', '<p class="encore">Touche encore pour entendre le père Noël.</p>'); return; }
+      window.onerror('son refusé : ' + (err && err.name) + ' ' + (err && err.message), '', 0); });
   }
 
   function play(id, i) {
@@ -156,6 +159,32 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
   var norm = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim().replace(/[\s-]+/g, '-');
   var champ = document.getElementById('prenom'), sugg = document.getElementById('sugg');
   var prenoms = [], messages = [], nomChoisi = null;
+  // Prénoms « collés » : phrase enregistrée une fois (audio/morceaux) + prénom seul (audio/noms), assemblés ici.
+  // Les morceaux sont chargés d'avance : l'assemblage se fait pendant le toucher, sinon l'iPhone refuse le son.
+  var plan = null, cacheSons = {}, dernierBlob = null;
+  function chargerSon(url) {
+    if (cacheSons[url]) return cacheSons[url].promesse || Promise.resolve();
+    var e = { promesse: null };
+    cacheSons[url] = e;
+    e.promesse = fetch(url).then(r => { if (!r.ok) throw new Error(url + ' ' + r.status); return r.arrayBuffer(); })
+      .then(b => { e.buf = b; }).catch(err => { delete cacheSons[url]; throw err; });
+    return e.promesse;
+  }
+  function sonsColles(msgId, p) {
+    var s = plan && plan[msgId]; if (!s) return null;
+    return (s[p.genre] || s.x).map(x => x === '@' ? `audio/noms/${encodeURIComponent(p.son || p.id)}.mp3` : `audio/morceaux/${x}.mp3`);
+  }
+  function jouerColle(msgId, p) {
+    var urls = sonsColles(msgId, p);
+    if (!urls) { window.onerror('morceaux absents : ' + msgId, '', 0); return; }
+    var assembler = () => {
+      if (dernierBlob) URL.revokeObjectURL(dernierBlob);
+      dernierBlob = URL.createObjectURL(new Blob(urls.map(u => cacheSons[u].buf), { type: 'audio/mpeg' }));
+      jouer(dernierBlob);
+    };
+    if (urls.every(u => cacheSons[u] && cacheSons[u].buf)) { assembler(); return; }
+    Promise.all(urls.map(chargerSon)).then(assembler).catch(err => window.onerror('son : ' + err, '', 0));
+  }
   // Remplit un message : {nom}, {Nom} en début de phrase, [masculin|féminin] selon le genre
   var remplir = (t, p) => t.split('{Nom}').join(p.nom[0].toUpperCase() + p.nom.slice(1)).split('{nom}').join(p.nom)
     .replace(/\[([^|\]]*)\|([^\]]*)\]/g, (_, m, f) => p.genre === 'f' ? f : m);
@@ -171,14 +200,16 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
     current = null; nomChoisi = p;
     var quoi = p.generique ? 'pas dans la liste' : (p.genre === 'f' ? 'fille' : 'garçon');
     say.innerHTML = `<div class="sit">Prénom · ${quoi}</div><q>Ho! Ho! Ho! Joyeux Noël, ${esc(p.nom)}!</q>${boutonsMessages(p)}`;
-    jouer(`audio/prenoms/${encodeURIComponent(p.id)}.mp3`);
+    if (p.colle) jouerColle('joyeux', p);
+    else jouer(`audio/prenoms/${encodeURIComponent(p.id)}.mp3`);
   }
   function direMessage(id) {
     var p = nomChoisi, m = messages.find(x => x.id === id);
     if (!p || !m) return;
     var texte = (m.rire ? 'Ho! Ho! Ho! ' : '') + remplir(m.texte, p) + (m.rireFin ? ' Ho! Ho! Ho!' : '');
     say.innerHTML = `<div class="sit">Message pour ${esc(p.nom)} · ${esc(m.label)}</div><q>${esc(texte)}</q>${boutonsMessages(p, m.id)}`;
-    jouer(`audio/messages/${encodeURIComponent(p.id)}-${encodeURIComponent(m.id)}.mp3`);
+    if (p.colle) jouerColle(m.id, p);
+    else jouer(`audio/messages/${encodeURIComponent(p.id)}-${encodeURIComponent(m.id)}.mp3`);
   }
   function chercher() {
     var q = norm(champ.value);
@@ -187,10 +218,12 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
     var dedans = prenoms.filter(p => !p.generique && !p.cle.startsWith(q) && p.cle.includes(q));
     var res = debut.concat(dedans).slice(0, 8);
     sugg.innerHTML = res.length
-      ? res.map(p => `<button type="button" data-p="${esc(p.id)}">${esc(p.nom)}</button>`).join('')
+      ? res.map(p => `<button type="button" data-p="${esc(p.id)}">${esc(p.nom)}${p.double ? (p.genre === 'f' ? ' (fille)' : ' (garçon)') : ''}</button>`).join('')
       : `<p>Ce prénom n'est pas dans la liste. Le père Noël peut dire :</p>
          <button type="button" class="alt" data-p="mon-grand">« mon grand »</button>
          <button type="button" class="alt" data-p="ma-belle">« ma belle »</button>`;
+    // Prénoms proposés : leur son est chargé d'avance (quelques Ko chacun)
+    res.forEach(p => { if (p.colle) chargerSon(`audio/noms/${encodeURIComponent(p.son || p.id)}.mp3`).catch(() => {}); });
   }
   champ.addEventListener('input', chercher);
   champ.addEventListener('keyup', chercher);
@@ -207,8 +240,18 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
     if (p) { champ.blur(); direNom(p); }
   });
   fetch('messages.json').then(r => r.json()).then(d => { messages = d.messages; }).catch(() => {});
+  // Morceaux des messages : environ 1,5 Mo, chargés en arrière-plan une fois la page affichée
+  fetch('morceaux.json').then(r => r.json()).then(j => {
+    plan = j;
+    var vus = {};
+    Object.keys(j).forEach(m => Object.keys(j[m]).forEach(g => j[m][g].forEach(x => { if (x !== '@') vus[`audio/morceaux/${x}.mp3`] = 1; })));
+    Object.keys(vus).reduce((suite, u) => suite.then(() => chargerSon(u)).catch(() => {}), Promise.resolve());
+  }).catch(err => window.onerror('morceaux : ' + err, '', 0));
   fetch('prenoms.json').then(r => r.json()).then(l => {
     prenoms = l.map(p => Object.assign({}, p, { cle: norm(p.nom) }));
+    var vus = {};
+    prenoms.forEach(p => { if (!p.generique) vus[p.cle] = (vus[p.cle] || 0) + 1; });
+    prenoms.forEach(p => { p.double = vus[p.cle] > 1; });
     champ.placeholder = `Ex. ${l.filter(p => !p.generique).slice(0, 2).map(p => p.nom).join(', ')}…`;
     chercher();
   }).catch(err => { champ.placeholder = 'Liste de prénoms indisponible'; window.onerror('prénoms : ' + err, '', 0); });

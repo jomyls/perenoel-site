@@ -13,6 +13,62 @@
                             "@"
                         ]
               },
+    "sage":  {
+                 "g":  [
+                           "@",
+                           "sage-1-g"
+                       ],
+                 "f":  [
+                           "@",
+                           "sage-1-f"
+                       ]
+             },
+    "cadeaux":  {
+                    "x":  [
+                              "cadeaux-0",
+                              "@",
+                              "cadeaux-1"
+                          ]
+                },
+    "nuit":  {
+                 "x":  [
+                           "@",
+                           "nuit-1"
+                       ]
+             },
+    "encouragement":  {
+                          "g":  [
+                                    "@",
+                                    "encouragement-1-g"
+                                ],
+                          "f":  [
+                                    "@",
+                                    "encouragement-1-f"
+                                ]
+                      },
+    "au_revoir":  {
+                      "g":  [
+                                "au_revoir-0",
+                                "@",
+                                "au_revoir-1-g",
+                                "@",
+                                "rire-fin"
+                            ],
+                      "f":  [
+                                "au_revoir-0",
+                                "@",
+                                "au_revoir-1-f",
+                                "@",
+                                "rire-fin"
+                            ]
+                  },
+    "cadeau_sac":  {
+                       "x":  [
+                                 "cadeau_sac-0",
+                                 "@",
+                                 "rire-fin"
+                             ]
+                   },
     "cadeau_etiquette":  {
                              "g":  [
                                        "cadeau_etiquette-0",
@@ -24,5 +80,19 @@
                                        "@",
                                        "cadeau_etiquette-1-f"
                                    ]
-                         }
+                         },
+    "cadeau_lutins":  {
+                          "x":  [
+                                    "rire-debut",
+                                    "@",
+                                    "cadeau_lutins-1"
+                                ]
+                      },
+    "cadeau_atelier":  {
+                           "x":  [
+                                     "cadeau_atelier-0",
+                                     "@",
+                                     "cadeau_atelier-1"
+                                 ]
+                       }
 }
