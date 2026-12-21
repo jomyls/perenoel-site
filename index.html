@@ -228,7 +228,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
   champ.addEventListener('input', chercher);
   champ.addEventListener('keyup', chercher);
   // iPhone : clavier ouvert, le panneau fixe peut recouvrir les suggestions ; on le libère pendant la saisie
-  champ.addEventListener('focus', () => document.body.classList.add('saisie'));
+  champ.addEventListener('focus', () => { document.body.classList.add('saisie'); chercher(); });
   champ.addEventListener('blur', () => setTimeout(() => document.body.classList.remove('saisie'), 300));
   document.getElementById('pf').addEventListener('submit', e => {
     e.preventDefault();
@@ -237,7 +237,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
   sugg.addEventListener('click', e => {
     var b = cible(e).closest('button[data-p]');
     var p = b && prenoms.find(x => x.id === b.dataset.p);
-    if (p) { champ.blur(); direNom(p); }
+    if (p) { champ.blur(); sugg.innerHTML = ''; direNom(p); }
   });
   fetch('messages.json').then(r => r.json()).then(d => { messages = d.messages; }).catch(() => {});
   // Morceaux des messages : environ 1,5 Mo, chargés en arrière-plan une fois la page affichée
