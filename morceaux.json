@@ -46,6 +46,43 @@
                                     "encouragement-1-f"
                                 ]
                       },
+    "rennes":  {
+                   "x":  [
+                             "rire-debut",
+                             "@",
+                             "rennes-1",
+                             "@",
+                             "rennes-2"
+                         ]
+               },
+    "lutin":  {
+                  "g":  [
+                            "lutin-0",
+                            "@",
+                            "lutin-1-g"
+                        ],
+                  "f":  [
+                            "lutin-0",
+                            "@",
+                            "lutin-1-f"
+                        ]
+              },
+    "biscuits":  {
+                     "x":  [
+                               "@",
+                               "biscuits-1"
+                           ]
+                 },
+    "mere_noel":  {
+                      "g":  [
+                                "@",
+                                "mere_noel-1-g"
+                            ],
+                      "f":  [
+                                "@",
+                                "mere_noel-1-f"
+                            ]
+                  },
     "au_revoir":  {
                       "g":  [
                                 "au_revoir-0",
@@ -93,6 +130,52 @@
                                      "cadeau_atelier-0",
                                      "@",
                                      "cadeau_atelier-1"
+                                 ]
+                       },
+    "cadeau_devine":  {
+                          "x":  [
+                                    "cadeau_devine-0",
+                                    "@",
+                                    "cadeau_devine-1"
+                                ]
+                      },
+    "cadeau_partage":  {
+                           "x":  [
+                                     "rire-debut",
+                                     "@",
+                                     "cadeau_partage-1",
+                                     "@",
+                                     "cadeau_partage-2"
+                                 ]
+                       },
+    "cadeau_merci":  {
+                         "g":  [
+                                   "cadeau_merci-0",
+                                   "@",
+                                   "cadeau_merci-1-g"
+                               ],
+                         "f":  [
+                                   "cadeau_merci-0",
+                                   "@",
+                                   "cadeau_merci-1-f"
+                               ]
+                     },
+    "cadeau_gros":  {
+                        "x":  [
+                                  "cadeau_gros-0",
+                                  "@"
+                              ]
+                    },
+    "cadeau_dernier":  {
+                           "g":  [
+                                     "cadeau_dernier-0",
+                                     "@",
+                                     "cadeau_dernier-1-g"
+                                 ],
+                           "f":  [
+                                     "cadeau_dernier-0",
+                                     "@",
+                                     "cadeau_dernier-1-f"
                                  ]
                        }
 }
