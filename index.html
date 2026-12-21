@@ -41,7 +41,12 @@ input[type=search]:focus{outline:3px solid var(--gold);outline-offset:1px}
 .sugg button.alt{background:transparent;color:#fff;border:1.5px solid #ffffff99}
 .sugg p{margin:0;font-size:14px;opacity:.95;width:100%}
 .encore{margin:6px 0 0;font-weight:700;color:var(--red)}
-.msgs{font-size:13px;font-weight:700;margin-top:10px;opacity:.9}
+.msgs{font-size:13px;font-weight:700;margin-top:8px;opacity:.9}
+/* Maquette B (21 déc. 2026) : répliques avec le prénom dans un bloc doré, répliques pour tous dans un bloc à part */
+.avec{margin-top:10px;border:2px solid var(--gold);border-radius:14px;padding:8px 10px}
+.avec-t{font-weight:800;font-size:14px;color:var(--gold)}
+.pourtous{margin-top:14px;border:1.5px solid var(--line);border-radius:18px;padding:12px 14px 16px}
+.pourtous>h2.pt{font-size:20px;color:var(--mute)}
 .say{max-height:46vh;overflow-y:auto}
 .stage{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;background:#ffffff1a;border:1px solid #ffffff33;border-radius:22px;padding:14px;position:relative;z-index:1}
 .santa{width:clamp(84px,22vw,120px);height:clamp(84px,22vw,120px)}
@@ -111,7 +116,8 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
     <nav id="nav" aria-label="Catégories"></nav>
   </div></div>
 <main class="wrap">
-  <div id="cats"><p>Chargement du dictionnaire…</p></div>
+  <div class="pourtous"><h2 class="pt">Répliques pour tous <small>sans prénom</small></h2>
+  <div id="cats"><p>Chargement du dictionnaire…</p></div></div>
   <p class="foot">Voix : synthèse Windows « Claude » (fr-CA), grave et légèrement rauque, accordée sur le rire. Rire : « SantaClaus_HoHoHo » de Bollenator, rendu plus grave, <a href="https://freesound.org/people/Bollenator/sounds/325180/">Freesound</a>, licence CC0. Prototype de test, sans reconnaissance vocale.</p>
 </main>
 <script>
@@ -188,13 +194,13 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
   // Remplit un message : {nom}, {Nom} en début de phrase, [masculin|féminin] selon le genre
   var remplir = (t, p) => t.split('{Nom}').join(p.nom[0].toUpperCase() + p.nom.slice(1)).split('{nom}').join(p.nom)
     .replace(/\[([^|\]]*)\|([^\]]*)\]/g, (_, m, f) => p.genre === 'f' ? f : m);
-  var GROUPES = [['messages', 'Messages pour'], ['cadeaux', 'Distribution des cadeaux pour']];
-  var boutonsMessages = (p, actif) => GROUPES.map(([g, titre]) => {
+  var GROUPES = [['messages', 'Messages'], ['cadeaux', 'Distribution des cadeaux']];
+  var boutonsMessages = (p, actif) => `<div class="avec"><div class="avec-t">${p.generique ? `Avec « ${esc(p.nom)} »` : `Avec le prénom de ${esc(p.nom)}`}</div>` + GROUPES.map(([g, titre]) => {
     var liste = messages.filter(m => (m.groupe || 'messages') === g && !(m.prenomsSeulement && p.generique));
-    return liste.length ? `<div class="msgs">${titre} ${esc(p.nom)} :</div>
+    return liste.length ? `<div class="msgs">${titre} :</div>
       <div class="pick" role="group" aria-label="${titre} ${esc(p.nom)}">${liste.map(m =>
         `<button type="button" data-m="${esc(m.id)}" aria-current="${m.id === actif}">${esc(m.label)}</button>`).join('')}</div>` : '';
-  }).join('');
+  }).join('') + '</div>';
   function direNom(p) {
     document.querySelectorAll('.badges .on').forEach(b => b.classList.remove('on'));
     current = null; nomChoisi = p;
