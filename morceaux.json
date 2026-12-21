@@ -1,0 +1,28 @@
+{
+    "joyeux":  {
+                   "x":  [
+                             "joyeux-0",
+                             "@"
+                         ]
+               },
+    "appel":  {
+                  "x":  [
+                            "appel-0",
+                            "@",
+                            "appel-1",
+                            "@"
+                        ]
+              },
+    "cadeau_etiquette":  {
+                             "g":  [
+                                       "cadeau_etiquette-0",
+                                       "@",
+                                       "cadeau_etiquette-1-g"
+                                   ],
+                             "f":  [
+                                       "cadeau_etiquette-0",
+                                       "@",
+                                       "cadeau_etiquette-1-f"
+                                   ]
+                         }
+}
