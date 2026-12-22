@@ -32,9 +32,27 @@ header p{margin:10px 0 0;font-size:18px;opacity:.95}
 .besoin{margin:30px 0 0;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px}
 .besoin h2{font-size:22px}
 .besoin ul{margin:8px 0 0;padding-left:20px}
+/* Forfaits (TJ-314, maquette A) */
+.forfaits{margin:30px 0 0}
+.forfaits h2{font-size:22px}
+.forfaits .gratuit{margin:6px 0 10px;color:var(--mute);font-size:15px}
+.forfaits button{display:flex;justify-content:space-between;align-items:center;width:100%;font:700 17px Nunito,sans-serif;min-height:52px;margin:8px 0;padding:8px 16px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.forfaits button.v{border:2px solid var(--pine)}
+.forfaits button b{font:800 20px "Baloo 2",sans-serif}
+.forfaits .note{font-size:14px;color:var(--mute);margin:4px 0 0}
 .fin{text-align:center;margin:30px 0 40px}
 .fin .cta{font-size:20px;padding:14px 28px}
 .petit{font-size:13px;color:var(--mute);margin-top:10px}
+/* Recherche de prénom dès l'accueil, gratuite (TJ-314, proposition A) */
+.cherche{margin-top:16px;max-width:520px}
+.cherche label{display:block;font-weight:700;font-size:14px;margin-bottom:4px}
+.cherche input{width:100%;font:600 17px Nunito,sans-serif;padding:12px 16px;border-radius:14px;border:2px solid #ffffff66;background:#fff;color:#241414}
+.cherche input:focus{outline:3px solid var(--gold);outline-offset:1px}
+.res{margin-top:8px}
+.res a{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#fff;color:#1f5c3d;border-radius:12px;padding:9px 14px;margin-top:6px;font-weight:700;text-decoration:none}
+.res a span{color:#241414}
+.res a b{white-space:nowrap}
+.res p{margin:4px 0 0;font-size:15px}
 #ex[aria-pressed=true]{background:var(--gold);color:#3a2200;border-color:var(--gold)}
 </style>
 </head>
@@ -44,6 +62,11 @@ header p{margin:10px 0 0;font-size:18px;opacity:.95}
     <div class="marque">monperenoel.ca</div>
     <h1>Le père Noël parle à votre enfant, par son prénom</h1>
     <p>1000 prénoms, une vraie voix de père Noël, un simple haut-parleur. Grand-maman choisit, le père Noël parle.</p>
+    <form class="cherche" id="cherche" role="search" autocomplete="off">
+      <label for="prenom">Le prénom de votre enfant est-il dans le dictionnaire?</label>
+      <input id="prenom" type="search" placeholder="Ex. Emma, Éliott…" enterkeyhint="search" spellcheck="false">
+      <div class="res" id="res" aria-live="polite"></div>
+    </form>
     <div class="boutons">
       <a class="cta blanc" href="dictionnaire.html">Ouvrir le dictionnaire</a>
       <button type="button" class="cta contour" id="ex" aria-pressed="false">▶ Écouter un exemple : Emma</button>
@@ -166,6 +189,15 @@ header p{margin:10px 0 0;font-size:18px;opacity:.95}
     </ul>
   </section>
 
+  <section class="forfaits" aria-labelledby="t-forfaits">
+    <h2 id="t-forfaits">Forfaits</h2>
+    <p class="gratuit">Gratuit : chercher le prénom de votre enfant dans le dictionnaire et entendre « Ho! Ho! Ho! Joyeux Noël » avec son prénom, plus une réplique.</p>
+    <button type="button" data-forfait="un"><span>1 prénom</span><b>15,99 $</b></button>
+    <button type="button" class="v" data-forfait="trois"><span>3 prénoms</span><b>20,99 $</b></button>
+    <button type="button" data-forfait="illimite"><span>Illimité, 1 an</span><b>25,99 $</b></button>
+    <p class="note" id="note-forfaits">Toutes les répliques du père Noël, avec ou sans prénom. Paiement unique, sans abonnement.</p>
+  </section>
+
   <div class="fin">
     <a class="cta vert" href="dictionnaire.html">Ouvrir le dictionnaire</a>
     <p class="petit">Voix de synthèse grave, rire de père Noël sous licence CC0.</p>
@@ -184,6 +216,53 @@ boutonEx.addEventListener('click', function () {
   }
   exemple.currentTime = 0;
   exemple.play();
+});
+// Recherche gratuite : même liste et même règle que le dictionnaire (accents et tirets ignorés)
+var prenoms = null, champ = document.getElementById('prenom'), res = document.getElementById('res');
+function norm(t) { return t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim().replace(/[\s-]+/g, '-'); }
+function escH(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function chargerPrenoms() {
+  if (prenoms) return;
+  prenoms = [];
+  fetch('prenoms.json').then(function (r) { return r.json(); }).then(function (l) {
+    prenoms = l.filter(function (p) { return !p.generique; }).map(function (p) { return { id: p.id, nom: p.nom, genre: p.genre, cle: norm(p.nom) }; });
+    chercher();
+  }).catch(function () { prenoms = null; });
+}
+function chercher() {
+  var q = norm(champ.value);
+  if (!q || !prenoms || !prenoms.length) { res.innerHTML = ''; return; }
+  var debut = prenoms.filter(function (p) { return p.cle.indexOf(q) === 0; });
+  var exact = debut.filter(function (p) { return p.cle === q; });
+  var liste = (exact.length ? exact : debut).slice(0, 3);
+  res.innerHTML = liste.length
+    ? liste.map(function (p) {
+        return '<a href="dictionnaire.html?prenom=' + encodeURIComponent(p.id) + '"><span>' + escH(p.nom) +
+          (exact.length > 1 ? (p.genre === 'f' ? ' (fille)' : ' (garçon)') : '') + ' est dans le dictionnaire</span><b>▶ Écouter</b></a>';
+      }).join('')
+    : '<p>Pas encore dans la liste. Le père Noël peut dire « mon grand » ou « ma belle ».</p>';
+}
+champ.addEventListener('focus', chargerPrenoms);
+champ.addEventListener('input', function () { chargerPrenoms(); chercher(); });
+champ.addEventListener('keyup', chercher);
+document.getElementById('cherche').addEventListener('submit', function (e) {
+  e.preventDefault();
+  var a = res.querySelector('a'); if (a) location.href = a.href;
+});
+
+// Forfaits : la page de paiement Stripe est ouverte par le serveur trajets.ca (TJ-314)
+var API = /^(localhost|127\.)/.test(location.hostname) ? 'http://localhost:4000/api/perenoel' : 'https://movebox.onrender.com/api/perenoel';
+var noteForfaits = document.getElementById('note-forfaits');
+document.querySelector('.forfaits').addEventListener('click', function (e) {
+  var b = e.target.closest ? e.target.closest('button[data-forfait]') : null;
+  if (!b || b.disabled) return;
+  var etiquette = b.querySelector('span'), avant = etiquette.textContent;
+  b.disabled = true; etiquette.textContent = 'Ouverture du paiement…';
+  var remettre = function (msg) { b.disabled = false; etiquette.textContent = avant; noteForfaits.textContent = msg; };
+  fetch(API + '/paiement', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ forfait: b.getAttribute('data-forfait') }) })
+    .then(function (r) { return r.json().catch(function () { return {}; }); })
+    .then(function (j) { if (j.url) location.href = j.url; else remettre(j.message || 'Paiement indisponible. Réessayez.'); })
+    .catch(function () { remettre('Pas de connexion. Réessayez.'); });
 });
 </script>
 </body>

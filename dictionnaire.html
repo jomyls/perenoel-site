@@ -62,6 +62,18 @@ input[type=search]:focus{outline:3px solid var(--gold);outline-offset:1px}
 .pick{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .pick button{font:700 14px Nunito,sans-serif;min-height:36px;min-width:44px;border-radius:99px;border:1px solid #ffffff66;background:transparent;color:#fff;padding:0 12px;cursor:pointer}
 .pick button[aria-current=true]{background:var(--gold);border-color:var(--gold);color:#3a2200}
+/* Forfaits (TJ-314) : répliques avec le prénom verrouillées sans forfait ; le toucher ouvre les 3 forfaits */
+.pick button.verrou{border-style:dashed}
+.pick button.verrou::before,.badges button.verrou::before{content:"\1F512  "}
+.badges button.verrou{border-style:dashed}
+.offre{margin-top:10px;background:#fff;color:#241414;border-radius:14px;padding:10px 12px}
+.offre p{margin:0 0 6px;font-size:14px;font-weight:700}
+.offre .f{display:flex;justify-content:space-between;align-items:center;width:100%;font:700 15px Nunito,sans-serif;min-height:44px;margin:6px 0;padding:6px 12px;border-radius:12px;border:1.5px solid #ead9d2;background:#fff;color:#241414;cursor:pointer}
+.offre .f.v{border:2px solid var(--pine)}
+.offre .f b{font-size:16px}
+.offre .lien{background:none;border:0;padding:6px 0;font:600 13px Nunito,sans-serif;color:#1f5c3d;text-decoration:underline;cursor:pointer}
+.offre input{width:100%;font:600 16px Nunito,sans-serif;padding:10px 12px;border-radius:10px;border:1.5px solid #ead9d2;margin:4px 0}
+.offre .ok{background:var(--pine);color:#fff;border-color:var(--pine);justify-content:center}
 main{padding:8px 16px 40px}
 .saisie .bar{position:relative!important}
 .bar{position:-webkit-sticky;position:sticky;top:0;z-index:2;background:var(--red2);color:#fff;padding:10px 16px 0;box-shadow:0 6px 16px #0003}
@@ -89,7 +101,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
     <p>Tape le prénom de l'enfant, ou touche une situation : le père Noël répond.</p>
     <form id="pf" role="search" autocomplete="off">
       <label for="prenom">Prénom de l'enfant</label>
-      <input id="prenom" name="prenom" type="search" placeholder="Ex. Amandine, Mathieu…" enterkeyhint="search" spellcheck="false">
+      <input id="prenom" name="prenom" type="search" placeholder="Ex. Emma, Éliott…" enterkeyhint="search" spellcheck="false">
       <div id="sugg" class="sugg" aria-live="polite"></div>
     </form>
   </div>
@@ -141,24 +153,33 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
       window.onerror('son refusé : ' + (err && err.name) + ' ' + (err && err.message), '', 0); });
   }
 
+  // Sans forfait, une seule réplique sans prénom est gratuite : Bonjour, réplique 1 (TJ-314)
+  var GRATUITE = 'bonjour';
+  var libre = (id, k) => (acces && acces.valide) || (id === GRATUITE && k === 0);
   function play(id, i) {
     var s = sits[id]; if (!s) return;
     if (i == null) {
       var n = s.repliques.length;
       i = Math.floor(Math.random() * n);
       if (n > 1 && i === last[id]) i = (i + 1) % n;
+      if (!libre(id, i) && libre(id, 0)) i = 0;
     }
-    last[id] = i;
     if (audio) { audio.pause(); audio = null; }
     document.querySelectorAll('.badges .on').forEach(b => b.classList.remove('on'));
     var actif = document.querySelector(`[data-id="${id}"]`); if (actif) actif.classList.add('on');
     current = id; nomChoisi = null;
+    if (!libre(id, i)) { montrerOffre(null); return; }
+    last[id] = i;
     var r = s.repliques[i];
     say.innerHTML = `<div class="sit">${esc(s.cat)} · ${esc(s.label)}</div><q>${esc(r.texte)}</q>
       <div class="ex">L'enfant dit : ${s.exemples.map(esc).join(' · ')}</div>
       <div class="pick" role="group" aria-label="Choisir la réplique">${s.repliques.map((_, k) =>
-        `<button type="button" data-k="${k}" aria-current="${k === i}">Réplique ${k + 1}</button>`).join('')}</div>`;
-    jouer(`audio/${encodeURIComponent(id)}-${i + 1}.mp3`);
+        `<button type="button"${libre(id, k) ? '' : ' class="verrou"'} data-k="${k}" aria-current="${k === i}">Réplique ${k + 1}</button>`).join('')}</div>`;
+    if (id === GRATUITE && i === 0) jouer(`audio/${GRATUITE}-1.mp3`);
+    else sonPourTous(id, i + 1).then(jouer).catch(err => window.onerror('son : ' + err.message, '', 0));
+  }
+  function majVerrous() {
+    document.querySelectorAll('.badges button[data-id]').forEach(b => b.classList.toggle('verrou', !libre(b.dataset.id, 0)));
   }
 
   // Prénoms : Banque de prénoms de Retraite Québec (CC-BY 4.0)
@@ -197,26 +218,126 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
   var GROUPES = [['messages', 'Messages'], ['cadeaux', 'Distribution des cadeaux']];
   var boutonsMessages = (p, actif) => `<div class="avec"><div class="avec-t">${p.generique ? `Avec « ${esc(p.nom)} »` : `Avec le prénom de ${esc(p.nom)}`}</div>` + GROUPES.map(([g, titre]) => {
     var liste = messages.filter(m => (m.groupe || 'messages') === g && !(m.prenomsSeulement && p.generique));
+    var ferme = couvre(p) ? '' : ' class="verrou"';
     return liste.length ? `<div class="msgs">${titre} :</div>
       <div class="pick" role="group" aria-label="${titre} ${esc(p.nom)}">${liste.map(m =>
-        `<button type="button" data-m="${esc(m.id)}" aria-current="${m.id === actif}">${esc(m.label)}</button>`).join('')}</div>` : '';
+        `<button type="button"${ferme} data-m="${esc(m.id)}" aria-current="${m.id === actif}">${esc(m.label)}</button>`).join('')}</div>` : '';
   }).join('') + '</div>';
-  function direNom(p) {
+  function afficherNom(p, avant) {
     document.querySelectorAll('.badges .on').forEach(b => b.classList.remove('on'));
     current = null; nomChoisi = p;
     var quoi = p.generique ? 'pas dans la liste' : (p.genre === 'f' ? 'fille' : 'garçon');
-    say.innerHTML = `<div class="sit">Prénom · ${quoi}</div><q>Ho! Ho! Ho! Joyeux Noël, ${esc(p.nom)}!</q>${boutonsMessages(p)}`;
+    say.innerHTML = (avant || '') + `<div class="sit">Prénom · ${quoi}</div><q>Ho! Ho! Ho! Joyeux Noël, ${esc(p.nom)}!</q>${boutonsMessages(p)}`;
+    if (couvre(p)) prechargerPayes(p);
+  }
+  function direNom(p) {
+    afficherNom(p);
     if (p.colle) jouerColle('joyeux', p);
     else jouer(`audio/prenoms/${encodeURIComponent(p.id)}.mp3`);
   }
   function direMessage(id) {
     var p = nomChoisi, m = messages.find(x => x.id === id);
     if (!p || !m) return;
+    if (!couvre(p)) { montrerOffre(p); return; }
     var texte = (m.rire ? 'Ho! Ho! Ho! ' : '') + remplir(m.texte, p) + (m.rireFin ? ' Ho! Ho! Ho!' : '');
     say.innerHTML = `<div class="sit">Message pour ${esc(p.nom)} · ${esc(m.label)}</div><q>${esc(texte)}</q>${boutonsMessages(p, m.id)}`;
-    if (p.colle) jouerColle(m.id, p);
-    else jouer(`audio/messages/${encodeURIComponent(p.id)}-${encodeURIComponent(m.id)}.mp3`);
+    jouerPaye(m.id, p);
   }
+
+  // ===== Forfaits (TJ-314) : paiement Stripe et répliques payantes servies par le serveur trajets.ca =====
+  var API = /^(localhost|127\.)/.test(location.hostname) ? 'http://localhost:4000/api/perenoel' : 'https://movebox.onrender.com/api/perenoel';
+  var FORFAITS = [['un', '1 prénom', '15,99 $'], ['trois', '3 prénoms', '20,99 $'], ['illimite', 'Illimité, 1 an', '25,99 $']];
+  var jeton = null, acces = null, sonsPayes = {};
+  try { jeton = localStorage.getItem('pn_jeton'); } catch (e) {}
+  function garderJeton(j) { jeton = j; try { localStorage.setItem('pn_jeton', j); } catch (e) {} }
+  function appelApi(chemin, corps) {
+    var h = { 'Content-Type': 'application/json' };
+    if (jeton) h.Authorization = 'Bearer ' + jeton;
+    return fetch(API + chemin, { method: corps ? 'POST' : 'GET', headers: h, body: corps ? JSON.stringify(corps) : undefined })
+      .then(r => r.json().catch(() => ({})).then(j => ({ ok: r.ok, statut: r.status, j: j })));
+  }
+  function couvre(p) {
+    if (!acces || !acces.valide) return false;
+    return !!p.generique || acces.forfait === 'illimite' || acces.prenoms.indexOf(p.id) >= 0;
+  }
+  function sonPaye(msgId, p) {
+    var cle = msgId + '|' + p.id;
+    if (sonsPayes[cle]) return sonsPayes[cle];
+    sonsPayes[cle] = fetch(`${API}/audio/${encodeURIComponent(msgId)}?prenom=${encodeURIComponent(p.id)}`, { headers: { Authorization: 'Bearer ' + jeton } })
+      .then(r => { if (!r.ok) throw new Error('réplique ' + r.status); return r.blob(); })
+      .then(b => URL.createObjectURL(b))
+      .catch(err => { delete sonsPayes[cle]; throw err; });
+    return sonsPayes[cle];
+  }
+  // Chargées d'avance une à une : au toucher, le son est prêt (sinon l'iPhone peut refuser de le jouer)
+  function prechargerPayes(p) {
+    messages.filter(m => !(m.prenomsSeulement && p.generique))
+      .reduce((suite, m) => suite.then(() => sonPaye(m.id, p)).catch(() => {}), Promise.resolve());
+  }
+  function sonPourTous(id, n) {
+    var cle = 'tous|' + id + '-' + n;
+    if (sonsPayes[cle]) return sonsPayes[cle];
+    sonsPayes[cle] = fetch(`${API}/pourtous/${encodeURIComponent(id)}/${n}`, { headers: { Authorization: 'Bearer ' + jeton } })
+      .then(r => { if (!r.ok) throw new Error('réplique ' + r.status); return r.blob(); })
+      .then(b => URL.createObjectURL(b))
+      .catch(err => { delete sonsPayes[cle]; throw err; });
+    return sonsPayes[cle];
+  }
+  // Avec un forfait : les répliques pour tous sont chargées d'avance, une à une (environ 4 Mo)
+  function prechargerPourTous() {
+    Object.keys(sits).reduce((suite, id) => sits[id].repliques.reduce((s2, _, k) =>
+      s2.then(() => (id === GRATUITE && k === 0) ? null : sonPourTous(id, k + 1)).catch(() => {}), suite), Promise.resolve());
+  }
+  function jouerPaye(msgId, p) {
+    sonPaye(msgId, p).then(jouer).catch(err => window.onerror('son : ' + err.message, '', 0));
+  }
+  function montrerOffre(p, texte) {
+    var reste = p && acces && acces.valide && acces.restants > 0 && !p.generique;
+    var corps = reste
+      ? `<p>Débloquer ${esc(p.nom)} avec votre forfait ? Il restera ${acces.restants - 1} prénom${acces.restants - 1 > 1 ? 's' : ''}. Ce choix est définitif.</p>
+         <button type="button" class="f ok" data-debloquer="${esc(p.id)}">Débloquer ${esc(p.nom)}</button>
+         <button type="button" class="lien" data-retour="1">Annuler</button>`
+      : `<p>${texte || (p ? `Toutes les répliques avec le prénom de ${esc(p.nom)} :` : 'Toutes les répliques du père Noël, avec ou sans prénom :')}</p>` + FORFAITS.map(f =>
+          `<button type="button" class="f${f[0] === 'trois' ? ' v' : ''}" data-forfait="${f[0]}"><span>${f[1]}</span><b>${f[2]}</b></button>`).join('') +
+        `<button type="button" class="lien" data-deja="1">J'ai déjà payé</button> · <button type="button" class="lien" data-retour="1">Retour</button>`;
+    say.innerHTML = `<div class="sit">Forfaits${p ? ' · ' + esc(p.nom) : ''}</div><div class="offre" id="offre">${corps}</div>`;
+  }
+  say.addEventListener('click', e => {
+    var b = cible(e).closest('button'); if (!b) return;
+    var p = nomChoisi;
+    if (b.dataset.retour) { if (p) afficherNom(p); else say.innerHTML = '<div class="sit">Prêt</div><q>Ho! Ho! Ho! Touche un badge pour m\'entendre.</q>'; }
+    if (b.dataset.forfait) {
+      b.disabled = true; b.querySelector('span').textContent = 'Ouverture du paiement…';
+      appelApi('/paiement', { forfait: b.dataset.forfait, prenom: p ? p.id : '' }).then(r => {
+        if (r.ok && r.j.url) { location.href = r.j.url; return; }
+        b.disabled = false; montrerOffre(p, esc(r.j.message || 'Paiement indisponible. Réessayez.'));
+      }).catch(() => { b.disabled = false; montrerOffre(p, 'Pas de connexion. Réessayez.'); });
+    }
+    if (b.dataset.debloquer) {
+      b.disabled = true;
+      appelApi('/prenoms', { prenom: b.dataset.debloquer }).then(r => {
+        if (r.j.acces || r.ok) acces = r.ok ? r.j : r.j.acces;
+        if (r.ok) afficherNom(p, '<p class="encore" style="color:#fff">Débloqué! Touchez un message.</p>');
+        else montrerOffre(p, esc(r.j.message || 'Impossible pour le moment.'));
+      });
+    }
+    if (b.dataset.deja) {
+      document.getElementById('offre').innerHTML = `<p>Le lien d'accès sera envoyé à l'adresse utilisée pour le paiement.</p>
+        <input id="courriel" type="email" autocomplete="email" placeholder="parent@exemple.com">
+        <button type="button" class="f ok" data-envoyer="1">Envoyer le lien</button>
+        <button type="button" class="lien" data-retour="1">Annuler</button>`;
+    }
+    if (b.dataset.envoyer) {
+      var adr = document.getElementById('courriel').value.trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(adr)) { document.getElementById('courriel').focus(); return; }
+      b.disabled = true;
+      appelApi('/retrouver', { email: adr }).then(r => {
+        document.getElementById('offre').innerHTML = r.ok
+          ? `<p>Si un achat existe à cette adresse, le lien arrive dans quelques minutes. Ouvrez-le sur ce téléphone.</p><button type="button" class="lien" data-retour="1">Retour</button>`
+          : `<p>${esc(r.j.message || 'Envoi impossible.')}</p><button type="button" class="lien" data-retour="1">Retour</button>`;
+      });
+    }
+  });
   function chercher() {
     var q = norm(champ.value);
     if (!q) { sugg.innerHTML = ''; return; }
@@ -245,22 +366,38 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
     var p = b && prenoms.find(x => x.id === b.dataset.p);
     if (p) { champ.blur(); sugg.innerHTML = ''; direNom(p); }
   });
-  fetch('messages.json').then(r => r.json()).then(d => { messages = d.messages; }).catch(() => {});
-  // Morceaux des messages : environ 1,5 Mo, chargés en arrière-plan une fois la page affichée
+  var messagesPrets = fetch('messages.json').then(r => r.json()).then(d => { messages = d.messages; }).catch(() => {});
+  // Seul le « Joyeux Noël » gratuit est assemblé ici ; les messages payants le sont par le serveur (TJ-314)
   fetch('morceaux.json').then(r => r.json()).then(j => {
-    plan = j;
-    var vus = {};
-    Object.keys(j).forEach(m => Object.keys(j[m]).forEach(g => j[m][g].forEach(x => { if (x !== '@') vus[`audio/morceaux/${x}.mp3`] = 1; })));
-    Object.keys(vus).reduce((suite, u) => suite.then(() => chargerSon(u)).catch(() => {}), Promise.resolve());
+    plan = { joyeux: j.joyeux };
+    j.joyeux.x.forEach(x => { if (x !== '@') chargerSon(`audio/morceaux/${x}.mp3`).catch(() => {}); });
   }).catch(err => window.onerror('morceaux : ' + err, '', 0));
-  fetch('prenoms.json').then(r => r.json()).then(l => {
+  // Accès : retour de Stripe (?session_id=), lien reçu par courriel (?acces=) ou jeton gardé sur le téléphone
+  var params = new URLSearchParams(location.search), retourStripe = params.get('session_id');
+  if (params.get('acces')) garderJeton(params.get('acces'));
+  if (retourStripe || params.get('acces')) history.replaceState(null, '', location.pathname);
+  var accesPret = (retourStripe ? appelApi('/activer', { session_id: retourStripe }) : jeton ? appelApi('/acces') : Promise.resolve(null))
+    .then(r => {
+      if (!r) return null;
+      if (r.ok && r.j.jeton) { garderJeton(r.j.jeton); acces = r.j.acces; return 'merci'; }
+      if (r.ok) { acces = r.j; return null; }
+      if (r.statut === 401) { jeton = null; try { localStorage.removeItem('pn_jeton'); } catch (e) {} }
+      if (retourStripe) say.innerHTML = `<div class="sit">Paiement</div><q>${esc(r.j.message || 'Paiement non confirmé.')}</q>`;
+      return null;
+    }).catch(() => null);
+  var prenomsPrets = fetch('prenoms.json').then(r => r.json()).then(l => {
     prenoms = l.map(p => Object.assign({}, p, { cle: norm(p.nom) }));
     var vus = {};
     prenoms.forEach(p => { if (!p.generique) vus[p.cle] = (vus[p.cle] || 0) + 1; });
     prenoms.forEach(p => { p.double = vus[p.cle] > 1; });
-    champ.placeholder = `Ex. ${l.filter(p => !p.generique).slice(0, 2).map(p => p.nom).join(', ')}…`;
+    champ.placeholder = 'Ex. Emma, Éliott…';
+    // Venu de l'accueil (?prenom=) : le prénom est proposé, un toucher le fait parler
+    var demande = new URLSearchParams(location.search).get('prenom');
+    var pd = demande && prenoms.find(p => p.id === demande);
+    if (pd) { champ.value = pd.nom; history.replaceState(null, '', location.pathname); }
     chercher();
   }).catch(err => { champ.placeholder = 'Liste de prénoms indisponible'; window.onerror('prénoms : ' + err, '', 0); });
+
 
   say.addEventListener('click', e => {
     var b = cible(e).closest('button[data-k]');
@@ -269,7 +406,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
     if (m) direMessage(m.dataset.m);
   });
 
-  fetch('dictionnaire.json').then(r => r.json()).then(d => {
+  var dicoPret = fetch('dictionnaire.json').then(r => r.json()).then(d => {
     document.getElementById('nav').innerHTML = d.categories.map(c =>
       `<a href="#${esc(c.id)}">${esc(c.label)}</a>`).join('');
     document.getElementById('cats').innerHTML = d.categories.map(c => {
@@ -278,6 +415,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
         <div class="badges">${c.situations.map(s =>
           `<button type="button" data-id="${esc(s.id)}">${esc(s.label)} <span class="n">${s.repliques.length}</span></button>`).join('')}</div></section>`;
     }).join('');
+    majVerrous();
     document.getElementById('cats').addEventListener('click', e => {
       var b = cible(e).closest('button[data-id]');
       if (b) play(b.dataset.id);
@@ -287,7 +425,15 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
   }).catch(() => {
     document.getElementById('cats').innerHTML = '<p>Le dictionnaire n\'a pas pu être chargé.</p>';
   });
-</script>
+  Promise.all([accesPret, prenomsPrets, messagesPrets, dicoPret]).then(r => {
+    majVerrous();
+    if (acces && acces.valide) prechargerPourTous();
+    if (r[0] !== 'merci') return;
+    var merci = `<p class="encore" style="color:#fff">Merci! Forfait « ${esc(acces.nomForfait)} » actif sur ce téléphone.</p>`;
+    var p = acces.prenoms.length && prenoms.find(x => x.id === acces.prenoms[0]);
+    if (p) afficherNom(p, merci);
+    else say.innerHTML = merci + '<q>Tape le prénom de l\'enfant pour choisir ses répliques.</q>';
+  });</script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>
 </html>
