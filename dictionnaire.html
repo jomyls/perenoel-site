@@ -47,7 +47,7 @@ input[type=search]:focus{outline:3px solid var(--gold);outline-offset:1px}
 .avec-t{font-weight:800;font-size:14px;color:var(--gold)}
 .pourtous{margin-top:14px;border:1.5px solid var(--line);border-radius:18px;padding:12px 14px 16px}
 .pourtous>h2.pt{font-size:20px;color:var(--mute)}
-.say{max-height:46vh;overflow-y:auto}
+
 .stage{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;background:#ffffff1a;border:1px solid #ffffff33;border-radius:22px;padding:14px;position:relative;z-index:1}
 .santa{width:clamp(84px,22vw,120px);height:clamp(84px,22vw,120px)}
 .santa .mouth{transform-origin:60px 78px;transition:transform .12s}
@@ -84,6 +84,14 @@ input[type=search]:focus{outline:3px solid var(--gold);outline-offset:1px}
 .offre input{width:100%;font:600 16px Nunito,sans-serif;padding:10px 12px;border-radius:10px;border:1.5px solid #ead9d2;margin:4px 0}
 .offre .ok{background:var(--pine);color:#fff;border-color:var(--pine);justify-content:center}
 main{padding:8px 16px 40px}
+/* TJ-319, maquette A : barre collée mince (réplique en cours + raccourcis), le reste défile avec la page, un seul défilement */
+.say q{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.say .ex{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.detail{margin-top:10px;background:var(--red2);color:#fff;border-radius:18px;padding:10px 12px}
+.detail .sit{font-size:13px;font-weight:700;opacity:.85}
+.detail .gratuit{margin-top:0}
+.tout{display:block;margin-top:8px;font:800 15px Nunito,sans-serif;min-height:42px;padding:0 16px;border-radius:99px;border:0;background:var(--gold);color:#3a2200;cursor:pointer}
+.tout::before{content:"🔓 "}
 .saisie .bar{position:relative!important}
 .bar{position:-webkit-sticky;position:sticky;top:0;z-index:2;background:var(--red2);color:#fff;padding:10px 16px 0;box-shadow:0 6px 16px #0003}
 nav{display:flex;gap:8px;overflow-x:auto;padding:10px 0;scrollbar-width:none}
@@ -137,6 +145,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
     <nav id="nav" aria-label="Catégories"></nav>
   </div></div>
 <main class="wrap">
+  <div class="detail" id="detail" hidden></div>
   <div class="pourtous"><h2 class="pt">Répliques pour tous <small>sans prénom</small></h2>
   <div id="cats"><p>Chargement du dictionnaire…</p></div></div>
   <p class="foot">Voix : synthèse Windows « Claude » (fr-CA), grave et légèrement rauque, accordée sur le rire. Rire : « SantaClaus_HoHoHo » de Bollenator, rendu plus grave, <a href="https://freesound.org/people/Bollenator/sounds/325180/">Freesound</a>, licence CC0. Prototype de test, sans reconnaissance vocale.</p>
@@ -146,7 +155,20 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 // d'une fonction englobante quand une fonction est rappelée plus tard (TJ-313)
   var cible = e => e.target.nodeType === 1 ? e.target : e.target.parentElement;
   var esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  var stage = document.getElementById('stage'), say = document.getElementById('say');
+  var stage = document.getElementById('stage'), say = document.getElementById('say'), detail = document.getElementById('detail');
+  // TJ-319 : le haut collé ne garde que la réplique en cours ; boutons du prénom et forfaits dans la page (#detail)
+  function surClic(f) { say.addEventListener('click', f); detail.addEventListener('click', f); }
+  function majPadding() { var b = document.querySelector('.bar'); if (b) document.documentElement.style.scrollPaddingTop = (b.offsetHeight + 8) + 'px'; }
+  function bas(html) {
+    detail.innerHTML = html || ''; detail.hidden = !html;
+    var a = document.getElementById('versDetail');
+    if (a) { a.hidden = !(html && nomChoisi); if (nomChoisi) a.textContent = 'Avec ' + nomChoisi.nom; }
+    majPadding();
+  }
+  function voirDetail() {
+    var b = document.querySelector('.bar'), h = b ? b.offsetHeight : 0, r = detail.getBoundingClientRect();
+    if (r.top < h || r.top > innerHeight - 120) window.scrollTo(0, Math.max(0, r.top + window.pageYOffset - h - 8));
+  }
   var audio = null, last = {}, sits = {}, current = null;
 
   function jouer(src) {
@@ -176,14 +198,15 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
     if (audio) { audio.pause(); audio = null; }
     document.querySelectorAll('.badges .on').forEach(b => b.classList.remove('on'));
     var actif = document.querySelector(`[data-id="${id}"]`); if (actif) actif.classList.add('on');
-    current = id; nomChoisi = null;
-    if (!libre(id, i)) { montrerOffre(null); return; }
+    current = id;
+    if (!libre(id, i)) { montrerOffre(nomChoisi); return; }
     last[id] = i;
     var r = s.repliques[i];
     say.innerHTML = `<div class="sit">${esc(s.cat)} · ${esc(s.label)}</div><q>${esc(r.texte)}</q>
       <div class="ex">L'enfant dit : ${s.exemples.map(esc).join(' · ')}</div>
       <div class="pick" role="group" aria-label="Choisir la réplique">${s.repliques.map((_, k) =>
-        `<button type="button"${libre(id, k) ? '' : ' class="verrou"'} data-k="${k}" aria-current="${k === i}">Réplique ${k + 1}</button>`).join('')}</div>`;
+        `<button type="button"${libre(id, k) ? '' : ' class="verrou"'} data-k="${k}" aria-label="Réplique ${k + 1}" aria-current="${k === i}">${k + 1}</button>`).join('')}</div>`;
+    majPadding();
     if (id === GRATUITE && i === 0) jouer(`audio/${GRATUITE}-1.mp3`);
     else sonPourTous(id, i + 1).then(jouer).catch(err => window.onerror('son : ' + err.message, '', 0));
   }
@@ -267,13 +290,16 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
       <div class="pick" role="group" aria-label="${titre} ${esc(p.nom)}">${liste.map(m =>
         `<button type="button"${ferme} data-m="${esc(m.id)}" aria-current="${m.id === actif}">${esc(m.label)}</button>`).join('')}</div>` : '';
   }).join('') + '</div>';
+  function blocNom(p, actif) {
+    var tag = acces && acces.valide ? '' : '<span class="tag">✓ Gratuit</span>';
+    return `<div class="gratuit"><button type="button" data-joyeux="1">Joyeux Noël, ${esc(p.nom)}${tag}</button><button type="button" data-bonjour="1">Bonjour${tag}</button></div>${couvre(p) ? '' : '<button type="button" class="tout" data-offre="1">Débloquer toutes les répliques</button>'}${boutonsMessages(p, actif)}`;
+  }
   function afficherNom(p, avant) {
     document.querySelectorAll('.badges .on').forEach(b => b.classList.remove('on'));
     current = null; nomChoisi = p;
     var quoi = p.generique ? 'pas dans la liste' : (p.genre === 'f' ? 'fille' : 'garçon');
-    var tag = acces && acces.valide ? '' : '<span class="tag">✓ Gratuit</span>';
-    say.innerHTML = (avant || '') + `<div class="sit">Prénom · ${quoi}</div><q>Ho! Ho! Ho! Joyeux Noël, ${esc(p.nom)}!</q>
-      <div class="gratuit"><button type="button" data-joyeux="1">Joyeux Noël, ${esc(p.nom)}${tag}</button><button type="button" data-bonjour="1">Bonjour${tag}</button></div>${boutonsMessages(p)}`;
+    say.innerHTML = `<div class="sit">Prénom · ${quoi}</div><q>Ho! Ho! Ho! Joyeux Noël, ${esc(p.nom)}!</q>`;
+    bas((avant || '') + blocNom(p));
     if (couvre(p)) prechargerPayes(p);
   }
   function direNom(p) {
@@ -286,7 +312,8 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
     if (!p || !m) return;
     if (!couvre(p)) { montrerOffre(p); return; }
     var texte = (m.rire ? 'Ho! Ho! Ho! ' : '') + remplir(m.texte, p) + (m.rireFin ? ' Ho! Ho! Ho!' : '');
-    say.innerHTML = `<div class="sit">Message pour ${esc(p.nom)} · ${esc(m.label)}</div><q>${esc(texte)}</q>${boutonsMessages(p, m.id)}`;
+    say.innerHTML = `<div class="sit">Message pour ${esc(p.nom)} · ${esc(m.label)}</div><q>${esc(texte)}</q>`;
+    bas(blocNom(p, m.id));
     jouerPaye(m.id, p);
   }
 
@@ -352,14 +379,16 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
       : `<p>${texte || 'Débloquer toutes les répliques :'}</p>` + FORFAITS.map(f =>
           `<button type="button" class="f${f[0] === 'trois' ? ' v' : ''}" data-forfait="${f[0]}"><span>${esc(nomForfait(f, p))}</span><b>${f[2]}</b></button>`).join('') +
         `<button type="button" class="lien" data-deja="1">J'ai déjà payé</button> · <button type="button" class="lien" data-retour="1">Retour</button>`;
-    say.innerHTML = `<div class="sit">Forfaits${p ? ' · ' + esc(p.nom) : ''}</div><div class="offre" id="offre">${corps}</div>`;
+    bas(`<div class="sit">Forfaits${p ? ' · ' + esc(p.nom) : ''}</div><div class="offre" id="offre">${corps}</div>`);
+    voirDetail();
   }
-  say.addEventListener('click', e => {
+  surClic(e => {
     var b = cible(e).closest('button'); if (!b) return;
     var p = nomChoisi;
     if (b.dataset.joyeux && p) { direNom(p); return; }
+    if (b.dataset.offre) { montrerOffre(p); return; }
     if (b.dataset.bonjour) { jouer(`audio/${GRATUITE}-1.mp3`); return; }
-    if (b.dataset.retour) { if (p) afficherNom(p); else say.innerHTML = '<div class="sit">Prêt</div><q>Ho! Ho! Ho! Touche un badge pour m\'entendre.</q>'; }
+    if (b.dataset.retour) { if (p) afficherNom(p); else bas(''); }
     if (b.dataset.forfait) {
       b.disabled = true; b.querySelector('span').textContent = 'Ouverture du paiement…';
       appelApi('/paiement', { forfait: b.dataset.forfait, prenom: p ? p.id : '', visiteur: VISITEUR }).then(r => {
@@ -459,7 +488,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
   }).catch(err => { champ.placeholder = 'Liste de prénoms indisponible'; window.onerror('prénoms : ' + err, '', 0); });
 
 
-  say.addEventListener('click', e => {
+  surClic(e => {
     var b = cible(e).closest('button[data-k]');
     if (b && current) play(current, +b.dataset.k);
     var m = cible(e).closest('button[data-m]');
@@ -467,8 +496,9 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
   });
 
   var dicoPret = fetch('dictionnaire.json').then(r => r.json()).then(d => {
-    document.getElementById('nav').innerHTML = d.categories.map(c =>
+    document.getElementById('nav').innerHTML = '<a href="#detail" id="versDetail" hidden></a>' + d.categories.map(c =>
       `<a href="#${esc(c.id)}">${esc(c.label)}</a>`).join('');
+    if (nomChoisi && !detail.hidden) bas(detail.innerHTML);
     document.getElementById('cats').innerHTML = d.categories.map(c => {
       c.situations.forEach(s => sits[s.id] = Object.assign({}, s, { cat: c.label }));
       return `<section id="${esc(c.id)}"><h2>${esc(c.label)} <small>${c.situations.length} situations</small></h2>
