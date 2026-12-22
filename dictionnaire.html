@@ -40,6 +40,8 @@ input[type=search]:focus{outline:3px solid var(--gold);outline-offset:1px}
 .sugg button{font:700 15px Nunito,sans-serif;min-height:40px;padding:6px 14px;border-radius:99px;border:0;background:#fff;color:var(--red2);cursor:pointer}
 .sugg button.alt{background:transparent;color:#fff;border:1.5px solid #ffffff99}
 .sugg p{margin:0;font-size:14px;opacity:.95;width:100%}
+.sugg button.ok::before{content:"✓ ";color:var(--pine)}
+.sugg .multi{width:100%;background:var(--gold);color:#3a2200;font-weight:800;border-radius:14px}
 .encore{margin:6px 0 0;font-weight:700;color:var(--red)}
 .msgs{font-size:13px;font-weight:700;margin-top:8px;opacity:.9}
 /* Maquette B (21 déc. 2026) : répliques avec le prénom dans un bloc doré, répliques pour tous dans un bloc à part */
@@ -421,18 +423,56 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
       });
     }
   });
+  // TJ-321 : fautes de frappe (« Chrisrian » → Christian) et plusieurs prénoms tapés d'un coup (« Kayce, Tyler et Jayke »)
+  function distance(a, b) {
+    var l = [], i, j, prec, tmp;
+    for (j = 0; j <= b.length; j++) l[j] = j;
+    for (i = 1; i <= a.length; i++) {
+      prec = l[0]; l[0] = i;
+      for (j = 1; j <= b.length; j++) { tmp = l[j]; l[j] = Math.min(l[j] + 1, l[j - 1] + 1, prec + (a[i - 1] === b[j - 1] ? 0 : 1)); prec = tmp; }
+    }
+    return l[b.length];
+  }
+  function proches(q) {
+    if (q.length < 3) return [];
+    var max = q.length <= 4 ? 1 : 2;
+    return prenoms.filter(p => !p.generique && Math.abs(p.cle.length - q.length) <= max)
+      .map(p => ({ p: p, d: distance(q, p.cle) })).filter(x => x.d <= max)
+      .sort((a, b) => a.d - b.d).slice(0, 3).map(x => x.p);
+  }
+  function exact(cle) { return prenoms.find(p => !p.generique && p.cle === cle); }
+  var multiChoisis = [];
+  function plusieurs(texte) {
+    var mots = texte.split(/[\s,;&+\/]+/).map(norm).filter(m => m && m !== 'et' && m !== 'and');
+    var trouves = [], absents = [], i, p;
+    if (mots.length < 2) return null;
+    for (i = 0; i < mots.length; i++) {
+      p = mots[i + 1] && exact(mots[i] + '-' + mots[i + 1]);
+      if (p) { i++; } else { p = exact(mots[i]) || proches(mots[i])[0]; }
+      if (p && trouves.indexOf(p) < 0) trouves.push(p); else if (!p) absents.push(mots[i]);
+    }
+    return trouves.length ? { trouves: trouves, absents: absents } : null;
+  }
+  var bouton = (p, cl) => `<button type="button"${cl ? ` class="${cl}"` : ''} data-p="${esc(p.id)}">${esc(p.nom)}${p.double ? (p.genre === 'f' ? ' (fille)' : ' (garçon)') : ''}</button>`;
   function chercher() {
     var q = norm(champ.value);
     if (!q) { sugg.innerHTML = ''; return; }
     var debut = prenoms.filter(p => !p.generique && p.cle.startsWith(q));
     var dedans = prenoms.filter(p => !p.generique && !p.cle.startsWith(q) && p.cle.includes(q));
     var res = debut.concat(dedans).slice(0, 8);
-    noterPlusTard(!res.length && q.length >= 2 ? { trouve: false, prenom: champ.value } : null);
-    sugg.innerHTML = res.length
-      ? res.map(p => `<button type="button" data-p="${esc(p.id)}">${esc(p.nom)}${p.double ? (p.genre === 'f' ? ' (fille)' : ' (garçon)') : ''}</button>`).join('')
-      : `<p>Ce prénom n'est pas dans la liste. Le père Noël peut dire :</p>
-         <button type="button" class="alt" data-p="mon-grand">« mon grand »</button>
+    var multi = res.length ? null : plusieurs(champ.value);
+    var proche = res.length || multi ? [] : proches(q);
+    noterPlusTard(!res.length && q.length >= 2 && (!multi || multi.absents.length) ? { trouve: false, prenom: multi ? multi.absents.join(' ') : champ.value } : null);
+    multiChoisis = multi ? multi.trouves : [];
+    var tous = multi && (multi.trouves.length < 2 || multi.trouves.every(couvre));
+    sugg.innerHTML = res.length ? res.map(p => bouton(p)).join('')
+      : multi ? multi.trouves.map(p => bouton(p, multi.trouves.length > 1 ? 'ok' : '')).join('')
+        + (multi.absents.length ? `<p>Pas dans la liste : ${esc(multi.absents.join(', '))}</p>` : '')
+        + (tous ? '' : `<button type="button" class="multi" data-multi="1">${multi.trouves.length > 3 ? 'Tous vos enfants' : 'Vos ' + multi.trouves.length + ' enfants'} : toutes les répliques, ${multi.trouves.length > 3 ? '19,99 $' : '14,99 $'}</button>`)
+      : (proche.length ? `<p>Vouliez-vous dire :</p>${proche.map(p => bouton(p)).join('')}<p>Sinon, le père Noël peut dire :</p>` : `<p>Ce prénom n'est pas dans la liste. Le père Noël peut dire :</p>`)
+        + `<button type="button" class="alt" data-p="mon-grand">« mon grand »</button>
          <button type="button" class="alt" data-p="ma-belle">« ma belle »</button>`;
+    res = res.concat(multiChoisis, proche);
     // Prénoms proposés : leur son est chargé d'avance (quelques Ko chacun)
     res.forEach(p => { if (p.colle) chargerSon(`audio/noms/${encodeURIComponent(p.son || p.id)}.mp3`).catch(() => {}); });
   }
@@ -446,6 +486,16 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
     var b = sugg.querySelector('button'); if (b) b.click();
   });
   sugg.addEventListener('click', e => {
+    var m = cible(e).closest('button[data-multi]');
+    if (m) {
+      var ids = multiChoisis.map(p => p.id), forfait = ids.length > 3 ? 'illimite' : 'trois', txt = m.textContent;
+      m.disabled = true; m.textContent = 'Ouverture du paiement…';
+      appelApi('/paiement', { forfait: forfait, prenom: ids.join(','), visiteur: VISITEUR }).then(r => {
+        if (r.ok && r.j.url) { location.href = r.j.url; return; }
+        m.disabled = false; m.textContent = r.j.message || 'Paiement indisponible. Réessayez.';
+      }).catch(() => { m.disabled = false; m.textContent = txt; });
+      return;
+    }
     var b = cible(e).closest('button[data-p]');
     var p = b && prenoms.find(x => x.id === b.dataset.p);
     if (p) { champ.blur(); sugg.innerHTML = ''; noterPlusTard(null); if (!p.generique) noterRecherche({ trouve: true, prenomId: p.id }); direNom(p); }
