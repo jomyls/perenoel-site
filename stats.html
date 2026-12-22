@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Recherches · monperenoel.ca</title>
+<style>
+/* Page privée des statistiques (TJ-317). Compatible avec l'ancien Safari : var seulement, pas de ?. ni light-dark(). */
+:root{color-scheme:light dark;--bg:#fbf7f2;--ink:#241414;--mute:#6d5552;--card:#fff;--line:#ead9d2;--pine:#1f5c3d;--red:#b3122b}
+@media (prefers-color-scheme:dark){:root{--bg:#14090b;--ink:#f6ece6;--mute:#c9b3ad;--card:#22121a;--line:#3a2228}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+.wrap{max-width:560px;margin:0 auto;padding:16px}
+h1{font-size:20px;margin:0 0 12px}
+h2{font-size:16px;margin:18px 0 6px}
+.cle input{width:100%;font:16px system-ui;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
+.cle button,.per button{font:600 15px system-ui;min-height:40px;padding:6px 14px;border-radius:99px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.cle button{margin-top:8px;background:var(--pine);border-color:var(--pine);color:#fff}
+.per{display:flex;gap:6px;margin-bottom:12px}
+.per button[aria-pressed=true]{border-color:var(--pine);background:var(--pine);color:#fff}
+.chiffres{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.chiffres div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.chiffres small{display:block;color:var(--mute);font-size:12px}
+.chiffres b{font-size:22px}
+.liste div{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding:5px 0}
+.hist div{font-size:14px;border-bottom:1px solid var(--line);padding:5px 0}
+.hist .paye{color:var(--pine);font-weight:700}
+.hist .non{color:var(--red)}
+.vide,.err{color:var(--mute);font-size:14px}
+.err{color:var(--red)}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <h1>Recherches · monperenoel.ca</h1>
+  <form class="cle" id="cle" hidden>
+    <label for="cleChamp">Clé des statistiques (PERENOEL_STATS_CLE dans Render)</label>
+    <input id="cleChamp" type="password" autocomplete="current-password">
+    <button type="submit">Voir les statistiques</button>
+  </form>
+  <div id="vue" hidden>
+    <div class="per" role="group" aria-label="Période">
+      <button type="button" data-p="jour" aria-pressed="true">Aujourd'hui</button>
+      <button type="button" data-p="semaine" aria-pressed="false">7 jours</button>
+      <button type="button" data-p="tout" aria-pressed="false">Tout</button>
+    </div>
+    <div class="chiffres">
+      <div><small>Recherches</small><b id="nRech">–</b></div>
+      <div><small>Introuvables</small><b id="nAbs">–</b></div>
+      <div><small>Achats</small><b id="nAch">–</b></div>
+    </div>
+    <h2>Prénoms les plus cherchés</h2>
+    <div class="liste" id="top"></div>
+    <h2>Introuvables (à ajouter?)</h2>
+    <div class="liste" id="absents"></div>
+    <h2>Historique (50 dernières)</h2>
+    <div class="hist" id="hist"></div>
+  </div>
+  <p class="err" id="err"></p>
+</main>
+<script>
+var API = /^(localhost|127\.)/.test(location.hostname) ? 'http://localhost:4000/api/perenoel' : 'https://movebox.onrender.com/api/perenoel';
+var cle = '', periode = 'jour';
+try { cle = localStorage.getItem('pn_stats_cle') || ''; } catch (e) {}
+function $(id) { return document.getElementById(id); }
+function escH(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function liste(el, l) {
+  el.innerHTML = l.length ? l.map(function (x) { return '<div><span>' + escH(x.nom) + '</span><b>' + x.n + '</b></div>'; }).join('') : '<p class="vide">Rien pour cette période.</p>';
+}
+function quand(d) {
+  return new Date(d).toLocaleString('fr-CA', { timeZone: 'America/Toronto', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+}
+function charger() {
+  $('err').textContent = '';
+  fetch(API + '/stats?periode=' + periode, { headers: { Authorization: 'Bearer ' + cle } })
+    .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, statut: r.status, j: j }; }); })
+    .then(function (r) {
+      if (!r.ok) {
+        if (r.statut === 401) { try { localStorage.removeItem('pn_stats_cle'); } catch (e) {} $('vue').hidden = true; $('cle').hidden = false; }
+        $('err').textContent = r.j.message || 'Statistiques indisponibles.';
+        return;
+      }
+      var j = r.j;
+      $('cle').hidden = true; $('vue').hidden = false;
+      $('nRech').textContent = j.recherches; $('nAbs').textContent = j.introuvables; $('nAch').textContent = j.achats;
+      liste($('top'), j.top); liste($('absents'), j.absents);
+      $('hist').innerHTML = j.historique.length ? j.historique.map(function (h) {
+        return '<div>' + quand(h.date) + ' · ' + escH(h.prenom) + (h.trouve ? '' : ' · <span class="non">introuvable</span>') +
+          ' · ' + h.page + (h.paye ? ' · <span class="paye">a payé</span>' : '') + '</div>';
+      }).join('') : '<p class="vide">Aucune recherche pour cette période.</p>';
+    })
+    .catch(function () { $('err').textContent = 'Pas de connexion au serveur.'; });
+}
+$('cle').addEventListener('submit', function (e) {
+  e.preventDefault();
+  cle = $('cleChamp').value.trim();
+  if (!cle) { $('cleChamp').focus(); return; }
+  try { localStorage.setItem('pn_stats_cle', cle); } catch (e2) {}
+  charger();
+});
+document.querySelector('.per').addEventListener('click', function (e) {
+  var b = e.target.closest ? e.target.closest('button[data-p]') : null;
+  if (!b) return;
+  periode = b.getAttribute('data-p');
+  Array.prototype.forEach.call(document.querySelectorAll('.per button'), function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+  charger();
+});
+if (cle) charger(); else $('cle').hidden = false;
+</script>
+</body>
+</html>

@@ -217,6 +217,33 @@ boutonEx.addEventListener('click', function () {
   exemple.currentTime = 0;
   exemple.play();
 });
+
+// Historique des recherches (TJ-317) : prénom choisi ou introuvable, avec un numéro au hasard propre à ce téléphone.
+// Rien sur la personne : ni nom, ni courriel, ni adresse IP enregistrée.
+function visiteurId() {
+  try {
+    var v = localStorage.getItem('pn_visiteur');
+    if (!/^[a-f0-9]{16,40}$/.test(v || '')) {
+      var a = new Uint8Array(12); crypto.getRandomValues(a);
+      v = Array.prototype.map.call(a, function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
+      localStorage.setItem('pn_visiteur', v);
+    }
+    return v;
+  } catch (e) { return ''; }
+}
+var VISITEUR = visiteurId(), dernierNote = '', minuterieNote = null;
+function noterRecherche(o) {
+  var cle = o.trouve ? 't:' + o.prenomId : 'n:' + String(o.prenom).toLowerCase().trim();
+  if (cle === dernierNote) return;
+  dernierNote = cle;
+  o.page = o.page || 'accueil'; o.visiteur = VISITEUR;
+  if (o.trouve && o.page === 'accueil') { try { sessionStorage.setItem('pn_note_accueil', o.prenomId); } catch (e) {} }
+  fetch(API + '/recherche', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(o) }).catch(function () {});
+}
+function noterPlusTard(o) {
+  clearTimeout(minuterieNote);
+  if (o) minuterieNote = setTimeout(function () { noterRecherche(o); }, 1500);
+}
 // Recherche gratuite : même liste et même règle que le dictionnaire (accents et tirets ignorés)
 var prenoms = null, champ = document.getElementById('prenom'), res = document.getElementById('res');
 function norm(t) { return t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim().replace(/[\s-]+/g, '-'); }
@@ -235,6 +262,8 @@ function chercher() {
   var debut = prenoms.filter(function (p) { return p.cle.indexOf(q) === 0; });
   var exact = debut.filter(function (p) { return p.cle === q; });
   var liste = (exact.length ? exact : debut).slice(0, 3);
+  // Prénom exact trouvé, ou aucun résultat : noté après 1,5 s sans frappe
+  noterPlusTard(exact.length ? { trouve: true, prenomId: exact[0].id } : liste.length ? null : (q.length >= 2 ? { trouve: false, prenom: champ.value } : null));
   res.innerHTML = liste.length
     ? liste.map(function (p) {
         return '<a href="dictionnaire.html?prenom=' + encodeURIComponent(p.id) + '"><span>' + escH(p.nom) +
@@ -259,7 +288,7 @@ document.querySelector('.forfaits').addEventListener('click', function (e) {
   var etiquette = b.querySelector('span'), avant = etiquette.textContent;
   b.disabled = true; etiquette.textContent = 'Ouverture du paiement…';
   var remettre = function (msg) { b.disabled = false; etiquette.textContent = avant; noteForfaits.textContent = msg; };
-  fetch(API + '/paiement', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ forfait: b.getAttribute('data-forfait') }) })
+  fetch(API + '/paiement', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ forfait: b.getAttribute('data-forfait'), visiteur: VISITEUR }) })
     .then(function (r) { return r.json().catch(function () { return {}; }); })
     .then(function (j) { if (j.url) location.href = j.url; else remettre(j.message || 'Paiement indisponible. Réessayez.'); })
     .catch(function () { remettre('Pas de connexion. Réessayez.'); });
