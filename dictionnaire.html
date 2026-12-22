@@ -246,7 +246,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 
   // ===== Forfaits (TJ-314) : paiement Stripe et répliques payantes servies par le serveur trajets.ca =====
   var API = /^(localhost|127\.)/.test(location.hostname) ? 'http://localhost:4000/api/perenoel' : 'https://movebox.onrender.com/api/perenoel';
-  var FORFAITS = [['un', '1 prénom', '15,99 $'], ['trois', '3 prénoms', '20,99 $'], ['illimite', 'Illimité, 1 an', '25,99 $']];
+  var FORFAITS = [['un', '1 prénom', '9,99 $'], ['trois', '3 prénoms', '14,99 $'], ['illimite', 'Illimité, 1 an', '19,99 $']];
   var jeton = null, acces = null, sonsPayes = {};
   try { jeton = localStorage.getItem('pn_jeton'); } catch (e) {}
   function garderJeton(j) { jeton = j; try { localStorage.setItem('pn_jeton', j); } catch (e) {} }
