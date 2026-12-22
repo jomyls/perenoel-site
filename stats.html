@@ -57,6 +57,10 @@ h2{font-size:16px;margin:18px 0 6px}
       <div><small>Forfaits vus</small><b id="nOff">–</b></div>
       <div><small>Paiement ouvert</small><b id="nPai">–</b></div>
     </div>
+    <div id="blocSm" hidden>
+      <h2>Prénoms payés à ajouter</h2>
+      <div class="hist" id="surMesure"></div>
+    </div>
     <h2>Provenance</h2>
     <div class="liste" id="sources"></div>
     <h2>Région · langue du téléphone</h2>
@@ -134,6 +138,12 @@ function charger() {
       plusHist(j);
       bouton($('toutTop'), j.nbPrenoms || 0, j.top.length, 'Voir tous les prénoms');
       bouton($('toutAbs'), j.nbIntrouvables || 0, j.absents.length, 'Voir tous les introuvables');
+      // TJ-326 : commandes de prénoms sur mesure (toutes périodes)
+      var sm = j.surMesure || [];
+      $('blocSm').hidden = !sm.length;
+      $('surMesure').innerHTML = sm.map(function (c) {
+        return '<div>' + quand(c.date) + ' · <b>' + escH(c.nom) + '</b> · ' + (c.pret ? '<span class="paye">prêt ✓</span>' : '<span class="non">à ajouter</span>') + '</div>';
+      }).join('');
     })
     .catch(function () { $('err').textContent = 'Pas de connexion au serveur.'; });
 }

@@ -77,6 +77,9 @@ input[type=search]:focus{outline:3px solid var(--gold);outline-offset:1px}
 .gratuit button{font:700 14px Nunito,sans-serif;min-height:38px;border-radius:99px;border:1.5px solid #97C459;background:#EAF3DE;color:#27500A;padding:0 12px;cursor:pointer}
 .tag{font:800 11px Nunito,sans-serif;margin-left:6px;padding:1px 6px;border-radius:6px;background:#27500A;color:#EAF3DE}
 .badges button.libre-g{border-color:#639922;background:#EAF3DE;color:#27500A;box-shadow:0 2px 0 #97C459}
+.surmesure{margin:8px 0;padding:10px 12px;border-radius:14px;background:#fff7e0;color:#241414}
+.surmesure p{margin:4px 0}
+.surmesure .sm-t{font-size:12.5px;color:#6b5a52}
 .offre{margin-top:10px;background:#fff;color:#241414;border-radius:14px;padding:10px 12px}
 .offre p{margin:0 0 6px;font-size:14px;font-weight:700}
 .offre .f{display:flex;justify-content:space-between;align-items:center;width:100%;font:700 15px Nunito,sans-serif;min-height:44px;margin:6px 0;padding:6px 12px;border-radius:12px;border:1.5px solid #ead9d2;background:#fff;color:#241414;cursor:pointer}
@@ -103,6 +106,7 @@ main{padding:8px 16px 40px}
 .urgent{font-weight:800;font-size:14px;color:#ffe08a;margin:10px 0 0}
 .extrait .tout{width:100%;margin-top:8px}
 .sur{font-size:12px;color:#ffffffcc;margin:8px 0 0;text-align:center}
+.offre .sur{color:#6b5a52;font-size:13px;line-height:1.35;margin:8px 0}
 .saisie .bar{position:relative!important}
 .bar{position:-webkit-sticky;position:sticky;top:0;z-index:2;background:var(--red2);color:#fff;padding:10px 16px 0;box-shadow:0 6px 16px #0003}
 nav{display:flex;gap:8px;overflow-x:auto;padding:10px 0;scrollbar-width:none}
@@ -120,9 +124,17 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 .foot{color:var(--mute);font-size:13px;margin-top:28px;border-top:1px solid var(--line);padding-top:12px}
 .foot a{color:inherit}
 @media (prefers-reduced-motion:reduce){.talk .santa .mouth{animation:none}}
+.bandeau{display:block;overflow:hidden;white-space:nowrap;background:#f4c542;color:#3a2200;font:800 14px/1 Nunito,sans-serif;padding:9px 0;text-decoration:none}
+.bandeau[hidden]{display:none}
+.bandeau span{display:inline-block;padding-left:100%;animation:defile 24s linear infinite}
+@keyframes defile{to{transform:translateX(-100%)}}
+@media (prefers-reduced-motion:reduce){.bandeau{white-space:normal;text-align:center;padding:9px 12px;line-height:1.3}.bandeau span{padding-left:0;animation:none}}
 </style>
 </head>
 <body>
+<!-- TJ-326 : bandeau défilant, retiré seul le 23 décembre à 21 h (heure du Québec) -->
+<div class="bandeau" id="bandeau"><span>🎅 Prénom absent? Faites-le ajouter sur mesure, 9,99 $ · Commandes jusqu'au 23 décembre, 21 h · Accès immédiat aux 1 411 prénoms déjà prêts 🎄</span></div>
+<script>if (Date.now() >= Date.UTC(2026, 11, 24, 2)) document.getElementById('bandeau').hidden = true;</script>
 <header>
   <div class="wrap">
     <h1>Dictionnaire du père Noël</h1>
@@ -182,9 +194,12 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
   }
   var audio = null, last = {}, sits = {}, current = null;
 
+  var suite = null; // TJ-326 : à jouer sur le même élément audio à la fin du son (iPhone l'accepte)
   function jouer(src) {
     if (audio) { audio.pause(); audio = null; }
     audio = new Audio(src);
+    var s = suite; suite = null;
+    if (s) { var el = audio; el.addEventListener('ended', function fin() { el.removeEventListener('ended', fin); if (audio === el) s(el); }); }
     var stop = () => stage.classList.remove('talk');
     audio.addEventListener('playing', () => stage.classList.add('talk'));
     audio.addEventListener('ended', stop); audio.addEventListener('pause', stop);
@@ -351,12 +366,13 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
       <p class="urgent">Prêt pour le réveillon du 24 : accès immédiat</p>
       <button type="button" class="tout" data-offre="1">Débloquer ${esc(p.nom)} · 9,99 $</button>
       <p class="ex-t" style="text-align:center">${n} messages du père Noël, cadeaux compris${tous ? ` + ${tous} répliques sans prénom` : ''}</p>
-      <p class="sur">Paiement unique sécurisé par Stripe</p></div>`;
+      <p class="sur">Paiement unique par Stripe · Apple Pay · Google Pay</p></div>`;
   }
-  function jouerExtrait(p) {
+  function jouerExtrait(p, el) {
     noterEtape('extrait', p);
     sonExtrait(p).then(u => {
-      jouer(u);
+      if (el) { if (audio !== el || nomChoisi !== p) return; el.src = u; var e = el.play(); if (e && e.catch) e.catch(() => {}); }
+      else jouer(u);
       var a = audio, barre = document.getElementById('barreExtrait');
       if (a && barre) a.addEventListener('timeupdate', () => { barre.style.width = Math.min(100, a.currentTime / 8 * 100) + '%'; });
     }).catch(err => window.onerror('extrait : ' + err.message, '', 0));
@@ -371,6 +387,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
   }
   function direNom(p) {
     afficherNom(p);
+    if (!couvre(p)) suite = el => jouerExtrait(p, el);
     if (p.colle) jouerColle('joyeux', p);
     else jouer(`audio/prenoms/${encodeURIComponent(p.id)}.mp3`);
   }
@@ -446,7 +463,8 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
          <button type="button" class="lien" data-retour="1">Annuler</button>`
       : `<p>${texte || 'Débloquer toutes les répliques :'}</p>` + FORFAITS.map(f =>
           `<button type="button" class="f${f[0] === 'trois' ? ' v' : ''}" data-forfait="${f[0]}"><span>${esc(nomForfait(f, p))}</span><b>${f[2]}</b></button>`).join('') +
-        `<button type="button" class="lien" data-deja="1">J'ai déjà payé</button> · <button type="button" class="lien" data-retour="1">Retour</button>`;
+        `<p class="sur">Apple Pay · Google Pay · carte, par Stripe<br>Remboursé si ça ne fonctionne pas sur votre téléphone</p>
+        <button type="button" class="lien" data-deja="1">J'ai déjà payé</button> · <button type="button" class="lien" data-retour="1">Retour</button>`;
     bas(`<div class="sit">Forfaits${p ? ' · ' + esc(p.nom) : ''}</div><div class="offre" id="offre">${corps}</div>`);
     voirDetail();
   }
@@ -520,6 +538,19 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
     }
     return trouves.length ? { trouves: trouves, absents: absents } : null;
   }
+  // TJ-326 : prénom sur mesure, 9,99 $, commandes jusqu'au 23 décembre 21 h (heure du Québec)
+  var FIN_SUR_MESURE = Date.UTC(2026, 11, 24, 2);
+  var nomSurMesure = '';
+  function blocSurMesure(texte) {
+    var nom = texte.trim().replace(/\s+/g, ' ');
+    if (Date.now() >= FIN_SUR_MESURE || !/^[A-Za-zÀ-ÖØ-öø-ÿ][A-Za-zÀ-ÖØ-öø-ÿ' -]{0,28}[A-Za-zÀ-ÖØ-öø-ÿ]$/.test(nom)) return '';
+    nomSurMesure = nom = nom[0].toUpperCase() + nom.slice(1);
+    var n = messages.length;
+    return `<div class="surmesure"><b>${esc(nom)} n'est pas encore dans le dictionnaire.</b>
+      <p>Nous l'enregistrons pour vous : ${n} messages du père Noël avec « ${esc(nom)} », prêts d'ici 24 h.</p>
+      <button type="button" class="multi" data-surmesure="1">Faire ajouter ${esc(nom)} · 9,99 $</button>
+      <p class="sm-t">Commandes jusqu'au 23 décembre, 21 h · remboursé si le prénom n'est pas prêt à temps</p></div>`;
+  }
   var bouton = (p, cl) => `<button type="button"${cl ? ` class="${cl}"` : ''} data-p="${esc(p.id)}">${esc(p.nom)}${p.double ? (p.genre === 'f' ? ' (fille)' : ' (garçon)') : ''}</button>`;
   function chercher() {
     var q = norm(champ.value);
@@ -536,7 +567,9 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
       : multi ? multi.trouves.map(p => bouton(p, multi.trouves.length > 1 ? 'ok' : '')).join('')
         + (multi.absents.length ? `<p>Pas dans la liste : ${esc(multi.absents.join(', '))}</p>` : '')
         + (tous ? '' : `<button type="button" class="multi" data-multi="1">${multi.trouves.length > 3 ? 'Tous vos enfants' : 'Vos ' + multi.trouves.length + ' enfants'} : toutes les répliques, ${multi.trouves.length > 3 ? '19,99 $' : '14,99 $'}</button>`)
-      : (proche.length ? `<p>Vouliez-vous dire :</p>${proche.map(p => bouton(p)).join('')}<p>Sinon, le père Noël peut dire :</p>` : `<p>Ce prénom n'est pas dans la liste. Le père Noël peut dire :</p>`)
+      : (proche.length ? `<p>Vouliez-vous dire :</p>${proche.map(p => bouton(p)).join('')}` : '')
+        + (q.length >= 2 ? blocSurMesure(champ.value) : '')
+        + (proche.length ? `<p>Sinon, le père Noël peut dire :</p>` : `<p>${q.length >= 2 && Date.now() < FIN_SUR_MESURE ? 'En attendant' : 'Ce prénom n\'est pas dans la liste'}, le père Noël peut dire :</p>`)
         + `<button type="button" class="alt" data-p="mon-grand">« mon grand »</button>
          <button type="button" class="alt" data-p="ma-belle">« ma belle »</button>`;
     res = res.concat(multiChoisis, proche);
@@ -561,6 +594,15 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
         if (r.ok && r.j.url) { location.href = r.j.url; return; }
         m.disabled = false; m.textContent = r.j.message || 'Paiement indisponible. Réessayez.';
       }).catch(() => { m.disabled = false; m.textContent = txt; });
+      return;
+    }
+    var sm = cible(e).closest('button[data-surmesure]');
+    if (sm) {
+      var txtSm = sm.textContent; sm.disabled = true; sm.textContent = 'Ouverture du paiement…';
+      appelApi('/paiement', { forfait: 'un', surMesure: nomSurMesure, visiteur: VISITEUR }).then(r => {
+        if (r.ok && r.j.url) { location.href = r.j.url; return; }
+        sm.disabled = false; sm.textContent = r.j.message || 'Paiement indisponible. Réessayez.';
+      }).catch(() => { sm.disabled = false; sm.textContent = txtSm; });
       return;
     }
     var b = cible(e).closest('button[data-p]');
@@ -638,7 +680,9 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
     if (r[0] !== 'merci') return;
     var merci = `<p class="encore" style="color:#fff">Merci! Forfait « ${esc(acces.nomForfait)} » actif sur ce téléphone.</p>`;
     var p = acces.prenoms.length && prenoms.find(x => x.id === acces.prenoms[0]);
-    if (p) afficherNom(p, merci);
+    var sm = acces.surMesure;
+    if (sm && !sm.pret) say.innerHTML = merci + `<q>${esc(sm.nom)} sera ajouté d'ici 24 h. Revenez sur cette page avec ce téléphone : ses messages seront débloqués tout seuls.</q>`;
+    else if (p) afficherNom(p, merci);
     else say.innerHTML = merci + '<q>Tape le prénom de l\'enfant pour choisir ses répliques.</q>';
   });</script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>

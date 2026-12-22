@@ -54,9 +54,17 @@ header p{margin:10px 0 0;font-size:18px;opacity:.95}
 .res a b{white-space:nowrap}
 .res p{margin:4px 0 0;font-size:15px}
 #ex[aria-pressed=true]{background:var(--gold);color:#3a2200;border-color:var(--gold)}
+.bandeau{display:block;overflow:hidden;white-space:nowrap;background:#f4c542;color:#3a2200;font:800 14px/1 Nunito,sans-serif;padding:9px 0;text-decoration:none}
+.bandeau[hidden]{display:none}
+.bandeau span{display:inline-block;padding-left:100%;animation:defile 24s linear infinite}
+@keyframes defile{to{transform:translateX(-100%)}}
+@media (prefers-reduced-motion:reduce){.bandeau{white-space:normal;text-align:center;padding:9px 12px;line-height:1.3}.bandeau span{padding-left:0;animation:none}}
 </style>
 </head>
 <body>
+<!-- TJ-326 : bandeau défilant, retiré seul le 23 décembre à 21 h (heure du Québec) -->
+<a href="dictionnaire.html" class="bandeau" id="bandeau"><span>🎅 Prénom absent? Faites-le ajouter sur mesure, 9,99 $ · Commandes jusqu'au 23 décembre, 21 h · Accès immédiat aux 1 411 prénoms déjà prêts 🎄</span></a>
+<script>if (Date.now() >= Date.UTC(2026, 11, 24, 2)) document.getElementById('bandeau').hidden = true;</script>
 <header>
   <div class="wrap">
     <div class="marque">monperenoel.ca</div>
