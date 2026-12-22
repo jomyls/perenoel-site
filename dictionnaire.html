@@ -63,9 +63,18 @@ input[type=search]:focus{outline:3px solid var(--gold);outline-offset:1px}
 .pick button{font:700 14px Nunito,sans-serif;min-height:36px;min-width:44px;border-radius:99px;border:1px solid #ffffff66;background:transparent;color:#fff;padding:0 12px;cursor:pointer}
 .pick button[aria-current=true]{background:var(--gold);border-color:var(--gold);color:#3a2200}
 /* Forfaits (TJ-314) : répliques avec le prénom verrouillées sans forfait ; le toucher ouvre les 3 forfaits */
-.pick button.verrou{border-style:dashed}
-.pick button.verrou::before,.badges button.verrou::before{content:"\1F512  "}
-.badges button.verrou{border-style:dashed}
+/* Maquette A (TJ-316) : père Noël réduit, panneau pleine largeur, gratuit en vert, cadenas fins */
+.stage{display:block;padding:10px 12px}
+.santa{position:absolute;top:8px;left:12px;width:40px;height:40px}
+.say .sit{min-height:40px;padding-left:50px;display:flex;align-items:center}
+.pick button.verrou{border-color:#ffffff40;color:#ffffffc7}
+.pick button.verrou::before,.badges button.verrou::before{content:"";display:inline-block;width:13px;height:13px;margin-right:6px;vertical-align:-1px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffffc7' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='11' width='14' height='10' rx='2'/%3E%3Cpath d='M8 11V7a4 4 0 0 1 8 0v4'/%3E%3C/svg%3E") no-repeat center/contain}
+.badges button.verrou{color:var(--mute);box-shadow:none}
+.badges button.verrou::before{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239a8480' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='11' width='14' height='10' rx='2'/%3E%3Cpath d='M8 11V7a4 4 0 0 1 8 0v4'/%3E%3C/svg%3E") no-repeat center/contain;margin-right:0}
+.gratuit{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.gratuit button{font:700 14px Nunito,sans-serif;min-height:38px;border-radius:99px;border:1.5px solid #97C459;background:#EAF3DE;color:#27500A;padding:0 12px;cursor:pointer}
+.tag{font:800 11px Nunito,sans-serif;margin-left:6px;padding:1px 6px;border-radius:6px;background:#27500A;color:#EAF3DE}
+.badges button.libre-g{border-color:#639922;background:#EAF3DE;color:#27500A;box-shadow:0 2px 0 #97C459}
 .offre{margin-top:10px;background:#fff;color:#241414;border-radius:14px;padding:10px 12px}
 .offre p{margin:0 0 6px;font-size:14px;font-weight:700}
 .offre .f{display:flex;justify-content:space-between;align-items:center;width:100%;font:700 15px Nunito,sans-serif;min-height:44px;margin:6px 0;padding:6px 12px;border-radius:12px;border:1.5px solid #ead9d2;background:#fff;color:#241414;cursor:pointer}
@@ -179,7 +188,14 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
     else sonPourTous(id, i + 1).then(jouer).catch(err => window.onerror('son : ' + err.message, '', 0));
   }
   function majVerrous() {
-    document.querySelectorAll('.badges button[data-id]').forEach(b => b.classList.toggle('verrou', !libre(b.dataset.id, 0)));
+    var sansForfait = !(acces && acces.valide);
+    document.querySelectorAll('.badges button[data-id]').forEach(b => {
+      var g = sansForfait && b.dataset.id === GRATUITE, t = b.querySelector('.tag');
+      b.classList.toggle('verrou', !libre(b.dataset.id, 0));
+      b.classList.toggle('libre-g', g);
+      if (g && !t) b.insertAdjacentHTML('beforeend', '<span class="tag">✓ Gratuit</span>');
+      if (!g && t) t.parentNode.removeChild(t);
+    });
   }
 
   // Prénoms : Banque de prénoms de Retraite Québec (CC-BY 4.0)
@@ -227,7 +243,9 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
     document.querySelectorAll('.badges .on').forEach(b => b.classList.remove('on'));
     current = null; nomChoisi = p;
     var quoi = p.generique ? 'pas dans la liste' : (p.genre === 'f' ? 'fille' : 'garçon');
-    say.innerHTML = (avant || '') + `<div class="sit">Prénom · ${quoi}</div><q>Ho! Ho! Ho! Joyeux Noël, ${esc(p.nom)}!</q>${boutonsMessages(p)}`;
+    var tag = acces && acces.valide ? '' : '<span class="tag">✓ Gratuit</span>';
+    say.innerHTML = (avant || '') + `<div class="sit">Prénom · ${quoi}</div><q>Ho! Ho! Ho! Joyeux Noël, ${esc(p.nom)}!</q>
+      <div class="gratuit"><button type="button" data-joyeux="1">Joyeux Noël, ${esc(p.nom)}${tag}</button><button type="button" data-bonjour="1">Bonjour${tag}</button></div>${boutonsMessages(p)}`;
     if (couvre(p)) prechargerPayes(p);
   }
   function direNom(p) {
@@ -291,20 +309,28 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
   function jouerPaye(msgId, p) {
     sonPaye(msgId, p).then(jouer).catch(err => window.onerror('son : ' + err.message, '', 0));
   }
+  // Avec un prénom cherché : « Lucas », « Lucas + 2 prénoms », « Tous les prénoms, 1 an »
+  function nomForfait(f, p) {
+    if (f[0] === 'illimite') return 'Tous les prénoms, 1 an';
+    if (!p || p.generique) return f[1];
+    return f[0] === 'un' ? p.nom : p.nom + ' + 2 prénoms';
+  }
   function montrerOffre(p, texte) {
     var reste = p && acces && acces.valide && acces.restants > 0 && !p.generique;
     var corps = reste
       ? `<p>Débloquer ${esc(p.nom)} avec votre forfait ? Il restera ${acces.restants - 1} prénom${acces.restants - 1 > 1 ? 's' : ''}. Ce choix est définitif.</p>
          <button type="button" class="f ok" data-debloquer="${esc(p.id)}">Débloquer ${esc(p.nom)}</button>
          <button type="button" class="lien" data-retour="1">Annuler</button>`
-      : `<p>${texte || (p ? `Toutes les répliques avec le prénom de ${esc(p.nom)} :` : 'Toutes les répliques du père Noël, avec ou sans prénom :')}</p>` + FORFAITS.map(f =>
-          `<button type="button" class="f${f[0] === 'trois' ? ' v' : ''}" data-forfait="${f[0]}"><span>${f[1]}</span><b>${f[2]}</b></button>`).join('') +
+      : `<p>${texte || 'Débloquer toutes les répliques :'}</p>` + FORFAITS.map(f =>
+          `<button type="button" class="f${f[0] === 'trois' ? ' v' : ''}" data-forfait="${f[0]}"><span>${esc(nomForfait(f, p))}</span><b>${f[2]}</b></button>`).join('') +
         `<button type="button" class="lien" data-deja="1">J'ai déjà payé</button> · <button type="button" class="lien" data-retour="1">Retour</button>`;
     say.innerHTML = `<div class="sit">Forfaits${p ? ' · ' + esc(p.nom) : ''}</div><div class="offre" id="offre">${corps}</div>`;
   }
   say.addEventListener('click', e => {
     var b = cible(e).closest('button'); if (!b) return;
     var p = nomChoisi;
+    if (b.dataset.joyeux && p) { direNom(p); return; }
+    if (b.dataset.bonjour) { jouer(`audio/${GRATUITE}-1.mp3`); return; }
     if (b.dataset.retour) { if (p) afficherNom(p); else say.innerHTML = '<div class="sit">Prêt</div><q>Ho! Ho! Ho! Touche un badge pour m\'entendre.</q>'; }
     if (b.dataset.forfait) {
       b.disabled = true; b.querySelector('span').textContent = 'Ouverture du paiement…';
