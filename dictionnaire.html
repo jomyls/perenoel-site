@@ -94,6 +94,15 @@ main{padding:8px 16px 40px}
 .detail .gratuit{margin-top:0}
 .tout{display:block;margin-top:8px;font:800 15px Nunito,sans-serif;min-height:42px;padding:0 16px;border-radius:99px;border:0;background:var(--gold);color:#3a2200;cursor:pointer}
 .tout::before{content:"🔓 "}
+/* TJ-322 : extrait gratuit de 8 s avec le prénom, urgence et paiement sécurisé */
+.extrait{margin-top:10px;border:2px solid var(--gold);border-radius:14px;padding:10px}
+.ecoute{display:block;width:100%;text-align:left;font:800 15px Nunito,sans-serif;min-height:44px;padding:8px 12px;border-radius:12px;border:0;background:#fff;color:var(--red2);cursor:pointer}
+.barre{height:4px;background:#ffffff55;border-radius:2px;margin:8px 0 2px}
+.barre b{display:block;height:4px;width:0;background:var(--gold);border-radius:2px;transition:width .25s linear}
+.ex-t{font-size:13px;margin:4px 0 0;color:#ffffffd9}
+.urgent{font-weight:800;font-size:14px;color:#ffe08a;margin:10px 0 0}
+.extrait .tout{width:100%}
+.sur{font-size:12px;color:#ffffffcc;margin:8px 0 0;text-align:center}
 .saisie .bar{position:relative!important}
 .bar{position:-webkit-sticky;position:sticky;top:0;z-index:2;background:var(--red2);color:#fff;padding:10px 16px 0;box-shadow:0 6px 16px #0003}
 nav{display:flex;gap:8px;overflow-x:auto;padding:10px 0;scrollbar-width:none}
@@ -294,7 +303,42 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
   }).join('') + '</div>';
   function blocNom(p, actif) {
     var tag = acces && acces.valide ? '' : '<span class="tag">✓ Gratuit</span>';
-    return `<div class="gratuit"><button type="button" data-joyeux="1">Joyeux Noël, ${esc(p.nom)}${tag}</button><button type="button" data-bonjour="1">Bonjour${tag}</button></div>${couvre(p) ? '' : '<button type="button" class="tout" data-offre="1">Débloquer toutes les répliques</button>'}${boutonsMessages(p, actif)}`;
+    return `<div class="gratuit"><button type="button" data-joyeux="1">Joyeux Noël, ${esc(p.nom)}${tag}</button><button type="button" data-bonjour="1">Bonjour${tag}</button></div>${couvre(p) ? '' : blocExtrait(p)}${boutonsMessages(p, actif)}`;
+  }
+  // TJ-322 : les 8 premières secondes de « L'appel du pôle Nord » avec le prénom, gratuites.
+  // Chargées d'avance (l'iPhone exige un son prêt au toucher) ; seul le toucher « Écouter » est compté.
+  var sonsExtrait = {}, etapesNotees = {};
+  function sonExtrait(p) {
+    if (!sonsExtrait[p.id]) sonsExtrait[p.id] = fetch(`${API}/extrait?prenom=${encodeURIComponent(p.id)}`)
+      .then(r => { if (!r.ok) throw new Error('extrait ' + r.status); return r.blob(); })
+      .then(b => URL.createObjectURL(b))
+      .catch(err => { delete sonsExtrait[p.id]; throw err; });
+    return sonsExtrait[p.id];
+  }
+  function noterEtape(type, p) {
+    var cle = type + '|' + (p ? p.id : '');
+    if (etapesNotees[cle]) return;
+    etapesNotees[cle] = 1;
+    fetch(API + '/etape', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ type: type, prenomId: p ? p.id : '', visiteur: VISITEUR }) }).catch(function () {});
+  }
+  function blocExtrait(p) {
+    var m = messages.find(x => x.id === 'appel');
+    var t = m ? remplir(m.texte, p) : '', phrases = t.match(/[^.!?]+[.!?]+/g) || [t];
+    return `<div class="extrait"><button type="button" class="ecoute" data-extrait="1">▶ Écouter le début du message pour ${esc(p.nom)}</button>
+      <div class="barre"><b id="barreExtrait"></b></div>
+      ${t ? `<p class="ex-t">« ${esc(phrases.slice(0, 2).join('').trim())}… » Le son s'arrête après 8 s.</p>` : ''}
+      <p class="urgent">Prêt pour le réveillon du 24 : accès immédiat</p>
+      <button type="button" class="tout" data-offre="1">Entendre la suite · dès 9,99 $</button>
+      <p class="sur">Paiement sécurisé par Stripe · paiement unique, sans abonnement</p></div>`;
+  }
+  function jouerExtrait(p) {
+    noterEtape('extrait', p);
+    sonExtrait(p).then(u => {
+      jouer(u);
+      var a = audio, barre = document.getElementById('barreExtrait');
+      if (a && barre) a.addEventListener('timeupdate', () => { barre.style.width = Math.min(100, a.currentTime / 8 * 100) + '%'; });
+    }).catch(err => window.onerror('extrait : ' + err.message, '', 0));
   }
   function afficherNom(p, avant) {
     document.querySelectorAll('.badges .on').forEach(b => b.classList.remove('on'));
@@ -302,7 +346,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
     var quoi = p.generique ? 'pas dans la liste' : (p.genre === 'f' ? 'fille' : 'garçon');
     say.innerHTML = `<div class="sit">Prénom · ${quoi}</div><q>Ho! Ho! Ho! Joyeux Noël, ${esc(p.nom)}!</q>`;
     bas((avant || '') + blocNom(p));
-    if (couvre(p)) prechargerPayes(p);
+    if (couvre(p)) prechargerPayes(p); else sonExtrait(p).catch(() => {});
   }
   function direNom(p) {
     afficherNom(p);
@@ -373,6 +417,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
     return f[0] === 'un' ? p.nom : p.nom + ' + 2 prénoms';
   }
   function montrerOffre(p, texte) {
+    noterEtape('offre', p);
     var reste = p && acces && acces.valide && acces.restants > 0 && !p.generique;
     var corps = reste
       ? `<p>Débloquer ${esc(p.nom)} avec votre forfait ? Il restera ${acces.restants - 1} prénom${acces.restants - 1 > 1 ? 's' : ''}. Ce choix est définitif.</p>
@@ -389,6 +434,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
     var p = nomChoisi;
     if (b.dataset.joyeux && p) { direNom(p); return; }
     if (b.dataset.offre) { montrerOffre(p); return; }
+    if (b.dataset.extrait && p) { jouerExtrait(p); return; }
     if (b.dataset.bonjour) { jouer(`audio/${GRATUITE}-1.mp3`); return; }
     if (b.dataset.retour) { if (p) afficherNom(p); else bas(''); }
     if (b.dataset.forfait) {

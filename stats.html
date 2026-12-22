@@ -50,6 +50,12 @@ h2{font-size:16px;margin:18px 0 6px}
       <div><small>Introuvables</small><b id="nAbs">–</b></div>
       <div><small>Achats</small><b id="nAch">–</b></div>
     </div>
+    <h2 style="font-size:15px;margin:14px 0 6px">Vers l'achat</h2>
+    <div class="chiffres">
+      <div><small>Extrait écouté</small><b id="nExt">–</b></div>
+      <div><small>Forfaits vus</small><b id="nOff">–</b></div>
+      <div><small>Paiement ouvert</small><b id="nPai">–</b></div>
+    </div>
     <h2>Prénoms les plus cherchés</h2>
     <div class="liste" id="top"></div>
     <h2>Introuvables (à ajouter?)</h2>
@@ -83,7 +89,7 @@ function charger() {
       }
       var j = r.j;
       $('cle').hidden = true; $('vue').hidden = false;
-      $('nRech').textContent = j.recherches; $('nAbs').textContent = j.introuvables; $('nAch').textContent = j.achats;
+      $('nRech').textContent = j.recherches; $('nAbs').textContent = j.introuvables; $('nAch').textContent = j.achats; var e = j.etapes || {}; $('nExt').textContent = e.extrait || 0; $('nOff').textContent = e.offre || 0; $('nPai').textContent = e.paiement || 0;
       liste($('top'), j.top); liste($('absents'), j.absents);
       $('hist').innerHTML = j.historique.length ? j.historique.map(function (h) {
         return '<div>' + quand(h.date) + ' · ' + escH(h.prenom) + (h.trouve ? '' : ' · <span class="non">introuvable</span>') +
