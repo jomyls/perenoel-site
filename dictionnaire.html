@@ -101,7 +101,7 @@ main{padding:8px 16px 40px}
 .barre b{display:block;height:4px;width:0;background:var(--gold);border-radius:2px;transition:width .25s linear}
 .ex-t{font-size:13px;margin:4px 0 0;color:#ffffffd9}
 .urgent{font-weight:800;font-size:14px;color:#ffe08a;margin:10px 0 0}
-.extrait .tout{width:100%}
+.extrait .tout{width:100%;margin-top:8px}
 .sur{font-size:12px;color:#ffffffcc;margin:8px 0 0;text-align:center}
 .saisie .bar{position:relative!important}
 .bar{position:-webkit-sticky;position:sticky;top:0;z-index:2;background:var(--red2);color:#fff;padding:10px 16px 0;box-shadow:0 6px 16px #0003}
@@ -343,14 +343,15 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
       body: JSON.stringify({ type: type, prenomId: p ? p.id : '', visiteur: VISITEUR }) }).catch(function () {});
   }
   function blocExtrait(p) {
-    var m = messages.find(x => x.id === 'appel');
-    var t = m ? remplir(m.texte, p) : '', phrases = t.match(/[^.!?]+[.!?]+/g) || [t];
+    var n = messages.filter(x => !(x.prenomsSeulement && p.generique)).length;
+    var tous = Object.keys(sits).reduce((t, id) => t + sits[id].repliques.length, 0);
     return `<div class="extrait"><button type="button" class="ecoute" data-extrait="1">▶ Écouter le début du message pour ${esc(p.nom)}</button>
       <div class="barre"><b id="barreExtrait"></b></div>
-      ${t ? `<p class="ex-t">« ${esc(phrases.slice(0, 2).join('').trim())}… » Le son s'arrête après 8 s.</p>` : ''}
+      <p class="ex-t">Le son s'arrête après 8 s.</p>
       <p class="urgent">Prêt pour le réveillon du 24 : accès immédiat</p>
-      <button type="button" class="tout" data-offre="1">Entendre la suite · dès 9,99 $</button>
-      <p class="sur">Paiement sécurisé par Stripe · paiement unique, sans abonnement</p></div>`;
+      <button type="button" class="tout" data-offre="1">Débloquer ${esc(p.nom)} · 9,99 $</button>
+      <p class="ex-t" style="text-align:center">${n} messages du père Noël, cadeaux compris${tous ? ` + ${tous} répliques sans prénom` : ''}</p>
+      <p class="sur">Paiement unique sécurisé par Stripe</p></div>`;
   }
   function jouerExtrait(p) {
     noterEtape('extrait', p);
