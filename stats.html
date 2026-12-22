@@ -29,6 +29,7 @@ h2{font-size:16px;margin:18px 0 6px}
 .hist .non{color:var(--red)}
 .vide,.err{color:var(--mute);font-size:14px}
 .err{color:var(--red)}
+.plus{margin-top:8px;font:700 14px Nunito,sans-serif;padding:8px 14px;border-radius:99px;border:1px solid var(--pine);background:transparent;color:var(--pine);cursor:pointer}
 </style>
 </head>
 <body>
@@ -62,10 +63,13 @@ h2{font-size:16px;margin:18px 0 6px}
     <div class="liste" id="regions"></div>
     <h2>Prénoms les plus cherchés</h2>
     <div class="liste" id="top"></div>
+    <button type="button" class="plus" id="toutTop" hidden></button>
     <h2>Introuvables (à ajouter?)</h2>
     <div class="liste" id="absents"></div>
+    <button type="button" class="plus" id="toutAbs" hidden></button>
     <h2>Historique (50 dernières)</h2>
     <div class="hist" id="hist"></div>
+    <button type="button" class="plus" id="plusHist" hidden>Voir 50 de plus</button>
   </div>
   <p class="err" id="err"></p>
 </main>
@@ -81,6 +85,37 @@ function liste(el, l) {
 function quand(d) {
   return new Date(d).toLocaleString('fr-CA', { timeZone: 'America/Toronto', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 }
+// TJ-325 : listes complètes et historique par pages de 50
+var dernier = null;
+function ligneHist(h) {
+  return '<div>' + quand(h.date) + ' · ' + escH(h.prenom) + (h.trouve ? '' : ' · <span class="non">introuvable</span>') +
+    ' · ' + h.page + (h.source ? ' · ' + escH(h.source) : '') + (h.region ? ' · ' + escH(h.region) + (h.langue ? ' ' + escH(h.langue) : '') : '') + (h.paye ? ' · <span class="paye">a payé</span>' : '') + '</div>';
+}
+function demander(q) {
+  return fetch(API + '/stats?periode=' + periode + (q || ''), { headers: { Authorization: 'Bearer ' + cle } })
+    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });
+}
+function bouton(el, n, affiches, texte) {
+  el.hidden = !(n > affiches); el.disabled = false; el.textContent = texte + ' (' + n + ')';
+}
+function plusHist(j) {
+  dernier = j.historique.length ? j.historique[j.historique.length - 1].date : dernier;
+  $('plusHist').hidden = !j.suite; $('plusHist').disabled = false;
+}
+$('toutTop').addEventListener('click', function () {
+  this.disabled = true;
+  demander('&tout=top').then(function (j) { liste($('top'), j.top); $('toutTop').hidden = true; }).catch(function () { $('toutTop').disabled = false; });
+});
+$('toutAbs').addEventListener('click', function () {
+  this.disabled = true;
+  demander('&tout=absents').then(function (j) { liste($('absents'), j.absents); $('toutAbs').hidden = true; }).catch(function () { $('toutAbs').disabled = false; });
+});
+$('plusHist').addEventListener('click', function () {
+  this.disabled = true;
+  demander('&avant=' + encodeURIComponent(dernier)).then(function (j) {
+    $('hist').insertAdjacentHTML('beforeend', j.historique.map(ligneHist).join('')); plusHist(j);
+  }).catch(function () { $('plusHist').disabled = false; });
+});
 function charger() {
   $('err').textContent = '';
   fetch(API + '/stats?periode=' + periode, { headers: { Authorization: 'Bearer ' + cle } })
@@ -95,10 +130,10 @@ function charger() {
       $('cle').hidden = true; $('vue').hidden = false;
       $('nRech').textContent = j.recherches; $('nAbs').textContent = j.introuvables; $('nAch').textContent = j.achats; var e = j.etapes || {}; $('nExt').textContent = e.extrait || 0; $('nOff').textContent = e.offre || 0; $('nPai').textContent = e.paiement || 0;
       liste($('top'), j.top); liste($('absents'), j.absents); liste($('sources'), j.sources || []); liste($('regions'), j.regions || []);
-      $('hist').innerHTML = j.historique.length ? j.historique.map(function (h) {
-        return '<div>' + quand(h.date) + ' · ' + escH(h.prenom) + (h.trouve ? '' : ' · <span class="non">introuvable</span>') +
-          ' · ' + h.page + (h.source ? ' · ' + escH(h.source) : '') + (h.region ? ' · ' + escH(h.region) + (h.langue ? ' ' + escH(h.langue) : '') : '') + (h.paye ? ' · <span class="paye">a payé</span>' : '') + '</div>';
-      }).join('') : '<p class="vide">Aucune recherche pour cette période.</p>';
+      $('hist').innerHTML = j.historique.length ? j.historique.map(ligneHist).join('') : '<p class="vide">Aucune recherche pour cette période.</p>';
+      plusHist(j);
+      bouton($('toutTop'), j.nbPrenoms || 0, j.top.length, 'Voir tous les prénoms');
+      bouton($('toutAbs'), j.nbIntrouvables || 0, j.absents.length, 'Voir tous les introuvables');
     })
     .catch(function () { $('err').textContent = 'Pas de connexion au serveur.'; });
 }
