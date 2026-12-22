@@ -56,6 +56,10 @@ h2{font-size:16px;margin:18px 0 6px}
       <div><small>Forfaits vus</small><b id="nOff">–</b></div>
       <div><small>Paiement ouvert</small><b id="nPai">–</b></div>
     </div>
+    <h2>Provenance</h2>
+    <div class="liste" id="sources"></div>
+    <h2>Région · langue du téléphone</h2>
+    <div class="liste" id="regions"></div>
     <h2>Prénoms les plus cherchés</h2>
     <div class="liste" id="top"></div>
     <h2>Introuvables (à ajouter?)</h2>
@@ -90,10 +94,10 @@ function charger() {
       var j = r.j;
       $('cle').hidden = true; $('vue').hidden = false;
       $('nRech').textContent = j.recherches; $('nAbs').textContent = j.introuvables; $('nAch').textContent = j.achats; var e = j.etapes || {}; $('nExt').textContent = e.extrait || 0; $('nOff').textContent = e.offre || 0; $('nPai').textContent = e.paiement || 0;
-      liste($('top'), j.top); liste($('absents'), j.absents);
+      liste($('top'), j.top); liste($('absents'), j.absents); liste($('sources'), j.sources || []); liste($('regions'), j.regions || []);
       $('hist').innerHTML = j.historique.length ? j.historique.map(function (h) {
         return '<div>' + quand(h.date) + ' · ' + escH(h.prenom) + (h.trouve ? '' : ' · <span class="non">introuvable</span>') +
-          ' · ' + h.page + (h.paye ? ' · <span class="paye">a payé</span>' : '') + '</div>';
+          ' · ' + h.page + (h.source ? ' · ' + escH(h.source) : '') + (h.region ? ' · ' + escH(h.region) + (h.langue ? ' ' + escH(h.langue) : '') : '') + (h.paye ? ' · <span class="paye">a payé</span>' : '') + '</div>';
       }).join('') : '<p class="vide">Aucune recherche pour cette période.</p>';
     })
     .catch(function () { $('err').textContent = 'Pas de connexion au serveur.'; });

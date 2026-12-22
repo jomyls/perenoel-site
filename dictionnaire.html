@@ -247,11 +247,31 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
     } catch (e) { return ''; }
   }
   var VISITEUR = visiteurId(), dernierNote = '', minuterieNote = null;
+  // TJ-323 : provenance sans adresse IP : source de la visite (gardée pour toute la visite), fuseau horaire et langue.
+  function sourceVisite() {
+    var s = null, m, h = '';
+    try { s = sessionStorage.getItem('pn_source'); } catch (e) {}
+    if (s) return s;
+    m = /[?&]utm_source=([^&#]+)/.exec(location.search);
+    try { h = document.referrer ? new URL(document.referrer).hostname : ''; } catch (e) {}
+    if (m) s = decodeURIComponent(m[1]).toLowerCase();
+    else if (/google\./.test(h)) s = 'google';
+    else if (/messenger\.com$/.test(h)) s = 'messenger';
+    else if (/(^|\.)(facebook\.com|fb\.com)$/.test(h) || /[?&]fbclid=/.test(location.search)) s = 'facebook';
+    else if (/instagram\.com$/.test(h)) s = 'instagram';
+    else if (/bing\.com$/.test(h)) s = 'bing';
+    else if (!h || h === location.hostname) s = 'direct';
+    else s = 'autre-site';
+    try { sessionStorage.setItem('pn_source', s); } catch (e) {}
+    return s;
+  }
+  var SOURCE = sourceVisite(), FUSEAU = '';
+  try { FUSEAU = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
   function noterRecherche(o) {
     var cle = o.trouve ? 't:' + o.prenomId : 'n:' + String(o.prenom).toLowerCase().trim();
     if (cle === dernierNote) return;
     dernierNote = cle;
-    o.page = o.page || 'dictionnaire'; o.visiteur = VISITEUR;
+    o.page = o.page || 'dictionnaire'; o.visiteur = VISITEUR; o.source = SOURCE; o.fuseau = FUSEAU; o.langue = navigator.language || '';
     if (o.trouve && o.page === 'accueil') { try { sessionStorage.setItem('pn_note_accueil', o.prenomId); } catch (e) {} }
     fetch(API + '/recherche', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(o) }).catch(function () {});
   }
