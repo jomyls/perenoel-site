@@ -80,6 +80,9 @@ input[type=search]:focus{outline:3px solid var(--gold);outline-offset:1px}
 .say .sit{min-height:40px;padding-left:50px;display:flex;align-items:center}
 .envoi{display:block;width:100%;margin:10px 0 2px;min-height:46px;padding:8px 12px;border:0;border-radius:99px;background:#fff;color:#8e0c21;font:800 15px Nunito,sans-serif;cursor:pointer}
 .envoi-t{margin:2px 0 0;text-align:center;font-size:12.5px;color:#ffffffbf}
+.fbv{display:block;width:100%;margin:8px 0 2px;min-height:44px;padding:8px 12px;border:0;border-radius:99px;background:#1877f2;color:#fff;font:800 14.5px Nunito,sans-serif;cursor:pointer}
+.envoi.cadeau{background:var(--gold);color:#3a2200;margin-bottom:6px}
+.extrait .tout.offrir{background:#fff;color:#8e0c21}
 .fbp{display:block;margin:6px auto 4px;background:none;border:0;color:#ffffffd9;font:700 13.5px Nunito,sans-serif;text-decoration:underline;cursor:pointer;min-height:36px}
 .apercu{flex-basis:100%;overflow:hidden;white-space:nowrap;background:#ffffff1a;border-radius:10px;padding:7px 0;font:600 13.5px/1.4 Nunito,sans-serif;color:#fff}
 .apercu span{display:inline-block;padding-left:100%;animation:defile 22s linear infinite}
@@ -362,10 +365,14 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
   }).join('') + '</div>';
   function blocNom(p, actif) {
     var tag = acces && acces.valide ? '' : '<span class="tag">✓ Gratuit</span>';
-    return `<div class="gratuit"><button type="button" data-joyeux="1">Joyeux Noël, ${esc(p.nom)}${tag}</button><button type="button" data-bonjour="1">Bonjour${tag}</button></div>
+    // TJ-330 : « Début du message » rejoint les sons gratuits ; Facebook reçoit une vidéo « Joyeux Noël, <prénom>! »
+    var libre = !couvre(p);
+    return `<div class="gratuit"><button type="button" data-joyeux="1">Joyeux Noël, ${esc(p.nom)}${tag}</button><button type="button" data-bonjour="1">Bonjour${tag}</button>${libre ? `<button type="button" data-extrait="1">▶ Début du message${tag}</button>` : ''}</div>
+      ${libre ? '<div class="barre"><b id="barreExtrait"></b></div>' : ''}
+      ${acces && acces.cadeau && jeton ? '<button type="button" class="envoi cadeau" data-envoicadeau="1">🎁 Envoyer le cadeau à un proche</button>' : ''}
       <button type="button" class="envoi" data-envoi="1">✉ Envoyer « Joyeux Noël, ${esc(p.nom)}! » à un proche</button>
       <p class="envoi-t">Messenger, texto, courriel : le son part tel quel</p>
-      <button type="button" class="fbp" data-fb="1">Partager le site sur Facebook</button>${couvre(p) ? '' : blocExtrait(p)}${boutonsMessages(p, actif)}`;
+      <button type="button" class="fbv" data-fb="1">Publier « Joyeux Noël, ${esc(p.nom)}! » sur Facebook</button>${couvre(p) ? '' : blocExtrait(p)}${boutonsMessages(p, actif)}`;
   }
   // TJ-322 : les 8 premières secondes de « L'appel du pôle Nord » avec le prénom, gratuites.
   // Chargées d'avance (l'iPhone exige un son prêt au toucher) ; seul le toucher « Écouter » est compté.
@@ -387,10 +394,8 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
   function blocExtrait(p) {
     var n = messages.filter(x => !(x.prenomsSeulement && p.generique)).length;
     var tous = Object.keys(sits).reduce((t, id) => t + sits[id].repliques.length, 0);
-    return `<div class="extrait"><button type="button" class="ecoute" data-extrait="1">▶ Écouter le début du message pour ${esc(p.nom)}</button>
-      <div class="barre"><b id="barreExtrait"></b></div>
-      <p class="ex-t">Le son s'arrête après 8 s.</p>
-      <p class="urgent">Prêt pour le réveillon du 24 : accès immédiat</p>
+    return `<div class="extrait">
+      <p class="urgent" style="margin-top:0">Prêt pour le réveillon du 24 : accès immédiat</p>
       <button type="button" class="tout" data-offre="1">Débloquer ${esc(p.nom)} · 9,99 $</button>
       <p class="ex-t" style="text-align:center">${n} messages du père Noël, cadeaux compris${tous ? ` + ${tous} répliques sans prénom` : ''}</p>
       <p class="sur">Paiement unique par Stripe · Apple Pay · Google Pay</p></div>`;
@@ -414,15 +419,28 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
     preparerEnvoi(p);
   }
   // TJ-328 : envoyer le « Joyeux Noël » gratuit à un proche (le son lui-même si le téléphone le permet, sinon le lien)
-  var fichierEnvoi = null;
+  var fichierEnvoi = null, fichierVideo = null;
   function preparerEnvoi(p) {
-    fichierEnvoi = null;
+    fichierEnvoi = null; fichierVideo = null;
+    if (!p.generique && typeof File !== 'undefined' && navigator.canShare) fetch(`videos/${encodeURIComponent(p.id)}.mp4`)
+      .then(r => { if (!r.ok) throw new Error(r.status); return r.blob(); })
+      .then(b => { if (nomChoisi === p) fichierVideo = new File([b], `Joyeux-Noel-${p.id}.mp4`, { type: 'video/mp4' }); }).catch(() => {});
     var urls = p.colle ? sonsColles('joyeux', p) : [`audio/prenoms/${encodeURIComponent(p.id)}.mp3`];
     if (!urls || typeof File === 'undefined') return;
     Promise.all(urls.map(chargerSon)).then(() => {
       if (nomChoisi !== p || !urls.every(u => cacheSons[u] && cacheSons[u].buf)) return;
       fichierEnvoi = new File(urls.map(u => cacheSons[u].buf), `Joyeux-Noel-${p.id}.mp3`, { type: 'audio/mpeg' });
     }).catch(() => {});
+  }
+  // TJ-330 : cadeau acheté pour un proche : on lui envoie le lien d'accès (il ouvre les messages sur son téléphone)
+  function envoyerCadeau(b) {
+    var q = acces && acces.prenoms.length && prenoms.find(x => x.id === acces.prenoms[0]);
+    var nom = q ? q.nom : 'votre enfant';
+    var lien = `https://monperenoel.ca/dictionnaire.html?acces=${encodeURIComponent(jeton)}&utm_source=cadeau`;
+    var texte = `🎁 Un cadeau pour ${nom} : 50 messages du père Noël avec son prénom, pour le réveillon. Ouvre ce lien sur ton téléphone :`;
+    if (navigator.share) { navigator.share({ title: 'Un cadeau du père Noël', text: texte, url: lien }).catch(() => {}); return; }
+    var copie = navigator.clipboard ? navigator.clipboard.writeText(texte + ' ' + lien) : Promise.reject();
+    copie.then(() => { b.textContent = 'Lien du cadeau copié : collez-le dans un message'; }, () => { prompt('Copiez ce lien :', lien); });
   }
   function envoyer(p, b) {
     noterEtape('envoi', p);
@@ -528,8 +546,21 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
     if (b.dataset.offre) { montrerOffre(p); return; }
     if (b.dataset.extrait && p) { jouerExtrait(p); return; }
     if (b.dataset.envoi && p) { envoyer(p, b); return; }
+    if (b.dataset.envoicadeau) { envoyerCadeau(b); return; }
+    if (b.dataset.offrir && p) {
+      b.disabled = true; var txtO = b.textContent; b.textContent = 'Ouverture du paiement…';
+      appelApi('/paiement', { forfait: 'un', prenom: p.id, cadeau: 1, visiteur: VISITEUR }).then(r => {
+        if (r.ok && r.j.url) { location.href = r.j.url; return; }
+        b.disabled = false; b.textContent = r.j.message || 'Paiement indisponible. Réessayez.';
+      }).catch(() => { b.disabled = false; b.textContent = txtO; });
+      return;
+    }
     if (b.dataset.fb) {
       noterEtape('facebook', p);
+      if (fichierVideo && navigator.share && navigator.canShare({ files: [fichierVideo] })) {
+        navigator.share({ files: [fichierVideo], title: 'Mon père Noël', text: `Le père Noël dit « Joyeux Noël, ${p.nom}! » 🎅 monperenoel.ca` }).catch(() => {});
+        return;
+      }
       window.open('https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent('https://monperenoel.ca/?utm_source=facebook-partage'), '_blank', 'noopener');
       return;
     }
@@ -737,7 +768,9 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
     majVerrous();
     if (acces && acces.valide) prechargerPourTous();
     if (r[0] !== 'merci') return;
-    var merci = `<p class="encore" style="color:#fff">Merci! Forfait « ${esc(acces.nomForfait)} » actif sur ce téléphone.</p>`;
+    var merci = acces.cadeau
+      ? `<p class="encore" style="color:#fff">Merci! Votre cadeau est prêt. Touchez « 🎁 Envoyer le cadeau à un proche » : il recevra un lien qui ouvre les 50 messages sur son téléphone.</p>`
+      : `<p class="encore" style="color:#fff">Merci! Forfait « ${esc(acces.nomForfait)} » actif sur ce téléphone.</p>`;
     var p = acces.prenoms.length && prenoms.find(x => x.id === acces.prenoms[0]);
     var sm = acces.surMesure;
     if (sm && !sm.pret) say.innerHTML = merci + `<q>${esc(sm.nom)} sera ajouté d'ici 24 h. Revenez sur cette page avec ce téléphone : ses messages seront débloqués tout seuls.</q>`;
