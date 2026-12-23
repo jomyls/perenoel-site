@@ -122,6 +122,16 @@ input[type=search]:focus{outline:3px solid var(--gold);outline-offset:1px}
 .offre .f b{font-size:16px}
 .offre .lien{background:none;border:0;padding:6px 0;font:600 13px Nunito,sans-serif;color:#1f5c3d;text-decoration:underline;cursor:pointer}
 .offre input{width:100%;font:600 16px Nunito,sans-serif;padding:10px 12px;border-radius:10px;border:1.5px solid #ead9d2;margin:4px 0}
+/* TJ-341 (maquette A) : fonctionnement en 3 étapes et vrai bouton « J'ai déjà payé » */
+.offre .etapes{background:#f1f7f3;border-radius:12px;padding:10px 12px;margin:10px 0 0;font-size:14px;font-weight:600}
+.offre .etapes b{color:#1f5c3d;font-weight:800}
+.offre .etapes ol{list-style:none;margin:6px 0 0;padding:0;counter-reset:e}
+.offre .etapes li{position:relative;padding:3px 0 3px 32px;counter-increment:e}
+.offre .etapes li::before{content:counter(e);position:absolute;left:0;top:3px;width:22px;height:22px;border-radius:50%;background:#1f5c3d;color:#fff;font-size:12px;font-weight:800;line-height:22px;text-align:center}
+.offre .deja{display:block;width:100%;min-height:52px;margin:10px 0 0;padding:8px 12px;border-radius:12px;border:2px solid #1f5c3d;background:#fff;color:#1f5c3d;font:800 16px Nunito,sans-serif;text-align:center;cursor:pointer}
+.offre .deja small{display:block;font-size:13px;font-weight:600}
+.offre .retour{display:block;margin:4px auto 0;min-height:40px;padding:6px 16px}
+.offre .note{font-size:14px;font-weight:600;line-height:1.4}
 .offre .ok{background:var(--pine);color:#fff;border-color:var(--pine);justify-content:center}
 main{padding:8px 16px 40px}
 /* TJ-319, maquette A : barre collée mince (réplique en cours + raccourcis), le reste défile avec la page, un seul défilement */
@@ -607,8 +617,10 @@ ${couvre(p) ? '' : blocExtrait(p)}${boutonsMessages(p, actif)}`;
          <button type="button" class="lien" data-retour="1">Annuler</button>`
       : `<p>${texte || 'Débloquer toutes les répliques :'}</p>` + FORFAITS.map(f =>
           `<button type="button" class="f${f[0] === 'trois' ? ' v' : ''}" data-forfait="${f[0]}"><span>${esc(nomForfait(f, p))}</span><b>${f[2]}</b></button>`).join('') +
-        `<p class="sur">Apple Pay · Google Pay · carte, par Stripe<br>Remboursé si ça ne fonctionne pas sur votre téléphone</p>
-        <button type="button" class="lien" data-deja="1">J'ai déjà payé</button> · <button type="button" class="lien" data-retour="1">Retour</button>`;
+        `<div class="etapes"><b>Aucun compte à créer</b><ol><li>Choisissez un forfait</li><li>Payez avec Apple Pay, Google Pay ou carte</li><li>Tout se débloque sur ce téléphone</li></ol></div>
+        <p class="sur">Paiement par Stripe · Remboursé si ça ne fonctionne pas sur votre téléphone</p>
+        <button type="button" class="deja" data-deja="1">J'ai déjà payé<small>Retrouver mon accès avec mon courriel</small></button>
+        <button type="button" class="lien retour" data-retour="1">Retour</button>`;
     bas(`<div class="sit">Forfaits${p ? ' · ' + esc(p.nom) : ''}</div><div class="offre" id="offre">${corps}</div>`);
     voirDetail();
   }
@@ -677,19 +689,21 @@ ${couvre(p) ? '' : blocExtrait(p)}${boutonsMessages(p, actif)}`;
       });
     }
     if (b.dataset.deja) {
-      document.getElementById('offre').innerHTML = `<p>Le lien d'accès sera envoyé à l'adresse utilisée pour le paiement.</p>
-        <input id="courriel" type="email" autocomplete="email" placeholder="parent@exemple.com">
-        <button type="button" class="f ok" data-envoyer="1">Envoyer le lien</button>
-        <button type="button" class="lien" data-retour="1">Annuler</button>`;
+      document.getElementById('offre').innerHTML = `<p>Retrouver mon accès</p>
+        <p class="note">Entrez le courriel utilisé pour payer : on vous envoie votre lien d'accès. Pas de mot de passe.</p>
+        <input id="courriel" type="email" autocomplete="email" aria-label="Courriel utilisé pour payer" placeholder="parent@exemple.com">
+        <button type="button" class="f ok" data-envoyer="1">Recevoir mon lien</button>
+        <button type="button" class="lien retour" data-retour="1">Annuler</button>`;
     }
     if (b.dataset.envoyer) {
       var adr = document.getElementById('courriel').value.trim();
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(adr)) { document.getElementById('courriel').focus(); return; }
-      b.disabled = true;
-      appelApi('/retrouver', { email: adr }).then(r => {
+      b.disabled = true; b.textContent = 'Recherche de votre paiement…';
+      appelApi('/retrouver', { email: adr }).catch(() => ({ ok: false, j: { message: 'Connexion impossible. Réessayez.' } })).then(r => {
         document.getElementById('offre').innerHTML = r.ok
-          ? `<p>Si un achat existe à cette adresse, le lien arrive dans quelques minutes. Ouvrez-le sur ce téléphone.</p><button type="button" class="lien" data-retour="1">Retour</button>`
-          : `<p>${esc(r.j.message || 'Envoi impossible.')}</p><button type="button" class="lien" data-retour="1">Retour</button>`;
+          ? `<p>Vérifiez vos courriels</p><p class="note">Si un achat existe à l'adresse ${esc(adr)}, le lien arrive dans quelques minutes. Regardez aussi dans les indésirables, puis ouvrez-le sur ce téléphone.</p>
+            <button type="button" class="lien" data-deja="1">Essayer une autre adresse</button><button type="button" class="lien retour" data-retour="1">Retour</button>`
+          : `<p>${esc(r.j.message || 'Envoi impossible.')}</p><button type="button" class="deja" data-deja="1">Réessayer</button><button type="button" class="lien retour" data-retour="1">Retour</button>`;
       });
     }
   });
