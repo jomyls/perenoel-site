@@ -403,8 +403,10 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
   // TJ-334 : messages complets gratuits pour tout prénom (servis sans jeton par /gratuit/:message)
   var GRATUITS = ['manger', 'drole_rire'];
   // TJ-336 : mini sondage d'appréciation, envoyé par courriel (rien n'est gardé sur le serveur)
-  var BADGES_AVIS = [['adore', '😍 Mon enfant a adoré'], ['voix', '🎅 Voix réaliste'], ['facile', '👍 Facile à utiliser'], ['prix', '💰 Bon prix'],
-    ['robot', '🤖 Voix trop robotique'], ['absent', '🔍 Prénom absent'], ['cher', '💸 Trop cher'], ['complique', '😕 Compliqué']];
+  var BADGES_AVIS = [['adore', '😍 Mon enfant a adoré'], ['bonheur', '🥰 Ça a fait mon bonheur'], ['idee', '💡 Bonne idée'], ['voix', '🎅 Voix réaliste'],
+    ['facile', '👍 Facile à utiliser'], ['prix', '💰 Bon prix'],
+    ['lent', '🐢 Lent à charger'], ['absent', '🔍 Prénom absent'], ['cher', '💸 Trop cher'], ['complique', '😕 Compliqué']];
+  var NB_POSITIFS = 6;
   var avisDonne = false, avis = { note: 0, badges: {} };
   try { avisDonne = localStorage.getItem('pn_avis') === '1'; } catch (e) {}
   function formAvis() {
@@ -412,7 +414,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
     z.innerHTML = `<div class="avis"><h4>Votre note</h4><div class="notes">${[1,2,3,4,5,6,7,8,9,10].map(k =>
       `<button type="button" data-note="${k}" aria-pressed="${avis.note === k}">${k}</button>`).join('')}</div>
       <h4>Ce que vous en pensez</h4><div class="bdg">${BADGES_AVIS.map(([id, t], i) =>
-      `<button type="button" class="${i < 4 ? 'pos' : 'neg'}" data-badge="${id}" aria-pressed="${!!avis.badges[id]}">${t}</button>`).join('')}</div>
+      `<button type="button" class="${i < NB_POSITIFS ? 'pos' : 'neg'}" data-badge="${id}" aria-pressed="${!!avis.badges[id]}">${t}</button>`).join('')}</div>
       <textarea id="avisTexte" maxlength="300" rows="2" placeholder="Un mot de plus? (facultatif, 2 phrases)"></textarea>
       <button type="button" class="avis-ok" data-envoyeravis="1"${avis.note ? '' : ' disabled'}>Envoyer</button><p class="avis-m" id="avisMsg"></p></div>`;
   }
