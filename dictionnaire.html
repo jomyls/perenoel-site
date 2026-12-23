@@ -81,6 +81,7 @@ input[type=search]:focus{outline:3px solid var(--gold);outline-offset:1px}
 .envoi{display:block;width:100%;margin:10px 0 2px;min-height:46px;padding:8px 12px;border:0;border-radius:99px;background:#fff;color:#8e0c21;font:800 15px Nunito,sans-serif;cursor:pointer}
 .envoi-t{margin:2px 0 0;text-align:center;font-size:12.5px;color:#ffffffbf}
 .fbv{display:block;width:100%;margin:8px 0 2px;min-height:44px;padding:8px 12px;border:0;border-radius:99px;background:#1877f2;color:#fff;font:800 14.5px Nunito,sans-serif;cursor:pointer}
+.say .envoi,#say .envoi{margin-top:10px;min-height:40px;font-size:14px}
 .envoi.cadeau{background:var(--gold);color:#3a2200;margin-bottom:6px}
 .extrait .tout.offrir{background:#fff;color:#8e0c21}
 .fbp{display:block;margin:6px auto 4px;background:none;border:0;color:#ffffffd9;font:700 13.5px Nunito,sans-serif;text-decoration:underline;cursor:pointer;min-height:36px}
@@ -214,9 +215,18 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
   var audio = null, last = {}, sits = {}, current = null;
 
   var suite = null; // TJ-326 : à jouer sur le même élément audio à la fin du son (iPhone l'accepte)
+  // TJ-332 : le son qui joue peut être envoyé à un proche (bouton sous la bulle du père Noël)
+  var fichierSon = null;
+  function prendreSon(src) {
+    fichierSon = null;
+    if (typeof File === 'undefined') return;
+    fetch(src).then(r => r.blob()).then(b => { fichierSon = new File([b], `Pere-Noel-${nomChoisi ? nomChoisi.id : 'message'}.mp3`, { type: 'audio/mpeg' }); }).catch(() => {});
+    if (!say.querySelector('[data-envoison]')) say.insertAdjacentHTML('beforeend', '<button type="button" class="envoi" data-envoison="1">✉ Envoyer ce message à un proche</button>');
+  }
   function jouer(src) {
     if (audio) { audio.pause(); audio = null; }
     audio = new Audio(src);
+    prendreSon(src);
     var s = suite; suite = null;
     if (s) { var el = audio; el.addEventListener('ended', function fin() { el.removeEventListener('ended', fin); if (audio === el) s(el); }); }
     var stop = () => stage.classList.remove('talk');
@@ -370,8 +380,6 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
     return `<div class="gratuit"><button type="button" data-joyeux="1">Joyeux Noël, ${esc(p.nom)}${tag}</button><button type="button" data-bonjour="1">Bonjour${tag}</button>${libre ? `<button type="button" data-extrait="1">▶ Début du message${tag}</button>` : ''}</div>
       ${libre ? '<div class="barre"><b id="barreExtrait"></b></div>' : ''}
       ${acces && acces.cadeau && jeton ? '<button type="button" class="envoi cadeau" data-envoicadeau="1">🎁 Envoyer le cadeau à un proche</button>' : ''}
-      <button type="button" class="envoi" data-envoi="1">✉ Envoyer « Joyeux Noël, ${esc(p.nom)}! » à un proche</button>
-      <p class="envoi-t">Messenger, texto, courriel : le son part tel quel</p>
       <button type="button" class="fbv" data-fb="1">Publier « Joyeux Noël, ${esc(p.nom)}! » sur Facebook</button>${couvre(p) ? '' : blocExtrait(p)}${boutonsMessages(p, actif)}`;
   }
   // TJ-322 : les 8 premières secondes de « L'appel du pôle Nord » avec le prénom, gratuites.
@@ -397,13 +405,14 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
     return `<div class="extrait">
       <p class="urgent" style="margin-top:0">Prêt pour le réveillon du 24 : accès immédiat</p>
       <button type="button" class="tout" data-offre="1">Débloquer ${esc(p.nom)} · 9,99 $</button>
+      <button type="button" class="tout" data-offre="1">✉ Débloquer et envoyer ${n} messages et + à un proche</button>
       <p class="ex-t" style="text-align:center">${n} messages du père Noël, cadeaux compris${tous ? ` + ${tous} répliques sans prénom` : ''}</p>
       <p class="sur">Paiement unique par Stripe · Apple Pay · Google Pay</p></div>`;
   }
   function jouerExtrait(p, el) {
     noterEtape('extrait', p);
     sonExtrait(p).then(u => {
-      if (el) { if (audio !== el || nomChoisi !== p) return; el.src = u; var e = el.play(); if (e && e.catch) e.catch(() => {}); }
+      if (el) { if (audio !== el || nomChoisi !== p) return; el.src = u; prendreSon(u); var e = el.play(); if (e && e.catch) e.catch(() => {}); }
       else jouer(u);
       var a = audio, barre = document.getElementById('barreExtrait');
       if (a && barre) a.addEventListener('timeupdate', () => { barre.style.width = Math.min(100, a.currentTime / 8 * 100) + '%'; });
@@ -419,12 +428,16 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
     preparerEnvoi(p);
   }
   // TJ-328 : envoyer le « Joyeux Noël » gratuit à un proche (le son lui-même si le téléphone le permet, sinon le lien)
-  var fichierEnvoi = null, fichierVideo = null;
+  var fichierEnvoi = null, videos = {};
+  function preparerVideo(p, cle, url, nom) {
+    fetch(url).then(r => { if (!r.ok) throw new Error(r.status); return r.blob(); })
+      .then(b => { if (nomChoisi === p) videos[cle] = new File([b], nom, { type: 'video/mp4' }); }).catch(() => {});
+  }
   function preparerEnvoi(p) {
-    fichierEnvoi = null; fichierVideo = null;
-    if (!p.generique && typeof File !== 'undefined' && navigator.canShare) fetch(`videos/${encodeURIComponent(p.id)}.mp4`)
-      .then(r => { if (!r.ok) throw new Error(r.status); return r.blob(); })
-      .then(b => { if (nomChoisi === p) fichierVideo = new File([b], `Joyeux-Noel-${p.id}.mp4`, { type: 'video/mp4' }); }).catch(() => {});
+    fichierEnvoi = null; videos = {};
+    if (!p.generique && typeof File !== 'undefined' && navigator.canShare) {
+      preparerVideo(p, 'joyeux', `videos/${encodeURIComponent(p.id)}.mp4`, `Joyeux-Noel-${p.id}.mp4`);
+    }
     var urls = p.colle ? sonsColles('joyeux', p) : [`audio/prenoms/${encodeURIComponent(p.id)}.mp3`];
     if (!urls || typeof File === 'undefined') return;
     Promise.all(urls.map(chargerSon)).then(() => {
@@ -444,11 +457,12 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
   }
   function envoyer(p, b) {
     noterEtape('envoi', p);
-    var lien = `https://monperenoel.ca/dictionnaire.html?prenom=${encodeURIComponent(p.id)}&utm_source=partage`;
-    var texte = `🎅 Écoute ça : le père Noël dit « Joyeux Noël, ${p.nom}! » Essaie avec le prénom de tes enfants :`;
+    var lien = p ? `https://monperenoel.ca/dictionnaire.html?prenom=${encodeURIComponent(p.id)}&utm_source=partage` : 'https://monperenoel.ca/?utm_source=partage';
+    var texte = p ? `🎅 Écoute ce message du père Noël pour ${p.nom}! Essaie avec le prénom de tes enfants :` : '🎅 Écoute ce message du père Noël! Essaie avec le prénom de tes enfants :';
     if (navigator.share) {
       var d = { title: 'Mon père Noël', text: texte + ' ' + lien };
-      if (fichierEnvoi && navigator.canShare && navigator.canShare({ files: [fichierEnvoi] })) d.files = [fichierEnvoi];
+      var f = fichierSon || fichierEnvoi;
+      if (f && navigator.canShare && navigator.canShare({ files: [f] })) d.files = [f];
       else d = { title: 'Mon père Noël', text: texte, url: lien };
       navigator.share(d).catch(() => {});
       return;
@@ -545,7 +559,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
     if (b.dataset.joyeux && p) { direNom(p); return; }
     if (b.dataset.offre) { montrerOffre(p); return; }
     if (b.dataset.extrait && p) { jouerExtrait(p); return; }
-    if (b.dataset.envoi && p) { envoyer(p, b); return; }
+    if (b.dataset.envoi || b.dataset.envoison) { envoyer(p, b); return; }
     if (b.dataset.envoicadeau) { envoyerCadeau(b); return; }
     if (b.dataset.offrir && p) {
       b.disabled = true; var txtO = b.textContent; b.textContent = 'Ouverture du paiement…';
@@ -557,8 +571,9 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
     }
     if (b.dataset.fb) {
       noterEtape('facebook', p);
-      if (fichierVideo && navigator.share && navigator.canShare({ files: [fichierVideo] })) {
-        navigator.share({ files: [fichierVideo], title: 'Mon père Noël', text: `Le père Noël dit « Joyeux Noël, ${p.nom}! » 🎅 monperenoel.ca` }).catch(() => {});
+      var fou = b.dataset.fb === 'fou', v = videos[fou ? 'fou' : 'joyeux'];
+      if (v && navigator.share && navigator.canShare({ files: [v] })) {
+        navigator.share({ files: [v], title: 'Mon père Noël', text: (fou ? `😂 Le fou rire du père Noël pour ${p.nom}!` : `Le père Noël dit « Joyeux Noël, ${p.nom}! »`) + ' 🎅 monperenoel.ca' }).catch(() => {});
         return;
       }
       window.open('https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent('https://monperenoel.ca/?utm_source=facebook-partage'), '_blank', 'noopener');
