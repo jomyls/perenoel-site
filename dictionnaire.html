@@ -186,7 +186,8 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 </head>
 <body>
 <!-- TJ-350 : prénoms introuvables ajoutés chaque soir à 23 h (heure du Québec) ; bandeau retiré seul après l'ajout du 24 décembre -->
-<div class="bandeau" id="bandeau"><span>🎅 Prénom introuvable? Tapez-le dans la recherche : nous l'ajouterons <b id="quandBandeau">ce soir à 23 h</b>, pour le bonheur de votre enfant · 1 400 prénoms déjà prêts 🎄</span></div>
+<div class="bandeau" id="bandeau"><span>🎅 Prénom introuvable? Tapez-le dans la recherche : nous ajouterons les vrais prénoms <b id="quandBandeau">ce soir à 23 h</b>, pour le bonheur de votre enfant · 1 400 prénoms déjà prêts 🎄</span></div>
+<script src="bannis.js"></script>
 <script>
 var FIN_AJOUTS = Date.UTC(2026, 11, 25, 4); // 24 décembre, 23 h, heure du Québec
 // Heure du Québec en décembre = UTC - 5 : passé 23 h, l'ajout est pour le lendemain soir
@@ -765,17 +766,17 @@ ${couvre(p) ? '' : blocExtrait(p)}${boutonsMessages(p, actif)}`;
     for (i = 0; i < mots.length; i++) {
       p = mots[i + 1] && exact(mots[i] + '-' + mots[i + 1]);
       if (p) { i++; } else { p = exact(mots[i]) || proches(mots[i])[0]; }
-      if (p && trouves.indexOf(p) < 0) trouves.push(p); else if (!p) absents.push(mots[i]);
+      if (p && trouves.indexOf(p) < 0) trouves.push(p); else if (!p && !motBanni(mots[i])) absents.push(mots[i]);
     }
     return trouves.length ? { trouves: trouves, absents: absents } : null;
   }
   // TJ-350 : prénom introuvable, ajouté le soir même à 23 h (remplace la commande à 9,99 $ de TJ-326)
   function blocAjout(texte) {
     var nom = texte.trim().replace(/\s+/g, ' ');
-    if (Date.now() >= FIN_AJOUTS || !/^[A-Za-zÀ-ÖØ-öø-ÿ][A-Za-zÀ-ÖØ-öø-ÿ' -]{0,28}[A-Za-zÀ-ÖØ-öø-ÿ]$/.test(nom)) return '';
+    if (Date.now() >= FIN_AJOUTS || motBanni(nom) || !/^[A-Za-zÀ-ÖØ-öø-ÿ][A-Za-zÀ-ÖØ-öø-ÿ' -]{0,28}[A-Za-zÀ-ÖØ-öø-ÿ]$/.test(nom)) return '';
     nom = nom[0].toUpperCase() + nom.slice(1);
     return `<div class="surmesure"><b>${esc(nom)} est introuvable pour l'instant.</b>
-      <p>Nous l'ajouterons ${quandAjout()}, pour le bonheur de votre enfant. Revenez ensuite l'écouter! 🎅</p></div>`;
+      <p>Nous ajouterons les vrais prénoms ${quandAjout()}, pour le bonheur de votre enfant. Revenez ensuite l'écouter! 🎅</p></div>`;
   }
   var bouton = (p, cl) => `<button type="button"${cl ? ` class="${cl}"` : ''} data-p="${esc(p.id)}">${esc(p.nom)}${p.double ? (p.genre === 'f' ? ' (fille)' : ' (garçon)') : ''}</button>`;
   function chercher() {
@@ -787,7 +788,7 @@ ${couvre(p) ? '' : blocExtrait(p)}${boutonsMessages(p, actif)}`;
     var multi = res.length ? null : plusieurs(champ.value);
     var proche = res.length || multi ? [] : proches(q);
     var ajout = q.length >= 2 ? blocAjout(champ.value) : '';
-    noterPlusTard(!res.length && q.length >= 2 && (!multi || multi.absents.length) ? { trouve: false, prenom: multi ? multi.absents.join(' ') : champ.value } : null);
+    noterPlusTard(!res.length && q.length >= 2 && (multi ? multi.absents.length : !motBanni(champ.value)) ? { trouve: false, prenom: multi ? multi.absents.join(' ') : champ.value } : null);
     multiChoisis = multi ? multi.trouves : [];
     var tous = multi && (multi.trouves.length < 2 || multi.trouves.every(couvre));
     sugg.innerHTML = res.length ? res.map(p => bouton(p)).join('')

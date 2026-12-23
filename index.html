@@ -94,7 +94,8 @@ header{position:relative}
 </head>
 <body>
 <!-- TJ-350 : prénoms introuvables ajoutés chaque soir à 23 h (heure du Québec) ; bandeau retiré seul après l'ajout du 24 décembre -->
-<a href="dictionnaire.html" class="bandeau" id="bandeau"><span>🎅 Prénom introuvable? Tapez-le dans la recherche : nous l'ajouterons <b id="quandBandeau">ce soir à 23 h</b>, pour le bonheur de votre enfant · 1 400 prénoms déjà prêts 🎄</span></a>
+<a href="dictionnaire.html" class="bandeau" id="bandeau"><span>🎅 Prénom introuvable? Tapez-le dans la recherche : nous ajouterons les vrais prénoms <b id="quandBandeau">ce soir à 23 h</b>, pour le bonheur de votre enfant · 1 400 prénoms déjà prêts 🎄</span></a>
+<script src="bannis.js"></script>
 <script>
 var FIN_AJOUTS = Date.UTC(2026, 11, 25, 4); // 24 décembre, 23 h, heure du Québec
 // Heure du Québec en décembre = UTC - 5 : passé 23 h, l'ajout est pour le lendemain soir
@@ -247,13 +248,13 @@ function chercher() {
   var exact = debut.filter(function (p) { return p.cle === q; });
   var liste = (exact.length ? exact : debut).slice(0, 3);
   // Prénom exact trouvé, ou aucun résultat : noté après 1,5 s sans frappe
-  noterPlusTard(exact.length ? { trouve: true, prenomId: exact[0].id } : liste.length ? null : (q.length >= 2 ? { trouve: false, prenom: champ.value } : null));
+  noterPlusTard(exact.length ? { trouve: true, prenomId: exact[0].id } : liste.length ? null : (q.length >= 2 && !motBanni(champ.value) ? { trouve: false, prenom: champ.value } : null));
   res.innerHTML = liste.length
     ? liste.map(function (p) {
         return '<a href="dictionnaire.html?prenom=' + encodeURIComponent(p.id) + '"><span>' + escH(p.nom) +
           (exact.length > 1 ? (p.genre === 'f' ? ' (fille)' : ' (garçon)') : '') + ' est dans le dictionnaire</span><b>▶ Écouter</b></a>';
       }).join('')
-    : '<p>Prénom introuvable pour l\'instant.' + (q.length >= 2 && Date.now() < FIN_AJOUTS ? ' Nous l\'ajouterons ' + quandAjout() + ', pour le bonheur de votre enfant. En attendant, le' : ' Le') + ' père Noël peut dire « mon grand » ou « ma belle ».</p>';
+    : '<p>Prénom introuvable pour l\'instant.' + (q.length >= 2 && Date.now() < FIN_AJOUTS && !motBanni(champ.value) ? ' Nous ajouterons les vrais prénoms ' + quandAjout() + ', pour le bonheur de votre enfant. En attendant, le' : ' Le') + ' père Noël peut dire « mon grand » ou « ma belle ».</p>';
 }
 champ.addEventListener('focus', chargerPrenoms);
 champ.addEventListener('input', function () { chargerPrenoms(); chercher(); });
