@@ -13,7 +13,7 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:locale" content="fr_CA">
-<meta name="description" content="1000 prénoms, une vraie voix de père Noël et un simple haut-parleur : grand-maman fait jouer les répliques, avant et pendant la distribution des cadeaux.">
+<meta name="description" content="1 400 prénoms, une vraie voix de père Noël et un simple haut-parleur : grand-maman fait jouer les répliques, avant et pendant la distribution des cadeaux.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -24,11 +24,15 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif}
 h1,h2{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.08;margin:0}
 .wrap{max-width:640px;margin:0 auto;padding:0 16px}
-header{background:radial-gradient(circle at 80% -20%,#d8233f 0,var(--red) 45%,var(--red2) 100%);color:#fff;padding:28px 0 26px}
+header{background:radial-gradient(circle at 80% -20%,#d8233f 0,var(--red) 45%,var(--red2) 100%);color:#fff;padding:12px 0 16px}
 .marque{font:800 15px "Baloo 2",sans-serif;letter-spacing:.02em;opacity:.9}
-h1{font-size:clamp(30px,8vw,44px);font-weight:800;margin-top:6px}
-header p{margin:10px 0 0;font-size:18px;opacity:.95}
-.boutons{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+h1{font-size:clamp(27px,7.4vw,42px);font-weight:800;margin-top:2px;color:#fff}
+header p{margin:6px 0 0;font-size:16.5px;line-height:1.35;opacity:.95}
+.boutons{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+/* TJ-337 : « Ce qu'il vous faut » en post-it, visible sans défiler */
+.postit{margin:14px 0 0;max-width:520px;background:#fff3a8;color:#3a2a25;border-radius:4px;padding:11px 14px;box-shadow:2px 5px 12px #0004;transform:rotate(-1deg);font-size:15px;line-height:1.35}
+.postit b.t{display:block;font:800 17px "Baloo 2",sans-serif;margin-bottom:2px}
+.postit ol{margin:0;padding-left:20px}.postit li{margin:3px 0}
 .cta{display:inline-block;font:800 18px "Baloo 2",sans-serif;text-decoration:none;border-radius:99px;padding:12px 22px;border:0;cursor:pointer}
 .cta.vert{background:var(--pine);color:#fff}
 .cta.blanc{background:#fff;color:var(--red2)}
@@ -53,7 +57,7 @@ header p{margin:10px 0 0;font-size:18px;opacity:.95}
 .fin .cta{font-size:20px;padding:14px 28px}
 .petit{font-size:13px;color:var(--mute);margin-top:10px}
 /* Recherche de prénom dès l'accueil, gratuite (TJ-314, proposition A) */
-.cherche{margin-top:16px;max-width:520px}
+.cherche{margin-top:10px;max-width:520px}
 .cherche label{display:block;font-weight:700;font-size:14px;margin-bottom:4px}
 .cherche input{width:100%;font:600 17px Nunito,sans-serif;padding:12px 16px;border-radius:14px;border:2px solid #ffffff66;background:#fff;color:#241414}
 .cherche input:focus{outline:3px solid var(--gold);outline-offset:1px}
@@ -78,7 +82,7 @@ header p{margin:10px 0 0;font-size:18px;opacity:.95}
   <div class="wrap">
     <div class="marque">monperenoel.ca</div>
     <h1>Le père Noël parle à votre enfant, par son prénom</h1>
-    <p>1000 prénoms, une vraie voix de père Noël, un simple haut-parleur. Grand-maman choisit, le père Noël parle.</p>
+    <p>1 400 prénoms, une vraie voix de père Noël, un simple haut-parleur. Grand-maman choisit, le père Noël parle.</p>
     <form class="cherche" id="cherche" role="search" autocomplete="off">
       <label for="prenom">Le prénom de votre enfant est-il dans le dictionnaire?</label>
       <input id="prenom" type="search" placeholder="Ex. Emma, Éliott…" enterkeyhint="search" spellcheck="false">
@@ -88,6 +92,11 @@ header p{margin:10px 0 0;font-size:18px;opacity:.95}
       <a class="cta blanc" href="dictionnaire.html">Ouvrir le dictionnaire</a>
       <button type="button" class="cta contour" id="ex" aria-pressed="false">▶ Écouter un exemple : Emma</button>
     </div>
+    <div class="postit"><b class="t">💡 Idée : ce qu'il vous faut</b><ol>
+      <li><b>Le prénom de l'enfant</b> : 1 400 prénoms de filles et de garçons du Québec.</li>
+      <li><b>Un téléphone</b> pour choisir les répliques.</li>
+      <li><b>Un haut-parleur Bluetooth</b> : dans les mains, ou sur le père Noël.</li>
+    </ol></div>
   </div>
 </header>
 
@@ -105,14 +114,6 @@ header p{margin:10px 0 0;font-size:18px;opacity:.95}
     <p>C'est la vraie voix du père Noël qu'on entend : même si c'est papa sous le costume, l'enfant ne pourra pas s'en douter.</p>
   </section>
 
-  <section class="besoin">
-    <h2>Ce qu'il vous faut</h2>
-    <ul>
-      <li>Un téléphone pour choisir les répliques.</li>
-      <li>Un haut-parleur Bluetooth : dans les mains, ou sur le père Noël.</li>
-      <li>Le prénom de l'enfant : 1000 prénoms de filles et de garçons du Québec.</li>
-    </ul>
-  </section>
 
   <section class="forfaits" aria-labelledby="t-forfaits">
     <h2 id="t-forfaits">Forfaits</h2>
