@@ -177,5 +177,260 @@
                                      "@",
                                      "cadeau_dernier-1-f"
                                  ]
-                       }
+                       },
+    "traineau":  {
+                     "x":  [
+                               "@",
+                               "traineau-1",
+                               "@"
+                           ]
+                 },
+    "lettre":  {
+                   "x":  [
+                             "@",
+                             "lettre-1",
+                             "@"
+                         ]
+               },
+    "dodo":  {
+                 "x":  [
+                           "@",
+                           "dodo-1",
+                           "@"
+                       ]
+             },
+    "carte":  {
+                  "g":  [
+                            "rire-debut",
+                            "@",
+                            "carte-1-g",
+                            "@"
+                        ],
+                  "f":  [
+                            "rire-debut",
+                            "@",
+                            "carte-1-f",
+                            "@"
+                        ]
+              },
+    "maisons":  {
+                    "x":  [
+                              "@",
+                              "maisons-1",
+                              "@"
+                          ]
+                },
+    "cheminee":  {
+                     "x":  [
+                               "@",
+                               "cheminee-1",
+                               "@"
+                           ]
+                 },
+    "bientot":  {
+                    "x":  [
+                              "bientot-0",
+                              "@",
+                              "bientot-1",
+                              "@",
+                              "bientot-2"
+                          ]
+                },
+    "cadeau_fragile":  {
+                           "x":  [
+                                     "cadeau_fragile-0",
+                                     "@"
+                                 ]
+                       },
+    "cadeau_ouvre":  {
+                         "x":  [
+                                   "@",
+                                   "cadeau_ouvre-1"
+                               ]
+                     },
+    "cadeau_tour":  {
+                        "x":  [
+                                  "cadeau_tour-0",
+                                  "@",
+                                  "cadeau_tour-1"
+                              ]
+                    },
+    "matin_sapin":  {
+                        "x":  [
+                                  "matin_sapin-0",
+                                  "@",
+                                  "matin_sapin-1"
+                              ]
+                    },
+    "matin_biscuits":  {
+                           "x":  [
+                                     "@",
+                                     "matin_biscuits-1",
+                                     "@"
+                                 ]
+                       },
+    "matin_traces":  {
+                         "x":  [
+                                   "@",
+                                   "matin_traces-1"
+                               ]
+                     },
+    "matin_retour":  {
+                         "x":  [
+                                   "matin_retour-0",
+                                   "@",
+                                   "matin_retour-1",
+                                   "@"
+                               ]
+                     },
+    "matin_joie":  {
+                       "x":  [
+                                 "@",
+                                 "matin_joie-1",
+                                 "@",
+                                 "rire-fin"
+                             ]
+                   },
+    "ranger":  {
+                   "x":  [
+                             "@",
+                             "ranger-1",
+                             "@"
+                         ]
+               },
+    "dents":  {
+                  "x":  [
+                            "@",
+                            "dents-1",
+                            "@"
+                        ]
+              },
+    "politesse":  {
+                      "x":  [
+                                "@",
+                                "politesse-1",
+                                "@"
+                            ]
+                  },
+    "fratrie":  {
+                    "g":  [
+                              "@",
+                              "fratrie-1-g",
+                              "@"
+                          ],
+                    "f":  [
+                              "@",
+                              "fratrie-1-f",
+                              "@"
+                          ]
+                },
+    "coucher":  {
+                    "x":  [
+                              "@",
+                              "coucher-1",
+                              "@"
+                          ]
+                },
+    "manger":  {
+                   "g":  [
+                             "@",
+                             "manger-1-g",
+                             "@"
+                         ],
+                   "f":  [
+                             "@",
+                             "manger-1-f",
+                             "@"
+                         ]
+               },
+    "habiller":  {
+                     "x":  [
+                               "@",
+                               "habiller-1",
+                               "@"
+                           ]
+                 },
+    "premier_noel":  {
+                         "x":  [
+                                   "premier_noel-0",
+                                   "@",
+                                   "premier_noel-1",
+                                   "@"
+                               ]
+                     },
+    "grands_parents":  {
+                           "x":  [
+                                     "@",
+                                     "grands_parents-1"
+                                 ]
+                       },
+    "loin":  {
+                 "x":  [
+                           "@",
+                           "loin-1",
+                           "@"
+                       ]
+             },
+    "drole_tuque":  {
+                        "x":  [
+                                  "drole_tuque-0",
+                                  "@",
+                                  "rire-milieu",
+                                  "drole_tuque-2"
+                              ]
+                    },
+    "drole_nom":  {
+                      "x":  [
+                                "drole_nom-0",
+                                "rire-milieu",
+                                "drole_nom-1",
+                                "@",
+                                "drole_nom-2"
+                            ]
+                  },
+    "drole_cheminee":  {
+                           "x":  [
+                                     "rire-debut",
+                                     "@",
+                                     "drole_cheminee-1",
+                                     "rire-milieu",
+                                     "drole_cheminee-2",
+                                     "@",
+                                     "rire-fin"
+                                 ]
+                       },
+    "drole_renne":  {
+                        "x":  [
+                                  "drole_renne-0",
+                                  "@",
+                                  "drole_renne-1",
+                                  "rire-milieu",
+                                  "drole_renne-2",
+                                  "@",
+                                  "rire-fin"
+                              ]
+                    },
+    "drole_lutin":  {
+                        "x":  [
+                                  "rire-debut",
+                                  "@",
+                                  "drole_lutin-1",
+                                  "rire-milieu",
+                                  "drole_lutin-2",
+                                  "@",
+                                  "rire-fin"
+                              ]
+                    },
+    "drole_rire":  {
+                       "x":  [
+                                 "drole_rire-0",
+                                 "@",
+                                 "fou-rire",
+                                 "drole_rire-2",
+                                 "fou-rire",
+                                 "drole_rire-3",
+                                 "@",
+                                 "rire-fin"
+                             ]
+                   }
 }

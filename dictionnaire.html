@@ -344,7 +344,9 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
   // Remplit un message : {nom}, {Nom} en début de phrase, [masculin|féminin] selon le genre
   var remplir = (t, p) => t.split('{Nom}').join(p.nom[0].toUpperCase() + p.nom.slice(1)).split('{nom}').join(p.nom)
     .replace(/\[([^|\]]*)\|([^\]]*)\]/g, (_, m, f) => p.genre === 'f' ? f : m);
-  var GROUPES = [['messages', 'Messages'], ['cadeaux', 'Distribution des cadeaux']];
+  // TJ-329 : 50 messages en 7 moments
+  var GROUPES = [['messages', 'Avant Noël'], ['reveillon', 'Le soir du réveillon'], ['cadeaux', 'Distribution des cadeaux'], ['matin', 'Le matin de Noël'],
+    ['encouragements', 'Encouragements'], ['special', 'Moments spéciaux'], ['droles', 'Les drôles du père Noël']];
   // TJ-327 : sous le premier message à cadenas de chaque groupe, son texte défile avec le prénom en doré
   function apercu(m, p) {
     var nm = esc(p.nom), t = esc(remplir(m.texte, p)).split(nm).join(`<b>${nm}</b>`);
@@ -356,7 +358,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
     var ferme = couvre(p) ? '' : ' class="verrou"';
     return liste.length ? `<div class="msgs">${titre} :</div>
       <div class="pick" role="group" aria-label="${titre} ${esc(p.nom)}">${liste.map((m, i) =>
-        `<button type="button"${ferme} data-m="${esc(m.id)}" aria-current="${m.id === actif}">${esc(m.label)}</button>` + (i === 0 && ferme ? apercu(m, p) : '')).join('')}</div>` : '';
+        `<button type="button"${ferme} data-m="${esc(m.id)}" aria-current="${m.id === actif}">${esc(m.label)}</button>` + (i === 0 && ferme && (g === 'messages' || g === 'cadeaux') ? apercu(m, p) : '')).join('')}</div>` : '';
   }).join('') + '</div>';
   function blocNom(p, actif) {
     var tag = acces && acces.valide ? '' : '<span class="tag">✓ Gratuit</span>';
