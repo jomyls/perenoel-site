@@ -1,344 +1,344 @@
 {
- "note": "Longs messages dits avec le prénom choisi. {nom} = prénom, {Nom} = prénom en début de phrase. [masculin|féminin] s'accorde selon le genre du prénom. rire = Ho Ho Ho au début ; rireFin = Ho Ho Ho à la fin. groupe = messages (avant Noël), reveillon, cadeaux (distribution des cadeaux), matin, encouragements, special, droles. prenomsSeulement = pas pour « mon grand » / « ma belle ». {rire} = rire au milieu ; {fourire} = long fou rire au milieu.",
- "messages": [
-  {
-   "id": "appel",
-   "label": "L'appel du pôle Nord",
-   "rire": true,
-   "texte": "Allô, {nom}! C'est le père Noël qui t'appelle, directement du pôle Nord. Mes lutins m'ont tellement parlé de toi que je voulais t'entendre moi-même. Ici, la neige tombe à gros flocons, les rennes se reposent dans l'étable, et Mère Noël prépare des biscuits au chocolat. Mais aujourd'hui, la personne la plus importante pour moi, c'est toi, {nom}!",
-   "groupe": "messages"
-  },
-  {
-   "id": "sage",
-   "label": "Le grand livre des enfants sages",
-   "texte": "{Nom}, ce matin, j'ai ouvert mon grand livre doré. Et devine quoi? Ton nom est écrit en lettres brillantes, sur la page des enfants sages! Tu as été [gentil|gentille] avec ta famille, tu as aidé à la maison, et tu as un très grand cœur. Je suis très fier de toi. Continue comme ça, et la magie de Noël va toujours t'accompagner.",
-   "groupe": "messages"
-  },
-  {
-   "id": "cadeaux",
-   "label": "La liste de cadeaux",
-   "texte": "Dis-moi, {nom}, as-tu préparé ta liste de cadeaux? Mes lutins travaillent jour et nuit dans l'atelier. Ils fabriquent des jouets, ils emballent les boîtes, et ils chantent en même temps! Je ne peux pas tout promettre, mais je vais faire de mon mieux pour que ton Noël soit magique. Et n'oublie jamais : le plus beau des cadeaux, c'est d'être avec ceux qu'on aime.",
-   "groupe": "messages"
-  },
-  {
-   "id": "nuit",
-   "label": "La nuit de Noël",
-   "texte": "{Nom}, écoute-moi bien. La nuit de Noël, quand toute la maison dormira, mon traîneau va se poser tout doucement près de chez toi. Tornade, Comète et tous mes rennes connaissent le chemin par cœur. Si tu veux, laisse-moi un biscuit, et une carotte pour mes rennes. Mais surtout, il faut bien dormir! Sinon, je ne pourrai pas passer.",
-   "groupe": "reveillon"
-  },
-  {
-   "id": "encouragement",
-   "label": "Un petit encouragement",
-   "texte": "{Nom}, mes lutins m'ont dit qu'il y a eu quelques petites chicanes, cette année. Tu sais quoi? Ça arrive à tout le monde, même à mes lutins! Ce qui compte, c'est de s'excuser, et de faire mieux la fois d'après. Je sais que tu peux être encore plus [gentil|gentille], et je te fais confiance. Fais un gros câlin à ta famille de ma part.",
-   "groupe": "messages"
-  },
-  {
-   "id": "rennes",
-   "label": "Les rennes sont prêts",
-   "groupe": "messages",
-   "rire": true,
-   "texte": "{Nom}, je reviens tout juste de l'étable. Mes rennes sont brossés, nourris et pleins d'énergie. Comète m'a même demandé si on passait bientôt chez toi. Je lui ai répondu : oui! Chez {nom}, c'est un arrêt très important cette année."
-  },
-  {
-   "id": "lutin",
-   "label": "Le lutin qui veille",
-   "groupe": "messages",
-   "texte": "Dis-moi, {nom}, savais-tu que j'ai un petit lutin qui veille sur ta maison? Il m'a raconté que tu as été [gentil|gentille] avec ta famille. Continue comme ça jusqu'à Noël, [mon grand|ma belle], et il va m'écrire un très beau rapport."
-  },
-  {
-   "id": "biscuits",
-   "label": "Les biscuits et le lait",
-   "groupe": "reveillon",
-   "texte": "{Nom}, j'ai une petite faveur à te demander. La nuit de Noël, j'ai un très long voyage à faire, et j'ai souvent un petit creux. Si tu me laisses un biscuit et un verre de lait près du sapin, je vais être le plus heureux des pères Noël. Et mes rennes adorent les carottes, eux aussi!"
-  },
-  {
-   "id": "mere_noel",
-   "label": "Un mot de la mère Noël",
-   "groupe": "messages",
-   "rireFin": true,
-   "texte": "{Nom}, la mère Noël est juste à côté de moi et elle insiste pour te dire bonjour. Elle dit que tu as un sourire qui réchaufferait tout le pôle Nord. Elle t'envoie un gros câlin, [mon grand|ma belle], et elle te prépare une belle surprise."
-  },
-  {
-   "id": "au_revoir",
-   "label": "Au revoir et joyeux Noël",
-   "rireFin": true,
-   "texte": "Bon, {nom}, je dois retourner à l'atelier, il reste encore beaucoup de cadeaux à emballer. Avant de partir, je veux te dire une chose importante : tu es [un enfant extraordinaire|une enfant extraordinaire], et je pense très fort à toi. Sois sage, écoute bien tes parents, et fais de beaux rêves. Joyeux Noël, {nom}!",
-   "groupe": "messages"
-  },
-  {
-   "id": "cadeau_sac",
-   "groupe": "cadeaux",
-   "prenomsSeulement": true,
-   "label": "Dans mon sac…",
-   "rireFin": true,
-   "texte": "Oh! Regardez ce que j'ai trouvé au fond de mon grand sac! Celui-là, il est pour… {nom}!"
-  },
-  {
-   "id": "cadeau_etiquette",
-   "groupe": "cadeaux",
-   "prenomsSeulement": true,
-   "label": "L'étiquette",
-   "texte": "Voyons voir l'étiquette… C'est écrit, en lettres dorées : {nom}! Viens chercher ton cadeau, [mon grand|ma belle]!"
-  },
-  {
-   "id": "cadeau_lutins",
-   "groupe": "cadeaux",
-   "prenomsSeulement": true,
-   "label": "Emballé par les lutins",
-   "rire": true,
-   "texte": "{Nom}, mes lutins ont emballé ce cadeau spécialement pour toi. Fais attention, il est rempli de magie de Noël!"
-  },
-  {
-   "id": "cadeau_atelier",
-   "groupe": "cadeaux",
-   "prenomsSeulement": true,
-   "label": "Tout droit de l'atelier",
-   "texte": "Joyeux Noël, {nom}! Ce cadeau arrive tout droit de mon atelier du pôle Nord. J'espère qu'il va te faire très plaisir!"
-  },
-  {
-   "id": "cadeau_devine",
-   "label": "Devine ce que c'est",
-   "groupe": "cadeaux",
-   "prenomsSeulement": true,
-   "rireFin": true,
-   "texte": "Avant de l'ouvrir, {nom}, essaie de deviner! Est-ce que c'est lourd? Est-ce que ça fait du bruit quand on le brasse? Allez, un, deux, trois, ouvre-le!"
-  },
-  {
-   "id": "cadeau_partage",
-   "label": "La joie de partager",
-   "groupe": "cadeaux",
-   "prenomsSeulement": true,
-   "rire": true,
-   "texte": "{Nom}, ce cadeau-là est pour toi, mais je suis certain que tu vas avoir envie de le montrer à toute ta famille. Partager sa joie, {nom}, c'est ça, la vraie magie de Noël!"
-  },
-  {
-   "id": "cadeau_merci",
-   "label": "Un gros merci",
-   "groupe": "cadeaux",
-   "prenomsSeulement": true,
-   "texte": "Bravo, {nom}! Je vois un grand sourire sur ton visage. Tu sais ce qui me fait le plus plaisir? Quand un enfant dit merci. Mes lutins vont être tellement fiers de toi, [mon grand|ma belle]!"
-  },
-  {
-   "id": "cadeau_gros",
-   "label": "Le plus gros paquet",
-   "groupe": "cadeaux",
-   "prenomsSeulement": true,
-   "rire": true,
-   "texte": "Regardez-moi la grosseur de celui-là! J'ai dû demander l'aide de trois lutins pour le monter dans mon traîneau. Et devinez pour qui il est? Pour {nom}!"
-  },
-  {
-   "id": "cadeau_dernier",
-   "label": "Le dernier du sac",
-   "groupe": "cadeaux",
-   "prenomsSeulement": true,
-   "rireFin": true,
-   "texte": "Attendez, attendez! Il reste encore quelque chose au fond de mon sac. Un petit paquet avec un beau ruban doré. C'est écrit {nom}! On garde toujours le meilleur pour la fin, [mon grand|ma belle]!"
-  },
-  {
-   "id": "traineau",
-   "label": "Le traîneau est réparé",
-   "groupe": "messages",
-   "texte": "{Nom}, j'ai une bonne nouvelle! Ce matin, les lutins ont fini de réparer mon traîneau. Ils ont changé les patins, resserré les courroies et même ajouté une petite clochette dorée. Il est prêt pour le grand voyage, et ta maison est déjà marquée sur mon itinéraire, {nom}."
-  },
-  {
-   "id": "lettre",
-   "label": "Ta lettre est arrivée",
-   "groupe": "messages",
-   "texte": "{Nom}, ta lettre est bien arrivée au pôle Nord! Le facteur des lutins me l'a apportée en courant, tout essoufflé. Je l'ai lue lentement, près du feu, et je l'ai rangée dans ma boîte spéciale, celle des lettres que je garde pour toujours. Merci de m'avoir écrit, {nom}."
-  },
-  {
-   "id": "dodo",
-   "label": "Il faut faire dodo",
-   "groupe": "reveillon",
-   "texte": "{Nom}, c'est le soir du réveillon. Tu sais, je ne peux passer que lorsque les enfants dorment. Alors mets ton pyjama, ferme tes yeux, et pense à quelque chose de doux. Plus vite tu dors, plus vite j'arrive. Bonne nuit, {nom}!"
-  },
-  {
-   "id": "carte",
-   "label": "Je te vois sur ma carte",
-   "groupe": "reveillon",
-   "texte": "{Nom}, je regarde ma grande carte magique. Il y a une petite lumière qui brille sur ta maison : ça veut dire qu'un enfant [sage|sage] m'attend. Mes rennes ont déjà repéré le chemin. Je suis en route, {nom}!",
-   "rire": true
-  },
-  {
-   "id": "maisons",
-   "label": "Les lutins comptent les maisons",
-   "groupe": "reveillon",
-   "texte": "{Nom}, en ce moment, les lutins comptent toutes les maisons du monde, une par une. Ça fait beaucoup de maisons! Mais la tienne, ils l'ont trouvée tout de suite. Ils ont même dessiné une étoile à côté. C'est pour être bien certain de ne pas t'oublier, {nom}."
-  },
-  {
-   "id": "cheminee",
-   "label": "Pas de cheminée? Pas de problème!",
-   "groupe": "reveillon",
-   "texte": "{Nom}, tu te demandes peut-être comment j'entre dans les maisons. Avec une cheminée, c'est facile. Sans cheminée, j'ai une petite clé magique qui ouvre toutes les portes, seulement la nuit de Noël. Alors ne t'inquiète pas : je vais trouver mon chemin jusqu'à toi, {nom}."
-  },
-  {
-   "id": "bientot",
-   "label": "J'arrive bientôt",
-   "groupe": "reveillon",
-   "texte": "Ho! Ho! Ho! {Nom}, mes rennes piaffent d'impatience et mon sac est plein à craquer. Je fais encore quelques maisons, et après, c'est la tienne. Alors ferme les yeux et dors bien, {nom}. À tout à l'heure!"
-  },
-  {
-   "id": "cadeau_fragile",
-   "label": "Attention, c'est fragile!",
-   "groupe": "cadeaux",
-   "texte": "Oh là là! Celui-ci, il faut le prendre doucement. Les lutins ont écrit dessus : attention, fragile! Il est pour {nom}!",
-   "prenomsSeulement": true
-  },
-  {
-   "id": "cadeau_ouvre",
-   "label": "Vas-y, ouvre-le!",
-   "groupe": "cadeaux",
-   "texte": "{Nom}, ce cadeau-là, je l'ai choisi juste pour toi. Allez, vas-y, ouvre-le! Je veux voir ton sourire!",
-   "prenomsSeulement": true,
-   "rireFin": true
-  },
-  {
-   "id": "cadeau_tour",
-   "label": "Chacun son tour",
-   "groupe": "cadeaux",
-   "texte": "Un cadeau pour toi, {nom}! Et maintenant, on attend que les autres ouvrent le leur. Chacun son tour, c'est ça, la magie de Noël.",
-   "prenomsSeulement": true
-  },
-  {
-   "id": "matin_sapin",
-   "label": "As-tu vu le sapin?",
-   "groupe": "matin",
-   "texte": "Bon matin, {nom}! Joyeux Noël! As-tu vu sous le sapin? Je suis passé cette nuit, pendant que tu dormais à poings fermés. J'ai fait très attention de ne pas faire de bruit. J'espère que tu vas aimer ce que j'ai laissé pour toi!",
-   "rire": true
-  },
-  {
-   "id": "matin_biscuits",
-   "label": "Merci pour les biscuits",
-   "groupe": "matin",
-   "texte": "{Nom}, merci pour les biscuits et le verre de lait! C'était exactement ce qu'il me fallait pour continuer ma tournée. J'ai aussi donné les carottes à mes rennes. Ils te disent merci, eux aussi, {nom}!"
-  },
-  {
-   "id": "matin_traces",
-   "label": "Les traces de bottes",
-   "groupe": "matin",
-   "texte": "{Nom}, as-tu remarqué? Il y a peut-être un peu de neige près de la porte, ou une trace de botte. Je suis désolé, j'étais pressé! Mais c'est la preuve que je suis bien passé chez toi cette nuit."
-  },
-  {
-   "id": "matin_retour",
-   "label": "Je suis rentré au pôle Nord",
-   "groupe": "matin",
-   "texte": "Bonjour, {nom}! Je suis bien rentré au pôle Nord. Mes rennes dorment dans l'étable, et la mère Noël m'a fait un bon chocolat chaud. Je suis fatigué, mais tellement content. Passe une belle journée de Noël avec ta famille, {nom}!"
-  },
-  {
-   "id": "matin_joie",
-   "label": "Une belle journée de Noël",
-   "groupe": "matin",
-   "texte": "{Nom}, aujourd'hui, c'est Noël! Profite bien de ta famille, joue avec tes nouveaux cadeaux, et n'oublie pas de dire merci. Moi, je vais faire une longue sieste. Joyeux Noël, {nom}!",
-   "rireFin": true
-  },
-  {
-   "id": "ranger",
-   "label": "Range tes jouets",
-   "groupe": "encouragements",
-   "texte": "{Nom}, les lutins m'ont dit quelque chose. Il paraît que tes jouets traînent un peu partout. Au pôle Nord, chaque jouet a sa place. Si tu ranges les tiens, je vais l'écrire dans mon grand livre. Je compte sur toi, {nom}!"
-  },
-  {
-   "id": "dents",
-   "label": "Brosse tes dents",
-   "groupe": "encouragements",
-   "texte": "{Nom}, c'est le père Noël. As-tu brossé tes dents? Moi, je les brosse chaque soir, même après tous les biscuits de Noël! De belles dents propres, ça fait de beaux sourires. Allez, va les brosser, {nom}!"
-  },
-  {
-   "id": "politesse",
-   "label": "Dis s'il te plaît et merci",
-   "groupe": "encouragements",
-   "texte": "{Nom}, tu connais les mots magiques? S'il te plaît, et merci! Au pôle Nord, même les lutins les disent. Chaque fois que tu les dis, une petite étoile s'allume dans mon grand livre. Continue comme ça, {nom}."
-  },
-  {
-   "id": "fratrie",
-   "label": "Sois gentil avec ta famille",
-   "groupe": "encouragements",
-   "texte": "{Nom}, je sais que ce n'est pas toujours facile de partager. Mais être [gentil|gentille] avec tes frères, tes sœurs et tes amis, c'est le plus beau cadeau que tu peux faire. Moi, ça me rend très fier de toi, {nom}."
-  },
-  {
-   "id": "coucher",
-   "label": "Au lit sans rouspéter",
-   "groupe": "encouragements",
-   "texte": "{Nom}, quand c'est l'heure d'aller au lit, les rennes y vont tout de suite, sans rouspéter. Ils savent que le sommeil donne de l'énergie pour le lendemain. Ce soir, fais comme eux, d'accord? Bonne nuit, {nom}."
-  },
-  {
-   "id": "manger",
-   "label": "Mange bien ton repas",
-   "groupe": "encouragements",
-   "texte": "{Nom}, pour être [fort|forte] comme le père Noël, il faut bien manger. Même les légumes! Rodolphe, lui, adore les carottes. Essaie d'en prendre une bouchée de plus ce soir. Je suis sûr que tu en es capable, {nom}."
-  },
-  {
-   "id": "habiller",
-   "label": "Habille-toi vite",
-   "groupe": "encouragements",
-   "texte": "{Nom}, au pôle Nord, on s'habille vite le matin : bottes, tuque, mitaines, et hop! Toi aussi, tu peux le faire. Je parie que tu es plus rapide qu'un lutin. Prêt? Partez, {nom}!"
-  },
-  {
-   "id": "premier_noel",
-   "label": "Premier Noël de bébé",
-   "groupe": "special",
-   "texte": "Ho! Ho! Ho! Bienvenue, {nom}! C'est ton tout premier Noël, et c'est un grand jour. Toute ta famille est tellement contente que tu sois là. Je t'ai inscrit dans mon grand livre, à la toute première page. Joyeux premier Noël, {nom}!",
-   "prenomsSeulement": true
-  },
-  {
-   "id": "grands_parents",
-   "label": "Pour grand-papa et grand-maman",
-   "groupe": "special",
-   "texte": "{Nom}, ce soir, n'oublie pas de faire un gros câlin à ton grand-papa et à ta grand-maman. Ils t'aiment tellement! Et tu sais quoi? Quand ils étaient petits, je leur apportais des cadeaux, à eux aussi."
-  },
-  {
-   "id": "loin",
-   "label": "Pour la famille au loin",
-   "groupe": "special",
-   "texte": "{Nom}, il y a des gens qui t'aiment et qui ne peuvent pas être avec toi ce soir. Mais ils pensent à toi très fort. Envoie-leur un gros bisou dans le ciel : mes rennes vont le leur porter cette nuit, {nom}."
-  },
-  {
-   "id": "drole_tuque",
-   "label": "Oups! Ma tuque!",
-   "groupe": "droles",
-   "texte": "Ho! Ho! Ho! Oups! Rodolphe vient de manger ma tuque, {nom}! {rire} Rends-la-moi, Rodolphe! Bon, je vais faire ma tournée la tête au froid. Ho! Ho! Ho!",
-   "rireFin": true,
-   "rire": true
-  },
-  {
-   "id": "drole_nom",
-   "label": "Je me trompe de prénom",
-   "groupe": "droles",
-   "texte": "Joyeux Noël, Gaston! Euh... non, non, non! {rire} Attends, je relis ma liste. Ah, voilà : Joyeux Noël, {nom}! Excuse-moi, j'ai oublié mes lunettes au pôle Nord!",
-   "rireFin": true,
-   "rire": true
-  },
-  {
-   "id": "drole_cheminee",
-   "label": "Coincé dans la cheminée",
-   "groupe": "droles",
-   "texte": "{Nom}, tu ne devineras jamais! L'an dernier, je suis resté coincé dans une cheminée. J'avais mangé trop de biscuits! {rire} Les lutins ont dû me tirer par les bottes. Cette année, je fais attention... un peu, {nom}!",
-   "rireFin": true,
-   "rire": true
-  },
-  {
-   "id": "drole_renne",
-   "label": "Le renne qui ronfle",
-   "groupe": "droles",
-   "texte": "Chut, {nom}! Écoute bien... C'est Tornade, mon renne, qui ronfle dans l'étable! {rire} Il ronfle tellement fort que la neige tombe du toit! Ho! Ho! Ho! Il faut que je le réveille, sinon on va partir en retard, {nom}!",
-   "rireFin": true,
-   "rire": true
-  },
-  {
-   "id": "drole_lutin",
-   "label": "Le lutin distrait",
-   "groupe": "droles",
-   "texte": "{Nom}, il m'est arrivé quelque chose de drôle. Un lutin distrait a emballé un cadeau... avec lui-même à l'intérieur! {rire} On l'a cherché toute la journée. Il dormait dans la boîte, {nom}!",
-   "rireFin": true,
-   "rire": true
-  },
-  {
-   "id": "drole_rire",
-   "label": "Le fou rire du père Noël",
-   "groupe": "droles",
-   "texte": "Joyeux Noël, {nom}... {fourire} Attends, attends. Joyeux No... {fourire} Oh là là, je n'arrive pas à m'arrêter! La mère Noël m'a raconté une blague, ce matin. Bon. Je respire. Joyeux Noël, {nom}!",
-   "rireFin": true,
-   "rire": true
-  }
- ]
+  "note": "Longs messages dits avec le prénom choisi. {nom} = prénom, {Nom} = prénom en début de phrase. [masculin|féminin] s'accorde selon le genre du prénom. rire = Ho Ho Ho au début ; rireFin = Ho Ho Ho à la fin. groupe = messages (avant Noël), reveillon, cadeaux (distribution des cadeaux), matin, encouragements, special, droles. prenomsSeulement = pas pour « mon grand » / « ma belle ». {rire} = rire au milieu ; {fourire} = long fou rire au milieu.",
+  "messages": [
+    {
+      "id": "appel",
+      "label": "L'appel du pôle Nord",
+      "rire": true,
+      "texte": "Allô, {nom}! C'est le père Noël qui t'appelle, directement du pôle Nord. Mes lutins m'ont tellement parlé de toi que je voulais t'entendre moi-même. Ici, la neige tombe à gros flocons, les rennes se reposent dans l'étable, et Mère Noël prépare des biscuits au chocolat. Mais aujourd'hui, la personne la plus importante pour moi, c'est toi, {nom}!",
+      "groupe": "messages"
+    },
+    {
+      "id": "sage",
+      "label": "Le grand livre des enfants sages",
+      "texte": "{Nom}, ce matin, j'ai ouvert mon grand livre doré. Et devine quoi? Ton nom est écrit en lettres brillantes, sur la page des enfants sages! Tu as été [gentil|gentille] avec ta famille, tu as aidé à la maison, et tu as un très grand cœur. Je suis très fier de toi. Continue comme ça, et la magie de Noël va toujours t'accompagner.",
+      "groupe": "messages"
+    },
+    {
+      "id": "cadeaux",
+      "label": "La liste de cadeaux",
+      "texte": "Dis-moi, {nom}, as-tu préparé ta liste de cadeaux? Mes lutins travaillent jour et nuit dans l'atelier. Ils fabriquent des jouets, ils emballent les boîtes, et ils chantent en même temps! Je ne peux pas tout promettre, mais je vais faire de mon mieux pour que ton Noël soit magique. Et n'oublie jamais : le plus beau des cadeaux, c'est d'être avec ceux qu'on aime.",
+      "groupe": "messages"
+    },
+    {
+      "id": "nuit",
+      "label": "La nuit de Noël",
+      "texte": "{Nom}, écoute-moi bien. La nuit de Noël, quand toute la maison dormira, mon traîneau va se poser tout doucement près de chez toi. Tornade, Comète et tous mes rennes connaissent le chemin par cœur. Si tu veux, laisse-moi un biscuit, et une carotte pour mes rennes. Mais surtout, il faut bien dormir! Sinon, je ne pourrai pas passer.",
+      "groupe": "reveillon"
+    },
+    {
+      "id": "encouragement",
+      "label": "Un petit encouragement",
+      "texte": "{Nom}, mes lutins m'ont dit qu'il y a eu quelques petites chicanes, cette année. Tu sais quoi? Ça arrive à tout le monde, même à mes lutins! Ce qui compte, c'est de s'excuser, et de faire mieux la fois d'après. Je sais que tu peux être encore plus [gentil|gentille], et je te fais confiance. Fais un gros câlin à ta famille de ma part.",
+      "groupe": "messages"
+    },
+    {
+      "id": "rennes",
+      "label": "Les rennes sont prêts",
+      "groupe": "messages",
+      "rire": true,
+      "texte": "{Nom}, je reviens tout juste de l'étable. Mes rennes sont brossés, nourris et pleins d'énergie. Comète m'a même demandé si on passait bientôt chez toi. Je lui ai répondu : oui! Chez {nom}, c'est un arrêt très important cette année."
+    },
+    {
+      "id": "lutin",
+      "label": "Le lutin qui veille",
+      "groupe": "messages",
+      "texte": "Dis-moi, {nom}, savais-tu que j'ai un petit lutin qui veille sur ta maison? Il m'a raconté que tu as été [gentil|gentille] avec ta famille. Continue comme ça jusqu'à Noël, [mon grand|ma belle], et il va m'écrire un très beau rapport."
+    },
+    {
+      "id": "biscuits",
+      "label": "Les biscuits et le lait",
+      "groupe": "reveillon",
+      "texte": "{Nom}, j'ai une petite faveur à te demander. La nuit de Noël, j'ai un très long voyage à faire, et j'ai souvent un petit creux. Si tu me laisses un biscuit et un verre de lait près du sapin, je vais être le plus heureux des pères Noël. Et mes rennes adorent les carottes, eux aussi!"
+    },
+    {
+      "id": "mere_noel",
+      "label": "Un mot de la mère Noël",
+      "groupe": "messages",
+      "rireFin": true,
+      "texte": "{Nom}, la mère Noël est juste à côté de moi et elle insiste pour te dire bonjour. Elle dit que tu as un sourire qui réchaufferait tout le pôle Nord. Elle t'envoie un gros câlin, [mon grand|ma belle], et elle te prépare une belle surprise."
+    },
+    {
+      "id": "au_revoir",
+      "label": "Au revoir et joyeux Noël",
+      "rireFin": true,
+      "texte": "Bon, {nom}, je dois retourner à l'atelier, il reste encore beaucoup de cadeaux à emballer. Avant de partir, je veux te dire une chose importante : tu es [un enfant extraordinaire|une enfant extraordinaire], et je pense très fort à toi. Sois sage, écoute bien tes parents, et fais de beaux rêves. Joyeux Noël, {nom}!",
+      "groupe": "messages"
+    },
+    {
+      "id": "cadeau_sac",
+      "groupe": "cadeaux",
+      "prenomsSeulement": true,
+      "label": "Dans mon sac…",
+      "rireFin": true,
+      "texte": "Oh! Regardez ce que j'ai trouvé au fond de mon grand sac! Celui-là, il est pour… {nom}!"
+    },
+    {
+      "id": "cadeau_etiquette",
+      "groupe": "cadeaux",
+      "prenomsSeulement": true,
+      "label": "L'étiquette",
+      "texte": "Voyons voir l'étiquette… C'est écrit, en lettres dorées : {nom}! Viens chercher ton cadeau, [mon grand|ma belle]!"
+    },
+    {
+      "id": "cadeau_lutins",
+      "groupe": "cadeaux",
+      "prenomsSeulement": true,
+      "label": "Emballé par les lutins",
+      "rire": true,
+      "texte": "{Nom}, mes lutins ont emballé ce cadeau spécialement pour toi. Fais attention, il est rempli de magie de Noël!"
+    },
+    {
+      "id": "cadeau_atelier",
+      "groupe": "cadeaux",
+      "prenomsSeulement": true,
+      "label": "Tout droit de l'atelier",
+      "texte": "Joyeux Noël, {nom}! Ce cadeau arrive tout droit de mon atelier du pôle Nord. J'espère qu'il va te faire très plaisir!"
+    },
+    {
+      "id": "cadeau_devine",
+      "label": "Devine ce que c'est",
+      "groupe": "cadeaux",
+      "prenomsSeulement": true,
+      "rireFin": true,
+      "texte": "Avant de l'ouvrir, {nom}, essaie de deviner! Est-ce que c'est lourd? Est-ce que ça fait du bruit quand on le brasse? Allez, un, deux, trois, ouvre-le!"
+    },
+    {
+      "id": "cadeau_partage",
+      "label": "La joie de partager",
+      "groupe": "cadeaux",
+      "prenomsSeulement": true,
+      "rire": true,
+      "texte": "{Nom}, ce cadeau-là est pour toi, mais je suis certain que tu vas avoir envie de le montrer à toute ta famille. Partager sa joie, {nom}, c'est ça, la vraie magie de Noël!"
+    },
+    {
+      "id": "cadeau_merci",
+      "label": "Un gros merci",
+      "groupe": "cadeaux",
+      "prenomsSeulement": true,
+      "texte": "Bravo, {nom}! Je vois un grand sourire sur ton visage. Tu sais ce qui me fait le plus plaisir? Quand un enfant dit merci. Mes lutins vont être tellement fiers de toi, [mon grand|ma belle]!"
+    },
+    {
+      "id": "cadeau_gros",
+      "label": "Le plus gros paquet",
+      "groupe": "cadeaux",
+      "prenomsSeulement": true,
+      "rire": true,
+      "texte": "Regardez-moi la grosseur de celui-là! J'ai dû demander l'aide de trois lutins pour le monter dans mon traîneau. Et devinez pour qui il est? Pour {nom}!"
+    },
+    {
+      "id": "cadeau_dernier",
+      "label": "Le dernier du sac",
+      "groupe": "cadeaux",
+      "prenomsSeulement": true,
+      "rireFin": true,
+      "texte": "Attendez, attendez! Il reste encore quelque chose au fond de mon sac. Un petit paquet avec un beau ruban doré. C'est écrit {nom}! On garde toujours le meilleur pour la fin, [mon grand|ma belle]!"
+    },
+    {
+      "id": "traineau",
+      "label": "Le traîneau est réparé",
+      "groupe": "messages",
+      "texte": "{Nom}, j'ai une bonne nouvelle! Ce matin, les lutins ont fini de réparer mon traîneau. Ils ont changé les patins, resserré les courroies et même ajouté une petite clochette dorée. Il est prêt pour le grand voyage, et ta maison est déjà marquée sur mon itinéraire, {nom}."
+    },
+    {
+      "id": "lettre",
+      "label": "Ta lettre est arrivée",
+      "groupe": "messages",
+      "texte": "{Nom}, ta lettre est bien arrivée au pôle Nord! Le facteur des lutins me l'a apportée en courant, tout essoufflé. Je l'ai lue lentement, près du feu, et je l'ai rangée dans ma boîte spéciale, celle des lettres que je garde pour toujours. Merci de m'avoir écrit, {nom}."
+    },
+    {
+      "id": "dodo",
+      "label": "Il faut faire dodo",
+      "groupe": "reveillon",
+      "texte": "{Nom}, c'est le soir du réveillon. Tu sais, je ne peux passer que lorsque les enfants dorment. Alors mets ton pyjama, ferme tes yeux, et pense à quelque chose de doux. Plus vite tu dors, plus vite j'arrive. Bonne nuit, {nom}!"
+    },
+    {
+      "id": "carte",
+      "label": "Je te vois sur ma carte",
+      "groupe": "reveillon",
+      "texte": "{Nom}, je regarde ma grande carte magique. Il y a une petite lumière qui brille sur ta maison : ça veut dire qu'un enfant [sage|sage] m'attend. Mes rennes ont déjà repéré le chemin. Je suis en route, {nom}!",
+      "rire": true
+    },
+    {
+      "id": "maisons",
+      "label": "Les lutins comptent les maisons",
+      "groupe": "reveillon",
+      "texte": "{Nom}, en ce moment, les lutins comptent toutes les maisons du monde, une par une. Ça fait beaucoup de maisons! Mais la tienne, ils l'ont trouvée tout de suite. Ils ont même dessiné une étoile à côté. C'est pour être bien certain de ne pas t'oublier, {nom}."
+    },
+    {
+      "id": "cheminee",
+      "label": "Pas de cheminée? Pas de problème!",
+      "groupe": "reveillon",
+      "texte": "{Nom}, tu te demandes peut-être comment j'entre dans les maisons. Avec une cheminée, c'est facile. Sans cheminée, j'ai une petite clé magique qui ouvre toutes les portes, seulement la nuit de Noël. Alors ne t'inquiète pas : je vais trouver mon chemin jusqu'à toi, {nom}."
+    },
+    {
+      "id": "bientot",
+      "label": "J'arrive bientôt",
+      "groupe": "reveillon",
+      "texte": "Ho! Ho! Ho! {Nom}, mes rennes piaffent d'impatience et mon sac est plein à craquer. Je fais encore quelques maisons, et après, c'est la tienne. Alors ferme les yeux et dors bien, {nom}. À tout à l'heure!"
+    },
+    {
+      "id": "cadeau_fragile",
+      "label": "Attention, c'est fragile!",
+      "groupe": "cadeaux",
+      "texte": "Oh là là! Celui-ci, il faut le prendre doucement. Les lutins ont écrit dessus : attention, fragile! Il est pour {nom}!",
+      "prenomsSeulement": true
+    },
+    {
+      "id": "cadeau_ouvre",
+      "label": "Vas-y, ouvre-le!",
+      "groupe": "cadeaux",
+      "texte": "{Nom}, ce cadeau-là, je l'ai choisi juste pour toi. Allez, vas-y, ouvre-le! Je veux voir ton sourire!",
+      "prenomsSeulement": true,
+      "rireFin": true
+    },
+    {
+      "id": "cadeau_tour",
+      "label": "Chacun son tour",
+      "groupe": "cadeaux",
+      "texte": "Un cadeau pour toi, {nom}! Et maintenant, on attend que les autres ouvrent le leur. Chacun son tour, c'est ça, la magie de Noël.",
+      "prenomsSeulement": true
+    },
+    {
+      "id": "matin_sapin",
+      "label": "As-tu vu le sapin?",
+      "groupe": "matin",
+      "texte": "Bon matin, {nom}! Joyeux Noël! As-tu vu sous le sapin? Je suis passé cette nuit, pendant que tu dormais à poings fermés. J'ai fait très attention de ne pas faire de bruit. J'espère que tu vas aimer ce que j'ai laissé pour toi!",
+      "rire": true
+    },
+    {
+      "id": "matin_biscuits",
+      "label": "Merci pour les biscuits",
+      "groupe": "matin",
+      "texte": "{Nom}, merci pour les biscuits et le verre de lait! C'était exactement ce qu'il me fallait pour continuer ma tournée. J'ai aussi donné les carottes à mes rennes. Ils te disent merci, eux aussi, {nom}!"
+    },
+    {
+      "id": "matin_traces",
+      "label": "Les traces de bottes",
+      "groupe": "matin",
+      "texte": "{Nom}, as-tu remarqué? Il y a peut-être un peu de neige près de la porte, ou une trace de botte. Je suis désolé, j'étais pressé! Mais c'est la preuve que je suis bien passé chez toi cette nuit."
+    },
+    {
+      "id": "matin_retour",
+      "label": "Je suis rentré au pôle Nord",
+      "groupe": "matin",
+      "texte": "Bonjour, {nom}! Je suis bien rentré au pôle Nord. Mes rennes dorment dans l'étable, et la mère Noël m'a fait un bon chocolat chaud. Je suis fatigué, mais tellement content. Passe une belle journée de Noël avec ta famille, {nom}!"
+    },
+    {
+      "id": "matin_joie",
+      "label": "Une belle journée de Noël",
+      "groupe": "matin",
+      "texte": "{Nom}, aujourd'hui, c'est Noël! Profite bien de ta famille, joue avec tes nouveaux cadeaux, et n'oublie pas de dire merci. Moi, je vais faire une longue sieste. Joyeux Noël, {nom}!",
+      "rireFin": true
+    },
+    {
+      "id": "ranger",
+      "label": "Range tes jouets",
+      "groupe": "encouragements",
+      "texte": "{Nom}, les lutins m'ont dit quelque chose. Il paraît que tes jouets traînent un peu partout. Au pôle Nord, chaque jouet a sa place. Si tu ranges les tiens, je vais l'écrire dans mon grand livre. Je compte sur toi, {nom}!"
+    },
+    {
+      "id": "dents",
+      "label": "Brosse tes dents",
+      "groupe": "encouragements",
+      "texte": "{Nom}, c'est le père Noël. As-tu brossé tes dents? Moi, je les brosse chaque soir, même après tous les biscuits de Noël! De belles dents propres, ça fait de beaux sourires. Allez, va les brosser, {nom}!"
+    },
+    {
+      "id": "politesse",
+      "label": "Dis s'il te plaît et merci",
+      "groupe": "encouragements",
+      "texte": "{Nom}, tu connais les mots magiques? S'il te plaît, et merci! Au pôle Nord, même les lutins les disent. Chaque fois que tu les dis, une petite étoile s'allume dans mon grand livre. Continue comme ça, {nom}."
+    },
+    {
+      "id": "fratrie",
+      "label": "Sois gentil avec ta famille",
+      "groupe": "encouragements",
+      "texte": "{Nom}, je sais que ce n'est pas toujours facile de partager. Mais être [gentil|gentille] avec tes frères, tes sœurs et tes amis, c'est le plus beau cadeau que tu peux faire. Moi, ça me rend très fier de toi, {nom}."
+    },
+    {
+      "id": "coucher",
+      "label": "Au lit sans rouspéter",
+      "groupe": "encouragements",
+      "texte": "{Nom}, quand c'est l'heure d'aller au lit, les rennes y vont tout de suite, sans rouspéter. Ils savent que le sommeil donne de l'énergie pour le lendemain. Ce soir, fais comme eux, d'accord? Bonne nuit, {nom}."
+    },
+    {
+      "id": "manger",
+      "label": "Mange bien ton repas",
+      "groupe": "encouragements",
+      "texte": "{Nom}, pour être [fort|forte] comme le père Noël, il faut bien manger. Même les légumes! Rodolphe, lui, adore les carottes. Essaie d'en prendre une bouchée de plus ce soir. Je suis sûr que tu en es capable, {nom}."
+    },
+    {
+      "id": "habiller",
+      "label": "Habille-toi vite",
+      "groupe": "encouragements",
+      "texte": "{Nom}, au pôle Nord, on s'habille vite le matin : bottes, tuque, mitaines, et hop! Toi aussi, tu peux le faire. Je parie que tu es plus rapide qu'un lutin. Prêt? Partez, {nom}!"
+    },
+    {
+      "id": "premier_noel",
+      "label": "Premier Noël de bébé",
+      "groupe": "special",
+      "texte": "Ho! Ho! Ho! Bienvenue, {nom}! C'est ton tout premier Noël, et c'est un grand jour. Toute ta famille est tellement contente que tu sois là. Je t'ai inscrit dans mon grand livre, à la toute première page. Joyeux premier Noël, {nom}!",
+      "prenomsSeulement": true
+    },
+    {
+      "id": "grands_parents",
+      "label": "Pour grand-papa et grand-maman",
+      "groupe": "special",
+      "texte": "{Nom}, ce soir, n'oublie pas de faire un gros câlin à ton grand-papa et à ta grand-maman. Ils t'aiment tellement! Et tu sais quoi? Quand ils étaient petits, je leur apportais des cadeaux, à eux aussi."
+    },
+    {
+      "id": "loin",
+      "label": "Pour la famille au loin",
+      "groupe": "special",
+      "texte": "{Nom}, il y a des gens qui t'aiment et qui ne peuvent pas être avec toi ce soir. Mais ils pensent à toi très fort. Envoie-leur un gros bisou dans le ciel : mes rennes vont le leur porter cette nuit, {nom}."
+    },
+    {
+      "id": "drole_tuque",
+      "label": "Oups! Ma tuque!",
+      "groupe": "droles",
+      "texte": "Ho! Ho! Ho! Oups! Rodolphe vient de manger ma tuque, {nom}! {rire} Rends-la-moi, Rodolphe! Bon, je vais faire ma tournée la tête au froid. Ho! Ho! Ho!",
+      "rireFin": true,
+      "rire": true
+    },
+    {
+      "id": "drole_nom",
+      "label": "Je me trompe de prénom",
+      "groupe": "droles",
+      "texte": "Joyeux Noël, Gaston! Euh... non, non, non! {rire} Attends, je relis ma liste. Ah, voilà : Joyeux Noël, {nom}! Excuse-moi, j'ai oublié mes lunettes au pôle Nord!",
+      "rireFin": true,
+      "rire": true
+    },
+    {
+      "id": "drole_cheminee",
+      "label": "Coincé dans la cheminée",
+      "groupe": "droles",
+      "texte": "{Nom}, tu ne devineras jamais! L'an dernier, je suis resté coincé dans une cheminée. J'avais mangé trop de biscuits! {rire} Les lutins ont dû me tirer par les bottes. Cette année, je fais attention... un peu, {nom}!",
+      "rireFin": true,
+      "rire": true
+    },
+    {
+      "id": "drole_renne",
+      "label": "Le renne qui ronfle",
+      "groupe": "droles",
+      "texte": "Chut, {nom}! Écoute bien... C'est Tornade, mon renne, qui ronfle dans l'étable! {rire} Il ronfle tellement fort que la neige tombe du toit! Ho! Ho! Ho! Il faut que je le réveille, sinon on va partir en retard, {nom}!",
+      "rireFin": true,
+      "rire": true
+    },
+    {
+      "id": "drole_lutin",
+      "label": "Le lutin distrait",
+      "groupe": "droles",
+      "texte": "{Nom}, il m'est arrivé quelque chose de drôle. Un lutin distrait a emballé un cadeau... avec lui-même à l'intérieur! {rire} On l'a cherché toute la journée. Il dormait dans la boîte, {nom}!",
+      "rireFin": true,
+      "rire": true
+    },
+    {
+      "id": "drole_rire",
+      "label": "Le fou rire du père Noël",
+      "groupe": "droles",
+      "texte": "{Nom}, viens que je te raconte. Ce matin, Rodolphe a éternué en plein vol. Et toute la neige du toit m'est tombée dans la barbe! J'avais l'air d'un gros bonhomme de neige! {fourire}",
+      "rireFin": false,
+      "rire": true
+    }
+  ]
 }

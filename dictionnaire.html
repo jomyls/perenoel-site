@@ -80,6 +80,8 @@ input[type=search]:focus{outline:3px solid var(--gold);outline-offset:1px}
 .say .sit{min-height:40px;padding-left:50px;display:flex;align-items:center}
 .envoi{display:block;width:100%;margin:10px 0 2px;min-height:46px;padding:8px 12px;border:0;border-radius:99px;background:#fff;color:#8e0c21;font:800 15px Nunito,sans-serif;cursor:pointer}
 .envoi-t{margin:2px 0 0;text-align:center;font-size:12.5px;color:#ffffffbf}
+.fbc{margin:2px 4px 8px;font:700 13px Nunito,sans-serif;color:#fff;opacity:.9;text-align:center}
+.say .fbc{color:#6b5a52;opacity:1}
 .fbv{display:block;width:100%;margin:8px 0 2px;min-height:44px;padding:8px 12px;border:0;border-radius:99px;background:#1877f2;color:#fff;font:800 14.5px Nunito,sans-serif;cursor:pointer}
 .say .envoi,#say .envoi{margin-top:10px;min-height:40px;font-size:14px}
 .envoi.cadeau{background:var(--gold);color:#3a2200;margin-bottom:6px}
@@ -216,12 +218,19 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 
   var suite = null; // TJ-326 : à jouer sur le même élément audio à la fin du son (iPhone l'accepte)
   // TJ-332 : le son qui joue peut être envoyé à un proche (bouton sous la bulle du père Noël)
-  var fichierSon = null;
-  function prendreSon(src) {
+  // TJ-334 : les boutons sous la bulle portent le nom du son qui joue ; Facebook seulement s'il a sa vidéo (Joyeux Noël, fou rire)
+  var fichierSon = null, sonActuel = { titre: '', video: null };
+  function nommerSon(titre, video) { sonActuel = { titre: titre, video: video || null }; }
+  function prendreSon(src, garder) {
+    if (garder) return; // suite enchaînée (début du message après Joyeux Noël) : les boutons restent ceux du Joyeux Noël
     fichierSon = null;
+    var t = sonActuel.titre, v = sonActuel.video, nom = t ? `« ${esc(t)} »` : 'ce message';
+    sonActuel = { titre: '', video: null };
+    say.querySelectorAll('[data-envoison],[data-fb]').forEach(x => x.remove());
+    say.insertAdjacentHTML('beforeend', `<button type="button" class="envoi" data-envoison="1">✉ Envoyer ${nom} à un proche</button>`
+      + (v && nomChoisi && !nomChoisi.generique ? `<button type="button" class="fbv" data-fb="${v}">Publier ${nom} sur Facebook</button>` : ''));
     if (typeof File === 'undefined') return;
     fetch(src).then(r => r.blob()).then(b => { fichierSon = new File([b], `Pere-Noel-${nomChoisi ? nomChoisi.id : 'message'}.mp3`, { type: 'audio/mpeg' }); }).catch(() => {});
-    if (!say.querySelector('[data-envoison]')) say.insertAdjacentHTML('beforeend', '<button type="button" class="envoi" data-envoison="1">✉ Envoyer ce message à un proche</button>');
   }
   function jouer(src) {
     if (audio) { audio.pause(); audio = null; }
@@ -271,6 +280,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
       <div class="pick" role="group" aria-label="Choisir la réplique">${s.repliques.map((_, k) =>
         `<button type="button"${libre(id, k) ? '' : ' class="verrou"'} data-k="${k}" aria-label="Réplique ${k + 1}" aria-current="${k === i}">${k + 1}</button>`).join('')}</div>`;
     majPadding();
+    nommerSon(nomChoisi && !nomChoisi.generique ? `${s.label}, ${nomChoisi.nom}` : s.label);
     if (id === GRATUITE && i === bonjourLibre() && !(acces && acces.valide)) jouer(`audio/${GRATUITE}-${i + 1}.mp3`);
     else sonPourTous(id, i + 1).then(jouer).catch(err => window.onerror('son : ' + err.message, '', 0));
   }
@@ -365,7 +375,8 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
   }
   // Remplit un message : {nom}, {Nom} en début de phrase, [masculin|féminin] selon le genre
   var remplir = (t, p) => t.split('{Nom}').join(p.nom[0].toUpperCase() + p.nom.slice(1)).split('{nom}').join(p.nom)
-    .replace(/\[([^|\]]*)\|([^\]]*)\]/g, (_, m, f) => p.genre === 'f' ? f : m);
+    .replace(/\[([^|\]]*)\|([^\]]*)\]/g, (_, m, f) => p.genre === 'f' ? f : m)
+    .split('{fourire}').join('😂 Ha! ha! ha! ha! ha!').split('{rire}').join('Ho! Ho! Ho!');
   // TJ-329 : 50 messages en 7 moments
   var GROUPES = [['messages', 'Avant Noël'], ['reveillon', 'Le soir du réveillon'], ['cadeaux', 'Distribution des cadeaux'], ['matin', 'Le matin de Noël'],
     ['encouragements', 'Encouragements'], ['special', 'Moments spéciaux'], ['droles', 'Les drôles du père Noël']];
@@ -375,21 +386,23 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
     var duree = Math.max(16, Math.round(remplir(m.texte, p).length / 7)); // 55 à 75 px par seconde : lisible
     return `<div class="apercu" aria-hidden="true"><span style="animation-duration:${duree}s">« ${t} »</span></div>`;
   }
+  // TJ-334 : messages complets gratuits pour tout prénom (servis sans jeton par /gratuit/:message)
+  var GRATUITS = ['manger', 'drole_rire'];
   var boutonsMessages = (p, actif) => `<div class="avec"><div class="avec-t">${p.generique ? `Avec « ${esc(p.nom)} »` : `Avec le prénom de ${esc(p.nom)}`}</div>` + GROUPES.map(([g, titre]) => {
     var liste = messages.filter(m => (m.groupe || 'messages') === g && !(m.prenomsSeulement && p.generique));
     var ferme = couvre(p) ? '' : ' class="verrou"';
     return liste.length ? `<div class="msgs">${titre} :</div>
       <div class="pick" role="group" aria-label="${titre} ${esc(p.nom)}">${liste.map((m, i) =>
-        `<button type="button"${ferme} data-m="${esc(m.id)}" aria-current="${m.id === actif}">${esc(m.label)}</button>` + (i === 0 && ferme && (g === 'messages' || g === 'cadeaux') ? apercu(m, p) : '')).join('')}</div>` : '';
+        `<button type="button"${GRATUITS.indexOf(m.id) >= 0 ? '' : ferme} data-m="${esc(m.id)}" aria-current="${m.id === actif}">${esc(m.label)}${ferme && GRATUITS.indexOf(m.id) >= 0 ? '<span class="tag">✓ Gratuit</span>' : ''}</button>` + (i === 0 && ferme && (g === 'messages' || g === 'cadeaux') ? apercu(m, p) : '')).join('')}</div>` : '';
   }).join('') + '</div>';
   function blocNom(p, actif) {
     var tag = acces && acces.valide ? '' : '<span class="tag">✓ Gratuit</span>';
     // TJ-330 : « Début du message » rejoint les sons gratuits ; Facebook reçoit une vidéo « Joyeux Noël, <prénom>! »
     var libre = !couvre(p);
-    return `<div class="gratuit"><button type="button" data-joyeux="1">Joyeux Noël, ${esc(p.nom)}${tag}</button><button type="button" data-bonjour="1">Bonjour${tag}</button>${libre ? `<button type="button" data-extrait="1">▶ Début du message${tag}</button>` : ''}</div>
+    return `<div class="gratuit"><button type="button" data-joyeux="1">Joyeux Noël, ${esc(p.nom)}${tag}</button><button type="button" data-bonjour="1">Bonjour${tag}</button>${libre ? `<button type="button" data-extrait="1">▶ Début du message${tag}</button>` : ''}${libre && !p.generique ? `<button type="button" data-m="manger">🍽 Mange bien ton repas${tag}</button><button type="button" data-m="drole_rire">😂 Le fou rire${tag}</button>` : ''}</div>
       ${libre ? '<div class="barre"><b id="barreExtrait"></b></div>' : ''}
       ${acces && acces.cadeau && jeton ? '<button type="button" class="envoi cadeau" data-envoicadeau="1">🎁 Envoyer le cadeau à un proche</button>' : ''}
-      <button type="button" class="fbv" data-fb="1">Publier « Joyeux Noël, ${esc(p.nom)}! » sur Facebook</button>${couvre(p) ? '' : blocExtrait(p)}${boutonsMessages(p, actif)}`;
+${couvre(p) ? '' : blocExtrait(p)}${boutonsMessages(p, actif)}`;
   }
   // TJ-322 : les 8 premières secondes de « L'appel du pôle Nord » avec le prénom, gratuites.
   // Chargées d'avance (l'iPhone exige un son prêt au toucher) ; seul le toucher « Écouter » est compté.
@@ -421,7 +434,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
   function jouerExtrait(p, el) {
     noterEtape('extrait', p);
     sonExtrait(p).then(u => {
-      if (el) { if (audio !== el || nomChoisi !== p) return; el.src = u; prendreSon(u); var e = el.play(); if (e && e.catch) e.catch(() => {}); }
+      if (el) { if (audio !== el || nomChoisi !== p) return; el.src = u; prendreSon(u, true); var e = el.play(); if (e && e.catch) e.catch(() => {}); }
       else jouer(u);
       var a = audio, barre = document.getElementById('barreExtrait');
       if (a && barre) a.addEventListener('timeupdate', () => { barre.style.width = Math.min(100, a.currentTime / 8 * 100) + '%'; });
@@ -446,6 +459,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
     fichierEnvoi = null; videos = {};
     if (!p.generique && typeof File !== 'undefined' && navigator.canShare) {
       preparerVideo(p, 'joyeux', `videos/${encodeURIComponent(p.id)}.mp4`, `Joyeux-Noel-${p.id}.mp4`);
+      preparerVideo(p, 'fou', `videos/fou-rire/${encodeURIComponent(p.id)}.mp4`, `Fou-rire-pere-Noel-${p.id}.mp4`);
     }
     var urls = p.colle ? sonsColles('joyeux', p) : [`audio/prenoms/${encodeURIComponent(p.id)}.mp3`];
     if (!urls || typeof File === 'undefined') return;
@@ -481,6 +495,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
   }
   function direNom(p) {
     afficherNom(p);
+    nommerSon(`Joyeux Noël, ${p.nom}!`, 'joyeux');
     if (!couvre(p)) suite = el => jouerExtrait(p, el);
     if (p.colle) jouerColle('joyeux', p);
     else jouer(`audio/prenoms/${encodeURIComponent(p.id)}.mp3`);
@@ -488,11 +503,14 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
   function direMessage(id) {
     var p = nomChoisi, m = messages.find(x => x.id === id);
     if (!p || !m) return;
-    if (!couvre(p)) { montrerOffre(p); return; }
+    var gratuit = !couvre(p) && GRATUITS.indexOf(id) >= 0;
+    if (!couvre(p) && !gratuit) { montrerOffre(p); return; }
     var texte = (m.rire ? 'Ho! Ho! Ho! ' : '') + remplir(m.texte, p) + (m.rireFin ? ' Ho! Ho! Ho!' : '');
     say.innerHTML = `<div class="sit">Message pour ${esc(p.nom)} · ${esc(m.label)}</div><q>${esc(texte)}</q>`;
     bas(blocNom(p, m.id));
-    jouerPaye(m.id, p);
+    nommerSon(`${m.label}, ${p.nom}`, m.id === 'drole_rire' ? 'fou' : null);
+    if (gratuit) jouer(`${API}/gratuit/${encodeURIComponent(m.id)}?prenom=${encodeURIComponent(p.id)}`);
+    else jouerPaye(m.id, p);
   }
 
   // ===== Forfaits (TJ-314) : paiement Stripe et répliques payantes servies par le serveur trajets.ca =====
@@ -567,7 +585,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
     var p = nomChoisi;
     if (b.dataset.joyeux && p) { direNom(p); return; }
     if (b.dataset.offre) { montrerOffre(p); return; }
-    if (b.dataset.extrait && p) { jouerExtrait(p); return; }
+    if (b.dataset.extrait && p) { var ma = messages.find(x => x.id === 'appel'); nommerSon(`Début de « ${ma ? ma.label : 'L\'appel du pôle Nord'} », ${p.nom}`); jouerExtrait(p); return; }
     if (b.dataset.envoi || b.dataset.envoison) { envoyer(p, b); return; }
     if (b.dataset.envoicadeau) { envoyerCadeau(b); return; }
     if (b.dataset.offrir && p) {
@@ -581,8 +599,18 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
     if (b.dataset.fb) {
       noterEtape('facebook', p);
       var fou = b.dataset.fb === 'fou', v = videos[fou ? 'fou' : 'joyeux'];
+      // TJ-334 : Facebook ne reprend pas le texte d'un partage : il est copié, lien compris, pour être collé dans la publication (le lien y devient cliquable)
+      var pub = (fou ? `😂 Le fou rire du père Noël pour ${p.nom}!` : `🎅 Le père Noël dit « Joyeux Noël, ${p.nom}! »`)
+        + ` + de 50 répliques du père Noël avec le prénom de votre enfant : https://monperenoel.ca/?utm_source=facebook-video`;
       if (v && navigator.share && navigator.canShare({ files: [v] })) {
-        navigator.share({ files: [v], title: 'Mon père Noël', text: (fou ? `😂 Le fou rire du père Noël pour ${p.nom}!` : `Le père Noël dit « Joyeux Noël, ${p.nom}! »`) + ' 🎅 monperenoel.ca' }).catch(() => {});
+        var copie = navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(pub).then(() => true, () => false) : Promise.resolve(false);
+        navigator.share({ files: [v], title: 'Mon père Noël', text: pub }).catch(() => {});
+        copie.then(ok => {
+          var n = b.nextElementSibling && b.nextElementSibling.classList.contains('fbc') ? b.nextElementSibling : null;
+          if (!n) { b.insertAdjacentHTML('afterend', '<p class="fbc"></p>'); n = b.nextElementSibling; }
+          n.textContent = ok ? '✓ Texte et lien monperenoel.ca copiés : dans Facebook, touchez la zone de texte, puis « Coller ».'
+            : 'Dans Facebook, écrivez monperenoel.ca dans la publication : le lien devient cliquable.';
+        });
         return;
       }
       window.open('https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent('https://monperenoel.ca/?utm_source=facebook-partage'), '_blank', 'noopener');
