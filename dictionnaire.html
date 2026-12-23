@@ -241,14 +241,23 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 
   // Sans forfait, une seule réplique sans prénom est gratuite : Bonjour, réplique 1 (TJ-314)
   var GRATUITE = 'bonjour';
-  var libre = (id, k) => (acces && acces.valide) || (id === GRATUITE && k === 0);
+  // TJ-333 : le Bonjour gratuit suit le genre du prénom choisi : « Bonjour, ma belle! » (3) pour une fille, sinon « Bonjour, mon grand! » (1)
+  var bonjourLibre = () => nomChoisi && !nomChoisi.generique && nomChoisi.genre === 'f' ? 2 : 0;
+  var libre = (id, k) => (acces && acces.valide) || (id === GRATUITE && k === bonjourLibre());
+  // Avec un prénom choisi, on évite « ma belle » pour un garçon et « mon grand » pour une fille
+  function convient(r) {
+    var p = nomChoisi; if (!p || p.generique) return true;
+    return p.genre === 'f' ? !/mon grand\b/i.test(r.texte) : !/ma belle\b/i.test(r.texte);
+  }
   function play(id, i) {
     var s = sits[id]; if (!s) return;
     if (i == null) {
-      var n = s.repliques.length;
-      i = Math.floor(Math.random() * n);
-      if (n > 1 && i === last[id]) i = (i + 1) % n;
-      if (!libre(id, i) && libre(id, 0)) i = 0;
+      var ok = s.repliques.map((r, k) => k).filter(k => convient(s.repliques[k]));
+      if (!ok.length) ok = s.repliques.map((r, k) => k);
+      var autres = ok.filter(k => k !== last[id]);
+      i = (autres.length ? autres : ok)[Math.floor(Math.random() * (autres.length || ok.length))];
+      if (!libre(id, i) && id === GRATUITE) i = bonjourLibre();
+      else if (!libre(id, i) && libre(id, 0)) i = 0;
     }
     if (audio) { audio.pause(); audio = null; }
     document.querySelectorAll('.badges .on').forEach(b => b.classList.remove('on'));
@@ -262,14 +271,14 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
       <div class="pick" role="group" aria-label="Choisir la réplique">${s.repliques.map((_, k) =>
         `<button type="button"${libre(id, k) ? '' : ' class="verrou"'} data-k="${k}" aria-label="Réplique ${k + 1}" aria-current="${k === i}">${k + 1}</button>`).join('')}</div>`;
     majPadding();
-    if (id === GRATUITE && i === 0) jouer(`audio/${GRATUITE}-1.mp3`);
+    if (id === GRATUITE && i === bonjourLibre() && !(acces && acces.valide)) jouer(`audio/${GRATUITE}-${i + 1}.mp3`);
     else sonPourTous(id, i + 1).then(jouer).catch(err => window.onerror('son : ' + err.message, '', 0));
   }
   function majVerrous() {
     var sansForfait = !(acces && acces.valide);
     document.querySelectorAll('.badges button[data-id]').forEach(b => {
       var g = sansForfait && b.dataset.id === GRATUITE, t = b.querySelector('.tag');
-      b.classList.toggle('verrou', !libre(b.dataset.id, 0));
+      b.classList.toggle('verrou', !libre(b.dataset.id, b.dataset.id === GRATUITE ? bonjourLibre() : 0));
       b.classList.toggle('libre-g', g);
       if (g && !t) b.insertAdjacentHTML('beforeend', '<span class="tag">✓ Gratuit</span>');
       if (!g && t) t.parentNode.removeChild(t);
@@ -579,7 +588,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
       window.open('https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent('https://monperenoel.ca/?utm_source=facebook-partage'), '_blank', 'noopener');
       return;
     }
-    if (b.dataset.bonjour) { jouer(`audio/${GRATUITE}-1.mp3`); return; }
+    if (b.dataset.bonjour) { play(GRATUITE, bonjourLibre()); return; }
     if (b.dataset.retour) { if (p) afficherNom(p); else bas(''); }
     if (b.dataset.forfait) {
       b.disabled = true; b.querySelector('span').textContent = 'Ouverture du paiement…';
