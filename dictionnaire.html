@@ -36,10 +36,10 @@ window.onerror = function (msg, src, ligne) {
 html{scroll-padding-top:300px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:hidden;overflow-x:clip}
 h1,h2{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;margin:0}
-header{padding-bottom:12px!important;background:radial-gradient(circle at 80% -20%,#d8233f 0,var(--red) 45%,var(--red2) 100%);color:#fff;padding:20px 16px 22px;position:relative;overflow:hidden}
+header{padding-bottom:12px!important;background:radial-gradient(circle at 80% -20%,#d8233f 0,var(--red) 45%,var(--red2) 100%);color:#fff;padding:16px 16px 22px;position:relative;overflow:hidden}
 header::after{content:"";position:absolute;top:0;right:0;bottom:0;left:0;background:radial-gradient(2px 2px at 12% 30%,#fff9 50%,transparent),radial-gradient(2px 2px at 30% 70%,#fff7 50%,transparent),radial-gradient(3px 3px at 55% 20%,#fff8 50%,transparent),radial-gradient(2px 2px at 72% 60%,#fff6 50%,transparent),radial-gradient(3px 3px at 90% 35%,#fff7 50%,transparent),radial-gradient(2px 2px at 45% 88%,#fff6 50%,transparent);pointer-events:none}
 .wrap{max-width:1000px;margin:0 auto}
-h1{font-size:clamp(30px,7vw,46px);font-weight:800}
+h1{font-size:clamp(17px,5.9vw,46px);font-weight:800;white-space:nowrap}
 header p{margin:4px 0 14px;opacity:.9}
 form{position:relative;z-index:1;max-width:520px}
 label{display:block;font-weight:700;font-size:14px;margin-bottom:4px}
@@ -99,9 +99,11 @@ input[type=search]:focus{outline:3px solid var(--gold);outline-offset:1px}
 .say .envoi,#say .envoi{margin-top:10px;min-height:40px;font-size:14px}
 .envoi.cadeau{background:var(--gold);color:#3a2200;margin-bottom:6px}
 .extrait .tout.offrir{background:#fff;color:#8e0c21}
-/* TJ-345 : partage du site entier, dans le haut rouge */
-.fbs{display:inline-flex;align-items:center;min-height:32px;padding:0 12px 0 8px;border-radius:99px;background:#1877f2;color:#fff;font:800 13.5px/1 Nunito,sans-serif;letter-spacing:0;text-decoration:none;white-space:nowrap;vertical-align:middle;position:relative;z-index:1}
-.fbs svg{width:16px;height:16px;margin-right:4px}
+/* TJ-346 : partage du site entier, tout petit, à droite sur la ligne du titre */
+.titre{display:flex;align-items:center;justify-content:space-between}
+.fbs{position:relative;z-index:2;flex:none;margin-left:8px;display:inline-flex;align-items:center;height:18px;padding:0 6px 0 4px;border-radius:99px;background:#1877f2;color:#fff;font:700 9.5px/1 Nunito,sans-serif;text-decoration:none;white-space:nowrap}
+.fbs::after{content:"";position:absolute;top:-12px;right:-12px;bottom:-12px;left:-8px}
+.fbs svg{width:10px;height:10px;margin-right:2px}
 .fbp{display:block;margin:6px auto 4px;background:none;border:0;color:#ffffffd9;font:700 13.5px Nunito,sans-serif;text-decoration:underline;cursor:pointer;min-height:36px}
 .apercu{flex-basis:100%;overflow:hidden;white-space:nowrap;background:#ffffff1a;border-radius:10px;padding:7px 0;font:600 13.5px/1.4 Nunito,sans-serif;color:#fff}
 .apercu span{display:inline-block;padding-left:100%;animation:defile 22s linear infinite}
@@ -189,7 +191,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 <script>if (Date.now() >= Date.UTC(2026, 11, 24, 2)) document.getElementById('bandeau').hidden = true;</script>
 <header>
   <div class="wrap">
-    <h1>Dictionnaire du père Noël <a class="fbs" id="fbSite" aria-label="Partager monperenoel.ca sur Facebook" href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fmonperenoel.ca%2F%3Futm_source%3Dfacebook-partage" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M14 8h3V4h-3c-2.8 0-5 2.2-5 5v2H6v4h3v7h4v-7h3l1-4h-4V9c0-.6.4-1 1-1z"/></svg>Partager</a></h1>
+    <div class="titre"><h1>Dictionnaire du père Noël</h1><a class="fbs" id="fbSite" aria-label="Partager monperenoel.ca sur Facebook" href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fmonperenoel.ca%2F%3Futm_source%3Dfacebook-partage" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M14 8h3V4h-3c-2.8 0-5 2.2-5 5v2H6v4h3v7h4v-7h3l1-4h-4V9c0-.6.4-1 1-1z"/></svg>Partager</a></div>
     <p>Tape le prénom de l'enfant, ou touche une situation : le père Noël répond.</p>
     <form id="pf" role="search" autocomplete="off">
       <label for="prenom">Prénom de l'enfant</label>
