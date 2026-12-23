@@ -119,7 +119,6 @@ input[type=search]:focus{outline:3px solid var(--gold);outline-offset:1px}
 .badges button.libre-g{border-color:#639922;background:#EAF3DE;color:#27500A;box-shadow:0 2px 0 #97C459}
 .surmesure{margin:8px 0;padding:10px 12px;border-radius:14px;background:#fff7e0;color:#241414}
 .surmesure p{margin:4px 0}
-.surmesure .sm-t{font-size:12.5px;color:#6b5a52}
 .offre{margin-top:10px;background:#fff;color:#241414;border-radius:14px;padding:10px 12px}
 .offre p{margin:0 0 6px;font-size:14px;font-weight:700}
 .offre .f{display:flex;justify-content:space-between;align-items:center;width:100%;font:700 15px Nunito,sans-serif;min-height:44px;margin:6px 0;padding:6px 12px;border-radius:12px;border:1.5px solid #ead9d2;background:#fff;color:#241414;cursor:pointer}
@@ -186,9 +185,15 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 </style>
 </head>
 <body>
-<!-- TJ-326 : bandeau défilant, retiré seul le 23 décembre à 21 h (heure du Québec) -->
-<div class="bandeau" id="bandeau"><span>🎅 Prénom absent? Faites-le ajouter sur mesure, 9,99 $ · Commandes jusqu'au 23 décembre, 21 h · Accès immédiat aux 1 400 prénoms déjà prêts 🎄</span></div>
-<script>if (Date.now() >= Date.UTC(2026, 11, 24, 2)) document.getElementById('bandeau').hidden = true;</script>
+<!-- TJ-350 : prénoms introuvables ajoutés chaque soir à 23 h (heure du Québec) ; bandeau retiré seul après l'ajout du 24 décembre -->
+<div class="bandeau" id="bandeau"><span>🎅 Prénom introuvable? Tapez-le dans la recherche : nous l'ajouterons <b id="quandBandeau">ce soir à 23 h</b>, pour le bonheur de votre enfant · 1 400 prénoms déjà prêts 🎄</span></div>
+<script>
+var FIN_AJOUTS = Date.UTC(2026, 11, 25, 4); // 24 décembre, 23 h, heure du Québec
+// Heure du Québec en décembre = UTC - 5 : passé 23 h, l'ajout est pour le lendemain soir
+function quandAjout() { return new Date(Date.now() - 5 * 3600000).getUTCHours() < 23 ? 'ce soir à 23 h' : 'demain soir à 23 h'; }
+document.getElementById('quandBandeau').textContent = quandAjout();
+if (Date.now() >= FIN_AJOUTS) document.getElementById('bandeau').hidden = true;
+</script>
 <header>
   <div class="wrap">
     <div class="titre"><h1>Dictionnaire du père Noël</h1><a class="fbs" id="fbSite" aria-label="Partager monperenoel.ca sur Facebook" href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fmonperenoel.ca%2F%3Futm_source%3Dfacebook-partage" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M14 8h3V4h-3c-2.8 0-5 2.2-5 5v2H6v4h3v7h4v-7h3l1-4h-4V9c0-.6.4-1 1-1z"/></svg>Partager</a></div>
@@ -764,18 +769,13 @@ ${couvre(p) ? '' : blocExtrait(p)}${boutonsMessages(p, actif)}`;
     }
     return trouves.length ? { trouves: trouves, absents: absents } : null;
   }
-  // TJ-326 : prénom sur mesure, 9,99 $, commandes jusqu'au 23 décembre 21 h (heure du Québec)
-  var FIN_SUR_MESURE = Date.UTC(2026, 11, 24, 2);
-  var nomSurMesure = '';
-  function blocSurMesure(texte) {
+  // TJ-350 : prénom introuvable, ajouté le soir même à 23 h (remplace la commande à 9,99 $ de TJ-326)
+  function blocAjout(texte) {
     var nom = texte.trim().replace(/\s+/g, ' ');
-    if (Date.now() >= FIN_SUR_MESURE || !/^[A-Za-zÀ-ÖØ-öø-ÿ][A-Za-zÀ-ÖØ-öø-ÿ' -]{0,28}[A-Za-zÀ-ÖØ-öø-ÿ]$/.test(nom)) return '';
-    nomSurMesure = nom = nom[0].toUpperCase() + nom.slice(1);
-    var n = messages.length;
-    return `<div class="surmesure"><b>${esc(nom)} n'est pas encore dans le dictionnaire.</b>
-      <p>Nous l'enregistrons pour vous : ${n} messages du père Noël avec « ${esc(nom)} », prêts d'ici 24 h.</p>
-      <button type="button" class="multi" data-surmesure="1">Faire ajouter ${esc(nom)} · 9,99 $</button>
-      <p class="sm-t">Commandes jusqu'au 23 décembre, 21 h · remboursé si le prénom n'est pas prêt à temps</p></div>`;
+    if (Date.now() >= FIN_AJOUTS || !/^[A-Za-zÀ-ÖØ-öø-ÿ][A-Za-zÀ-ÖØ-öø-ÿ' -]{0,28}[A-Za-zÀ-ÖØ-öø-ÿ]$/.test(nom)) return '';
+    nom = nom[0].toUpperCase() + nom.slice(1);
+    return `<div class="surmesure"><b>${esc(nom)} est introuvable pour l'instant.</b>
+      <p>Nous l'ajouterons ${quandAjout()}, pour le bonheur de votre enfant. Revenez ensuite l'écouter! 🎅</p></div>`;
   }
   var bouton = (p, cl) => `<button type="button"${cl ? ` class="${cl}"` : ''} data-p="${esc(p.id)}">${esc(p.nom)}${p.double ? (p.genre === 'f' ? ' (fille)' : ' (garçon)') : ''}</button>`;
   function chercher() {
@@ -786,16 +786,17 @@ ${couvre(p) ? '' : blocExtrait(p)}${boutonsMessages(p, actif)}`;
     var res = debut.concat(dedans).slice(0, 8);
     var multi = res.length ? null : plusieurs(champ.value);
     var proche = res.length || multi ? [] : proches(q);
+    var ajout = q.length >= 2 ? blocAjout(champ.value) : '';
     noterPlusTard(!res.length && q.length >= 2 && (!multi || multi.absents.length) ? { trouve: false, prenom: multi ? multi.absents.join(' ') : champ.value } : null);
     multiChoisis = multi ? multi.trouves : [];
     var tous = multi && (multi.trouves.length < 2 || multi.trouves.every(couvre));
     sugg.innerHTML = res.length ? res.map(p => bouton(p)).join('')
       : multi ? multi.trouves.map(p => bouton(p, multi.trouves.length > 1 ? 'ok' : '')).join('')
-        + (multi.absents.length ? `<p>Pas dans la liste : ${esc(multi.absents.join(', '))}</p>` : '')
+        + (multi.absents.length ? `<p>Introuvable pour l'instant : ${esc(multi.absents.join(', '))}.${Date.now() < FIN_AJOUTS ? ` Ajout ${quandAjout()}.` : ''}</p>` : '')
         + (tous ? '' : `<button type="button" class="multi" data-multi="1">${multi.trouves.length > 3 ? 'Tous vos enfants' : 'Vos ' + multi.trouves.length + ' enfants'} : toutes les répliques, ${multi.trouves.length > 3 ? '19,99 $' : '14,99 $'}</button>`)
       : (proche.length ? `<p>Vouliez-vous dire :</p>${proche.map(p => bouton(p)).join('')}` : '')
-        + (q.length >= 2 ? blocSurMesure(champ.value) : '')
-        + (proche.length ? `<p>Sinon, le père Noël peut dire :</p>` : `<p>${q.length >= 2 && Date.now() < FIN_SUR_MESURE ? 'En attendant' : 'Ce prénom n\'est pas dans la liste'}, le père Noël peut dire :</p>`)
+        + ajout
+        + (proche.length ? `<p>Sinon, le père Noël peut dire :</p>` : `<p>${ajout ? 'En attendant' : 'Ce prénom n\'est pas dans la liste'}, le père Noël peut dire :</p>`)
         + `<button type="button" class="alt" data-p="mon-grand">« mon grand »</button>
          <button type="button" class="alt" data-p="ma-belle">« ma belle »</button>`;
     res = res.concat(multiChoisis, proche);
@@ -832,15 +833,6 @@ ${couvre(p) ? '' : blocExtrait(p)}${boutonsMessages(p, actif)}`;
         if (r.ok && r.j.url) { location.href = r.j.url; return; }
         m.disabled = false; m.textContent = r.j.message || 'Paiement indisponible. Réessayez.';
       }).catch(() => { m.disabled = false; m.textContent = txt; });
-      return;
-    }
-    var sm = cible(e).closest('button[data-surmesure]');
-    if (sm) {
-      var txtSm = sm.textContent; sm.disabled = true; sm.textContent = 'Ouverture du paiement…';
-      appelApi('/paiement', { forfait: 'un', surMesure: nomSurMesure, visiteur: VISITEUR }).then(r => {
-        if (r.ok && r.j.url) { location.href = r.j.url; return; }
-        sm.disabled = false; sm.textContent = r.j.message || 'Paiement indisponible. Réessayez.';
-      }).catch(() => { sm.disabled = false; sm.textContent = txtSm; });
       return;
     }
     var b = cible(e).closest('button[data-p]');
@@ -927,7 +919,7 @@ ${couvre(p) ? '' : blocExtrait(p)}${boutonsMessages(p, actif)}`;
       : `<p class="encore" style="color:#fff">Merci! Forfait « ${esc(acces.nomForfait)} » actif sur ce téléphone.</p>`;
     var p = acces.prenoms.length && prenoms.find(x => x.id === acces.prenoms[0]);
     var sm = acces.surMesure;
-    if (sm && !sm.pret) say.innerHTML = merci + `<q>${esc(sm.nom)} sera ajouté d'ici 24 h. Revenez sur cette page avec ce téléphone : ses messages seront débloqués tout seuls.</q>`;
+    if (sm && !sm.pret) say.innerHTML = merci + `<q>${esc(sm.nom)} sera ajouté ${quandAjout()}. Revenez sur cette page avec ce téléphone : ses messages seront débloqués tout seuls.</q>`;
     else if (p) afficherNom(p, merci);
     else say.innerHTML = merci + '<q>Tape le prénom de l\'enfant pour choisir ses répliques.</q>';
   });</script>
