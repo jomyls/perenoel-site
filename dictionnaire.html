@@ -80,6 +80,19 @@ input[type=search]:focus{outline:3px solid var(--gold);outline-offset:1px}
 .say .sit{min-height:40px;padding-left:50px;display:flex;align-items:center}
 .envoi{display:block;width:100%;margin:10px 0 2px;min-height:46px;padding:8px 12px;border:0;border-radius:99px;background:#fff;color:#8e0c21;font:800 15px Nunito,sans-serif;cursor:pointer}
 .envoi-t{margin:2px 0 0;text-align:center;font-size:12.5px;color:#ffffffbf}
+.avis-b{display:block;width:100%;margin:10px 0 4px;min-height:42px;border:0;border-radius:99px;background:#fff;color:#b3192b;font:800 14px Nunito,sans-serif;cursor:pointer}
+.avis{background:#fff;color:#3a2a25;border-radius:16px;padding:12px;margin:6px 0 10px}
+.avis h4{margin:0 0 6px;font:800 14px Nunito,sans-serif}
+.avis .notes{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin-bottom:10px}
+.avis .notes button{min-height:36px;border:1.5px solid #d9cfc9;border-radius:9px;background:#fff;font:800 14px Nunito,sans-serif;color:#3a2a25;padding:0}
+.avis .notes button[aria-pressed=true]{background:#1f5c3a;border-color:#1f5c3a;color:#fff}
+.avis .bdg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.avis .bdg button{font:700 13px Nunito,sans-serif;min-height:34px;border-radius:99px;border:1.5px solid;padding:0 10px}
+.avis .pos{border-color:#97C459;color:#27500A;background:#f3f9ec}.avis .pos[aria-pressed=true]{background:#27500A;color:#fff}
+.avis .neg{border-color:#e3a3a3;color:#8a1c1c;background:#fdf1f1}.avis .neg[aria-pressed=true]{background:#8a1c1c;color:#fff}
+.avis textarea{width:100%;box-sizing:border-box;border:1.5px solid #d9cfc9;border-radius:10px;padding:8px;font:600 15px Nunito,sans-serif;resize:vertical}
+.avis-ok{display:block;width:100%;margin-top:8px;min-height:42px;border:0;border-radius:99px;background:#f2b632;color:#3a2a25;font:800 15px Nunito,sans-serif}
+.avis-ok:disabled{opacity:.5}.avis-m{margin:6px 0 0;font:700 13px Nunito,sans-serif;text-align:center}
 .fbc{margin:2px 4px 8px;font:700 13px Nunito,sans-serif;color:#fff;opacity:.9;text-align:center}
 .say .fbc{color:#6b5a52;opacity:1}
 .fbv{display:block;width:100%;margin:8px 0 2px;min-height:44px;padding:8px 12px;border:0;border-radius:99px;background:#1877f2;color:#fff;font:800 14.5px Nunito,sans-serif;cursor:pointer}
@@ -389,6 +402,20 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
   }
   // TJ-334 : messages complets gratuits pour tout prénom (servis sans jeton par /gratuit/:message)
   var GRATUITS = ['manger', 'drole_rire'];
+  // TJ-336 : mini sondage d'appréciation, envoyé par courriel (rien n'est gardé sur le serveur)
+  var BADGES_AVIS = [['adore', '😍 Mon enfant a adoré'], ['voix', '🎅 Voix réaliste'], ['facile', '👍 Facile à utiliser'], ['prix', '💰 Bon prix'],
+    ['robot', '🤖 Voix trop robotique'], ['absent', '🔍 Prénom absent'], ['cher', '💸 Trop cher'], ['complique', '😕 Compliqué']];
+  var avisDonne = false, avis = { note: 0, badges: {} };
+  try { avisDonne = localStorage.getItem('pn_avis') === '1'; } catch (e) {}
+  function formAvis() {
+    var z = document.getElementById('avis'); if (!z) return;
+    z.innerHTML = `<div class="avis"><h4>Votre note</h4><div class="notes">${[1,2,3,4,5,6,7,8,9,10].map(k =>
+      `<button type="button" data-note="${k}" aria-pressed="${avis.note === k}">${k}</button>`).join('')}</div>
+      <h4>Ce que vous en pensez</h4><div class="bdg">${BADGES_AVIS.map(([id, t], i) =>
+      `<button type="button" class="${i < 4 ? 'pos' : 'neg'}" data-badge="${id}" aria-pressed="${!!avis.badges[id]}">${t}</button>`).join('')}</div>
+      <textarea id="avisTexte" maxlength="300" rows="2" placeholder="Un mot de plus? (facultatif, 2 phrases)"></textarea>
+      <button type="button" class="avis-ok" data-envoyeravis="1"${avis.note ? '' : ' disabled'}>Envoyer</button><p class="avis-m" id="avisMsg"></p></div>`;
+  }
   var boutonsMessages = (p, actif) => `<div class="avec"><div class="avec-t">${p.generique ? `Avec « ${esc(p.nom)} »` : `Avec le prénom de ${esc(p.nom)}`}</div>` + GROUPES.map(([g, titre]) => {
     var liste = messages.filter(m => (m.groupe || 'messages') === g && !(m.prenomsSeulement && p.generique));
     var ferme = couvre(p) ? '' : ' class="verrou"';
@@ -401,6 +428,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
     // TJ-330 : « Début du message » rejoint les sons gratuits ; Facebook reçoit une vidéo « Joyeux Noël, <prénom>! »
     var libre = !couvre(p);
     return `<div class="gratuit"><button type="button" data-joyeux="1">Joyeux Noël, ${esc(p.nom)}${tag}</button>${libre && !p.generique ? `<button type="button" data-m="manger">🍽 Mange bien ton repas${tag}</button><button type="button" data-m="drole_rire">😂 Le fou rire${tag}</button>` : ''}</div>
+      ${avisDonne ? '' : '<button type="button" class="avis-b" data-avis="1">💬 Donnez-nous votre avis (10 secondes)</button><div id="avis"></div>'}
       ${acces && acces.cadeau && jeton ? '<button type="button" class="envoi cadeau" data-envoicadeau="1">🎁 Envoyer le cadeau à un proche</button>' : ''}
 ${couvre(p) ? '' : blocExtrait(p)}${boutonsMessages(p, actif)}`;
   }
@@ -613,6 +641,17 @@ ${couvre(p) ? '' : blocExtrait(p)}${boutonsMessages(p, actif)}`;
         return;
       }
       window.open('https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent('https://monperenoel.ca/?utm_source=facebook-partage'), '_blank', 'noopener');
+      return;
+    }
+    if (b.dataset.avis) { b.hidden = true; formAvis(); return; }
+    if (b.dataset.note) { avis.note = +b.dataset.note; document.querySelectorAll('.avis [data-note]').forEach(x => x.setAttribute('aria-pressed', x === b)); document.querySelector('.avis-ok').disabled = false; return; }
+    if (b.dataset.badge) { avis.badges[b.dataset.badge] = !avis.badges[b.dataset.badge]; b.setAttribute('aria-pressed', avis.badges[b.dataset.badge]); return; }
+    if (b.dataset.envoyeravis) {
+      b.disabled = true; b.textContent = 'Envoi…';
+      appelApi('/avis', { note: avis.note, badges: Object.keys(avis.badges).filter(k => avis.badges[k]), texte: (document.getElementById('avisTexte') || {}).value || '', prenomId: p ? p.id : '' }).then(r => {
+        if (r.ok) { avisDonne = true; try { localStorage.setItem('pn_avis', '1'); } catch (e) {} document.getElementById('avis').innerHTML = '<p class="avis" style="text-align:center;font-weight:800">Merci! Le père Noël a bien reçu votre avis. 🎅</p>'; }
+        else { b.disabled = false; b.textContent = 'Envoyer'; document.getElementById('avisMsg').textContent = r.j.message || 'Envoi impossible.'; }
+      }, () => { b.disabled = false; b.textContent = 'Envoyer'; document.getElementById('avisMsg').textContent = 'Pas de connexion. Réessayez.'; });
       return;
     }
     if (b.dataset.bonjour) { play(GRATUITE, bonjourLibre()); return; }
