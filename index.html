@@ -77,8 +77,8 @@ header{position:relative}
 .bandeau span{display:inline-block;padding-left:100%;animation:defile 24s linear infinite}
 @keyframes defile{to{transform:translateX(-100%)}}
 .vb-voile{position:fixed;top:0;right:0;bottom:0;left:0;z-index:20;background:#14090b66;pointer-events:none}
-/* TJ-348 : bande dessinée en vidéo, petite fenêtre dans le coin ; le voile laisse passer les touchers */
-.vb{position:fixed;right:8px;bottom:8px;z-index:21;width:250px;max-width:calc(100% - 16px);background:var(--card);color:var(--ink);border-radius:20px;padding:8px 10px 10px;box-shadow:0 8px 30px #0007}
+/* TJ-348 : bande dessinée en vidéo, petite fenêtre ; le voile laisse passer les touchers. TJ-349 : en haut au milieu */
+.vb{position:fixed;left:50%;margin-left:-125px;top:8px;z-index:21;width:250px;background:var(--card);color:var(--ink);border-radius:20px;padding:8px 10px 10px;box-shadow:0 8px 30px #0007}
 .vb-voile[hidden],.vb[hidden]{display:none}
 .vb-haut{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
 .vb-haut b{font:800 16px "Baloo 2",sans-serif}
@@ -265,20 +265,19 @@ function ouvrirPremier() {
   if (prenoms.filter(function (p) { return p.cle === q; }).length > 1) { res.insertAdjacentHTML('afterbegin', '<p>Fille ou garçon? Touchez le bon prénom.</p>'); champ.blur(); return; }
   if (a) location.href = a.href;
 }
-// TJ-348 : la vidéo s'offre une seule fois par téléphone, après 4 s, jamais pendant une recherche ou l'exemple, ni à un client.
+// TJ-349 : la vidéo s'offre à chaque arrivée sur l'accueil, même après le × ou au retour du dictionnaire, jamais à un client.
 // Un toucher à côté la ferme et agit quand même sur la page.
 (function () {
   var vb = document.getElementById('vb'), voile = document.getElementById('vbVoile'), video = document.getElementById('vbVideo'), notee = false;
-  function lire(c) { try { return localStorage.getItem(c); } catch (e) { return null; } }
   function fermer() { if (vb.hidden) return; vb.hidden = voile.hidden = true; video.pause(); }
   function offrir() {
-    if (champ.value) return;
-    if (document.activeElement === champ || document.hidden || (exemple && !exemple.paused)) { setTimeout(offrir, 4000); return; }
-    try { localStorage.setItem('pn_video', '1'); } catch (e) {}
+    try { if (localStorage.getItem('pn_jeton')) return; } catch (e) {}
     video.poster = 'video-bd.jpg'; video.src = 'video-bd.mp4';
     vb.hidden = voile.hidden = false;
   }
-  if (!lire('pn_video') && !lire('pn_jeton')) setTimeout(offrir, 4000);
+  offrir();
+  // Bouton Précédent : l'iPhone remet la page telle quelle, sans la recharger
+  window.addEventListener('pageshow', function (e) { if (e.persisted) offrir(); });
   document.getElementById('vbJouer').addEventListener('click', function () {
     if (!video.paused) { video.pause(); return; }
     if (!notee) {
