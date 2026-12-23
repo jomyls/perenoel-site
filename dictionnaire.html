@@ -123,6 +123,9 @@ input[type=search]:focus{outline:3px solid var(--gold);outline-offset:1px}
 .offre .lien{background:none;border:0;padding:6px 0;font:600 13px Nunito,sans-serif;color:#1f5c3d;text-decoration:underline;cursor:pointer}
 .offre input{width:100%;font:600 16px Nunito,sans-serif;padding:10px 12px;border-radius:10px;border:1.5px solid #ead9d2;margin:4px 0}
 /* TJ-341 (maquette A) : fonctionnement en 3 étapes et vrai bouton « J'ai déjà payé » */
+.offre .prime{display:flex;align-items:center;margin:10px 0 0;padding:8px 12px;border-radius:12px;border:2px dashed var(--gold);background:#fdf1d3;color:#3a2200;font-size:14px;font-weight:600;line-height:1.35}
+.offre .prime span{font-size:24px;margin-right:10px}
+.offre .prime b{display:block;font-weight:800}
 .offre .etapes{background:#f1f7f3;border-radius:12px;padding:10px 12px;margin:10px 0 0;font-size:14px;font-weight:600}
 .offre .etapes b{color:#1f5c3d;font-weight:800}
 .offre .etapes ol{list-style:none;margin:6px 0 0;padding:0;counter-reset:e}
@@ -617,6 +620,8 @@ ${couvre(p) ? '' : blocExtrait(p)}${boutonsMessages(p, actif)}`;
          <button type="button" class="lien" data-retour="1">Annuler</button>`
       : `<p>${texte || 'Débloquer toutes les répliques :'}</p>` + FORFAITS.map(f =>
           `<button type="button" class="f${f[0] === 'trois' ? ' v' : ''}" data-forfait="${f[0]}"><span>${esc(nomForfait(f, p))}</span><b>${f[2]}</b></button>`).join('') +
+        // Bonus du 1er janvier : la ligne disparaît d'elle-même au jour de l'An (minuit, heure du Québec)
+        (Date.now() < Date.UTC(2027, 0, 1, 5) ? `<div class="prime"><span aria-hidden="true">🎁</span><div><b>En prime, le 1er janvier</b>Un courriel du père Noël pour ${p && !p.generique ? esc(p.nom) : 'votre enfant'}</div></div>` : '') +
         `<div class="etapes"><b>Aucun compte à créer</b><ol><li>Choisissez un forfait</li><li>Payez avec Apple Pay, Google Pay ou carte</li><li>Tout se débloque sur ce téléphone</li></ol></div>
         <p class="sur">Paiement par Stripe · Remboursé si ça ne fonctionne pas sur votre téléphone</p>
         <button type="button" class="deja" data-deja="1">J'ai déjà payé<small>Retrouver mon accès avec mon courriel</small></button>
