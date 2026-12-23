@@ -252,7 +252,8 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
   var GRATUITE = 'bonjour';
   // TJ-333 : le Bonjour gratuit suit le genre du prénom choisi : « Bonjour, ma belle! » (3) pour une fille, sinon « Bonjour, mon grand! » (1)
   var bonjourLibre = () => nomChoisi && !nomChoisi.generique && nomChoisi.genre === 'f' ? 2 : 0;
-  var libre = (id, k) => (acces && acces.valide) || (id === GRATUITE && k === bonjourLibre());
+  // TJ-335 : Bonjour n'est plus gratuit (seuls Joyeux Noël, Mange bien ton repas et le fou rire le restent)
+  var libre = (id, k) => !!(acces && acces.valide);
   // Avec un prénom choisi, on évite « ma belle » pour un garçon et « mon grand » pour une fille
   function convient(r) {
     var p = nomChoisi; if (!p || p.generique) return true;
@@ -287,7 +288,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
   function majVerrous() {
     var sansForfait = !(acces && acces.valide);
     document.querySelectorAll('.badges button[data-id]').forEach(b => {
-      var g = sansForfait && b.dataset.id === GRATUITE, t = b.querySelector('.tag');
+      var g = false, t = b.querySelector(".tag"); if (t) t.remove(); t = null;
       b.classList.toggle('verrou', !libre(b.dataset.id, b.dataset.id === GRATUITE ? bonjourLibre() : 0));
       b.classList.toggle('libre-g', g);
       if (g && !t) b.insertAdjacentHTML('beforeend', '<span class="tag">✓ Gratuit</span>');
@@ -399,8 +400,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
     var tag = acces && acces.valide ? '' : '<span class="tag">✓ Gratuit</span>';
     // TJ-330 : « Début du message » rejoint les sons gratuits ; Facebook reçoit une vidéo « Joyeux Noël, <prénom>! »
     var libre = !couvre(p);
-    return `<div class="gratuit"><button type="button" data-joyeux="1">Joyeux Noël, ${esc(p.nom)}${tag}</button><button type="button" data-bonjour="1">Bonjour${tag}</button>${libre ? `<button type="button" data-extrait="1">▶ Début du message${tag}</button>` : ''}${libre && !p.generique ? `<button type="button" data-m="manger">🍽 Mange bien ton repas${tag}</button><button type="button" data-m="drole_rire">😂 Le fou rire${tag}</button>` : ''}</div>
-      ${libre ? '<div class="barre"><b id="barreExtrait"></b></div>' : ''}
+    return `<div class="gratuit"><button type="button" data-joyeux="1">Joyeux Noël, ${esc(p.nom)}${tag}</button>${libre && !p.generique ? `<button type="button" data-m="manger">🍽 Mange bien ton repas${tag}</button><button type="button" data-m="drole_rire">😂 Le fou rire${tag}</button>` : ''}</div>
       ${acces && acces.cadeau && jeton ? '<button type="button" class="envoi cadeau" data-envoicadeau="1">🎁 Envoyer le cadeau à un proche</button>' : ''}
 ${couvre(p) ? '' : blocExtrait(p)}${boutonsMessages(p, actif)}`;
   }
@@ -496,7 +496,6 @@ ${couvre(p) ? '' : blocExtrait(p)}${boutonsMessages(p, actif)}`;
   function direNom(p) {
     afficherNom(p);
     nommerSon(`Joyeux Noël, ${p.nom}!`, 'joyeux');
-    if (!couvre(p)) suite = el => jouerExtrait(p, el);
     if (p.colle) jouerColle('joyeux', p);
     else jouer(`audio/prenoms/${encodeURIComponent(p.id)}.mp3`);
   }
