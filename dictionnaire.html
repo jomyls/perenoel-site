@@ -466,12 +466,12 @@ ${couvre(p) ? '' : blocExtrait(p)}${boutonsMessages(p, actif)}`;
       .catch(err => { delete sonsExtrait[p.id]; throw err; });
     return sonsExtrait[p.id];
   }
-  function noterEtape(type, p) {
-    var cle = type + '|' + (p ? p.id : '');
+  function noterEtape(type, p, son) { // son : TJ-347, son gratuit écouté (type « ecoute »)
+    var cle = type + '|' + (p ? p.id : '') + '|' + (son || '');
     if (etapesNotees[cle]) return;
     etapesNotees[cle] = 1;
     fetch(API + '/etape', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ type: type, prenomId: p ? p.id : '', visiteur: VISITEUR }) }).catch(function () {});
+      body: JSON.stringify({ type: type, son: son, prenomId: p ? p.id : '', visiteur: VISITEUR }) }).catch(function () {});
   }
   function blocExtrait(p) {
     var n = messages.filter(x => !(x.prenomsSeulement && p.generique)).length;
@@ -547,6 +547,7 @@ ${couvre(p) ? '' : blocExtrait(p)}${boutonsMessages(p, actif)}`;
   }
   function direNom(p) {
     afficherNom(p);
+    if (!couvre(p)) noterEtape('ecoute', p, 'joyeux');
     nommerSon(`Joyeux Noël, ${p.nom}!`, 'joyeux');
     if (p.colle) jouerColle('joyeux', p);
     else jouer(`audio/prenoms/${encodeURIComponent(p.id)}.mp3`);
@@ -560,7 +561,7 @@ ${couvre(p) ? '' : blocExtrait(p)}${boutonsMessages(p, actif)}`;
     say.innerHTML = `<div class="sit">Message pour ${esc(p.nom)} · ${esc(m.label)}</div><q>${esc(texte)}</q>`;
     bas(blocNom(p, m.id));
     nommerSon(`${m.label}, ${p.nom}`, m.id === 'drole_rire' ? 'fou' : null);
-    if (gratuit) jouer(`${API}/gratuit/${encodeURIComponent(m.id)}?prenom=${encodeURIComponent(p.id)}`);
+    if (gratuit) { noterEtape('ecoute', p, m.id); jouer(`${API}/gratuit/${encodeURIComponent(m.id)}?prenom=${encodeURIComponent(p.id)}`); }
     else jouerPaye(m.id, p);
   }
 

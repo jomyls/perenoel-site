@@ -53,7 +53,7 @@ h2{font-size:16px;margin:18px 0 6px}
     </div>
     <h2 style="font-size:15px;margin:14px 0 6px">Vers l'achat</h2>
     <div class="chiffres">
-      <div><small>Extrait écouté</small><b id="nExt">–</b></div>
+      <div><small>Écoutes gratuites</small><b id="nEco">–</b></div>
       <div><small>Forfaits vus</small><b id="nOff">–</b></div>
       <div><small>Paiement ouvert</small><b id="nPai">–</b></div>
     </div>
@@ -61,6 +61,8 @@ h2{font-size:16px;margin:18px 0 6px}
       <div><small>Envoyé à un proche</small><b id="nEnv">–</b></div>
       <div><small>Partagé sur Facebook</small><b id="nFb">–</b></div>
     </div>
+    <h2>Écoutes gratuites · achats ensuite</h2>
+    <div class="liste" id="ecoutes"></div>
     <div id="blocSm" hidden>
       <h2>Prénoms payés à ajouter</h2>
       <div class="hist" id="surMesure"></div>
@@ -136,7 +138,9 @@ function charger() {
       }
       var j = r.j;
       $('cle').hidden = true; $('vue').hidden = false;
-      $('nRech').textContent = j.recherches; $('nAbs').textContent = j.introuvables; $('nAch').textContent = j.achats; var e = j.etapes || {}; $('nExt').textContent = e.extrait || 0; $('nOff').textContent = e.offre || 0; $('nPai').textContent = e.paiement || 0; $('nEnv').textContent = e.envoi || 0; $('nFb').textContent = e.facebook || 0;
+      $('nRech').textContent = j.recherches; $('nAbs').textContent = j.introuvables; $('nAch').textContent = j.achats; var e = j.etapes || {}; var ec = j.ecoutes || []; $('nEco').textContent = ec.reduce(function (t, x) { return t + x.n; }, 0); $('nOff').textContent = e.offre || 0; $('nPai').textContent = e.paiement || 0; $('nEnv').textContent = e.envoi || 0; $('nFb').textContent = e.facebook || 0;
+      // TJ-347 : écoutes par son gratuit et acheteurs venus après
+      liste($('ecoutes'), ec.map(function (x) { return { nom: x.nom + (x.acheteurs ? ' · ' + x.acheteurs + (x.acheteurs > 1 ? ' ont acheté' : ' a acheté') : ''), n: x.n }; }));
       liste($('top'), j.top); liste($('absents'), j.absents); liste($('sources'), j.sources || []); liste($('regions'), j.regions || []);
       $('hist').innerHTML = j.historique.length ? j.historique.map(ligneHist).join('') : '<p class="vide">Aucune recherche pour cette période.</p>';
       plusHist(j);

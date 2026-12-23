@@ -137,7 +137,7 @@ header{position:relative}
 </main>
 <script>
 // Variables globales en var (ancien Safari de l'iPhone)
-var exemple = null;
+var exemple = null, exempleNote = false;
 var boutonEx = document.getElementById('ex');
 boutonEx.addEventListener('click', function () {
   if (exemple && !exemple.paused) { exemple.pause(); return; }
@@ -148,6 +148,11 @@ boutonEx.addEventListener('click', function () {
   }
   exemple.currentTime = 0;
   exemple.play();
+  // TJ-347 : écoute gratuite comptée une fois par visite de la page
+  if (!exempleNote) {
+    exempleNote = true;
+    fetch(API + '/etape', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type: 'ecoute', son: 'exemple', prenomId: '', visiteur: VISITEUR }) }).catch(function () {});
+  }
 });
 
 // Historique des recherches (TJ-317) : prénom choisi ou introuvable, avec un numéro au hasard propre à ce téléphone.
