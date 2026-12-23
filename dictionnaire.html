@@ -143,7 +143,7 @@ main{padding:8px 16px 40px}
 .sur{font-size:12px;color:#ffffffcc;margin:8px 0 0;text-align:center}
 .offre .sur{color:#6b5a52;font-size:13px;line-height:1.35;margin:8px 0}
 .saisie .bar{position:relative!important}
-.bar{position:-webkit-sticky;position:sticky;top:0;z-index:2;background:var(--red2);color:#fff;padding:10px 16px 0;box-shadow:0 6px 16px #0003}
+.bar{position:relative;z-index:2;background:var(--red2);color:#fff;padding:10px 16px 0;box-shadow:0 6px 16px #0003}
 nav{display:flex;gap:8px;overflow-x:auto;padding:10px 0;scrollbar-width:none}
 nav a{flex:none;font:700 14px Nunito,sans-serif;color:#fff;text-decoration:none;border:1.5px solid #ffffff80;border-radius:99px;padding:7px 14px}
 section{padding-top:14px}
@@ -216,7 +216,8 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
   var stage = document.getElementById('stage'), say = document.getElementById('say'), detail = document.getElementById('detail');
   // TJ-319 : le haut collé ne garde que la réplique en cours ; boutons du prénom et forfaits dans la page (#detail)
   function surClic(f) { say.addEventListener('click', f); detail.addEventListener('click', f); }
-  function majPadding() { var b = document.querySelector('.bar'); if (b) document.documentElement.style.scrollPaddingTop = (b.offsetHeight + 8) + 'px'; }
+  // TJ-340 : le haut ne reste plus collé en défilant
+  function majPadding() { document.documentElement.style.scrollPaddingTop = '8px'; }
   function bas(html) {
     detail.innerHTML = html || ''; detail.hidden = !html;
     var a = document.getElementById('versDetail');
@@ -224,7 +225,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
     majPadding();
   }
   function voirDetail() {
-    var b = document.querySelector('.bar'), h = b ? b.offsetHeight : 0, r = detail.getBoundingClientRect();
+    var h = 0, r = detail.getBoundingClientRect();
     if (r.top < h || r.top > innerHeight - 120) window.scrollTo(0, Math.max(0, r.top + window.pageYOffset - h - 8));
   }
   var audio = null, last = {}, sits = {}, current = null;
@@ -240,6 +241,8 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
     var t = sonActuel.titre, v = sonActuel.video, nom = t ? `« ${esc(t)} »` : 'ce message';
     sonActuel = { titre: '', video: null };
     say.querySelectorAll('[data-envoison],[data-fb]').forEach(x => x.remove());
+    // TJ-340 : la bulle (texte, envoi, Facebook) n'est plus collée en haut : on la ramène à l'écran si elle est hors de vue
+    if (say.getBoundingClientRect().bottom < 60) say.scrollIntoView({ behavior: 'smooth', block: 'start' });
     say.insertAdjacentHTML('beforeend', `<button type="button" class="envoi" data-envoison="1">✉ Envoyer ${nom} à un proche</button>`
       + (v && nomChoisi && !nomChoisi.generique ? `<button type="button" class="fbv" data-fb="${v}">Publier ${nom} sur Facebook</button>` : ''));
     if (typeof File === 'undefined') return;
