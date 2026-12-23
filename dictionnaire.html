@@ -124,7 +124,7 @@ input[type=search]:focus{outline:3px solid var(--gold);outline-offset:1px}
 .offre input{width:100%;font:600 16px Nunito,sans-serif;padding:10px 12px;border-radius:10px;border:1.5px solid #ead9d2;margin:4px 0}
 /* TJ-341 (maquette A) : fonctionnement en 3 étapes et vrai bouton « J'ai déjà payé » */
 .offre .prime{display:flex;align-items:center;margin:10px 0 0;padding:8px 12px;border-radius:12px;border:2px dashed var(--gold);background:#fdf1d3;color:#3a2200;font-size:14px;font-weight:600;line-height:1.35}
-.offre .prime span{font-size:24px;margin-right:10px}
+.offre .prime>span{font-size:24px;margin-right:10px}
 .offre .prime b{display:block;font-weight:800}
 .offre .etapes{background:#f1f7f3;border-radius:12px;padding:10px 12px;margin:10px 0 0;font-size:14px;font-weight:600}
 .offre .etapes b{color:#1f5c3d;font-weight:800}
@@ -136,6 +136,7 @@ input[type=search]:focus{outline:3px solid var(--gold);outline-offset:1px}
 .offre .retour{display:block;margin:4px auto 0;min-height:40px;padding:6px 16px}
 .offre .note{font-size:14px;font-weight:600;line-height:1.4}
 .offre .ok{background:var(--pine);color:#fff;border-color:var(--pine);justify-content:center}
+.offre .payer{min-height:52px;margin:10px 0 0;font-size:17px;font-weight:800}
 main{padding:8px 16px 40px}
 /* TJ-319, maquette A : barre collée mince (réplique en cours + raccourcis), le reste défile avec la page, un seul défilement */
 .say q{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
@@ -611,7 +612,17 @@ ${couvre(p) ? '' : blocExtrait(p)}${boutonsMessages(p, actif)}`;
     if (!p || p.generique) return f[1];
     return f[0] === 'un' ? p.nom : p.nom + ' + 2 prénoms';
   }
-  function montrerOffre(p, texte) {
+  // TJ-344 (maquette B) : on choisit un forfait (le prénom cherché par défaut), le bonus suit, puis « Payer »
+  function choisirForfait(id, p) {
+    var f = FORFAITS.find(x => x[0] === id), qui = document.getElementById('primeQui'), payer = document.querySelector('#offre [data-payer]');
+    document.querySelectorAll('#offre [data-forfait]').forEach(b => {
+      var oui = b.dataset.forfait === id;
+      b.classList.toggle('v', oui); b.setAttribute('aria-pressed', oui ? 'true' : 'false');
+    });
+    if (qui) qui.textContent = id === 'un' && p && !p.generique ? p.nom : 'vos enfants';
+    payer.dataset.payer = id; payer.textContent = 'Payer ' + f[2];
+  }
+  function montrerOffre(p, texte, choix) {
     noterEtape('offre', p);
     var reste = p && acces && acces.valide && acces.restants > 0 && !p.generique;
     var corps = reste
@@ -619,14 +630,16 @@ ${couvre(p) ? '' : blocExtrait(p)}${boutonsMessages(p, actif)}`;
          <button type="button" class="f ok" data-debloquer="${esc(p.id)}">Débloquer ${esc(p.nom)}</button>
          <button type="button" class="lien" data-retour="1">Annuler</button>`
       : `<p>${texte || 'Débloquer toutes les répliques :'}</p>` + FORFAITS.map(f =>
-          `<button type="button" class="f${f[0] === 'trois' ? ' v' : ''}" data-forfait="${f[0]}"><span>${esc(nomForfait(f, p))}</span><b>${f[2]}</b></button>`).join('') +
+          `<button type="button" class="f" data-forfait="${f[0]}"><span>${esc(nomForfait(f, p))}</span><b>${f[2]}</b></button>`).join('') +
         // Bonus du 1er janvier : la ligne disparaît d'elle-même au jour de l'An (minuit, heure du Québec)
-        (Date.now() < Date.UTC(2027, 0, 1, 5) ? '<div class="prime"><span aria-hidden="true">🎁</span><div><b>En prime, le 1er janvier</b>Un courriel du père Noël pour vos enfants</div></div>' : '') +
+        (Date.now() < Date.UTC(2027, 0, 1, 5) ? '<div class="prime"><span aria-hidden="true">🎁</span><div><b>En prime, le 1er janvier</b>Un courriel du père Noël pour <span id="primeQui"></span></div></div>' : '') +
+        '<button type="button" class="f ok payer" data-payer="un"></button>' +
         `<div class="etapes"><b>Aucun compte à créer</b><ol><li>Choisissez un forfait</li><li>Payez avec Apple Pay, Google Pay ou carte</li><li>Tout se débloque sur ce téléphone</li></ol></div>
         <p class="sur">Paiement par Stripe · Remboursé si ça ne fonctionne pas sur votre téléphone</p>
         <button type="button" class="deja" data-deja="1">J'ai déjà payé<small>Retrouver mon accès avec mon courriel</small></button>
         <button type="button" class="lien retour" data-retour="1">Retour</button>`;
     bas(`<div class="sit">Forfaits${p ? ' · ' + esc(p.nom) : ''}</div><div class="offre" id="offre">${corps}</div>`);
+    if (!reste) choisirForfait(choix || (p && !p.generique ? 'un' : 'trois'), p);
     voirDetail();
   }
   surClic(e => {
@@ -678,12 +691,15 @@ ${couvre(p) ? '' : blocExtrait(p)}${boutonsMessages(p, actif)}`;
     }
     if (b.dataset.bonjour) { play(GRATUITE, bonjourLibre()); return; }
     if (b.dataset.retour) { if (p) afficherNom(p); else bas(''); }
-    if (b.dataset.forfait) {
-      b.disabled = true; b.querySelector('span').textContent = 'Ouverture du paiement…';
-      appelApi('/paiement', { forfait: b.dataset.forfait, prenom: p ? p.id : '', visiteur: VISITEUR }).then(r => {
+    if (b.dataset.forfait) { choisirForfait(b.dataset.forfait, p); return; }
+    if (b.dataset.payer) {
+      var choix = b.dataset.payer;
+      b.disabled = true; b.textContent = 'Ouverture du paiement…';
+      appelApi('/paiement', { forfait: choix, prenom: p ? p.id : '', visiteur: VISITEUR }).then(r => {
         if (r.ok && r.j.url) { location.href = r.j.url; return; }
-        b.disabled = false; montrerOffre(p, esc(r.j.message || 'Paiement indisponible. Réessayez.'));
-      }).catch(() => { b.disabled = false; montrerOffre(p, 'Pas de connexion. Réessayez.'); });
+        montrerOffre(p, esc(r.j.message || 'Paiement indisponible. Réessayez.'), choix);
+      }).catch(() => montrerOffre(p, 'Pas de connexion. Réessayez.', choix));
+      return;
     }
     if (b.dataset.debloquer) {
       b.disabled = true;
