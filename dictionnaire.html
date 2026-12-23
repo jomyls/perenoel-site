@@ -99,6 +99,9 @@ input[type=search]:focus{outline:3px solid var(--gold);outline-offset:1px}
 .say .envoi,#say .envoi{margin-top:10px;min-height:40px;font-size:14px}
 .envoi.cadeau{background:var(--gold);color:#3a2200;margin-bottom:6px}
 .extrait .tout.offrir{background:#fff;color:#8e0c21}
+/* TJ-345 : partage du site entier, dans le haut rouge */
+.fbs{display:inline-flex;align-items:center;min-height:32px;padding:0 12px 0 8px;border-radius:99px;background:#1877f2;color:#fff;font:800 13.5px/1 Nunito,sans-serif;letter-spacing:0;text-decoration:none;white-space:nowrap;vertical-align:middle;position:relative;z-index:1}
+.fbs svg{width:16px;height:16px;margin-right:4px}
 .fbp{display:block;margin:6px auto 4px;background:none;border:0;color:#ffffffd9;font:700 13.5px Nunito,sans-serif;text-decoration:underline;cursor:pointer;min-height:36px}
 .apercu{flex-basis:100%;overflow:hidden;white-space:nowrap;background:#ffffff1a;border-radius:10px;padding:7px 0;font:600 13.5px/1.4 Nunito,sans-serif;color:#fff}
 .apercu span{display:inline-block;padding-left:100%;animation:defile 22s linear infinite}
@@ -186,7 +189,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 <script>if (Date.now() >= Date.UTC(2026, 11, 24, 2)) document.getElementById('bandeau').hidden = true;</script>
 <header>
   <div class="wrap">
-    <h1>Dictionnaire du père Noël</h1>
+    <h1>Dictionnaire du père Noël <a class="fbs" id="fbSite" aria-label="Partager monperenoel.ca sur Facebook" href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fmonperenoel.ca%2F%3Futm_source%3Dfacebook-partage" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M14 8h3V4h-3c-2.8 0-5 2.2-5 5v2H6v4h3v7h4v-7h3l1-4h-4V9c0-.6.4-1 1-1z"/></svg>Partager</a></h1>
     <p>Tape le prénom de l'enfant, ou touche une situation : le père Noël répond.</p>
     <form id="pf" role="search" autocomplete="off">
       <label for="prenom">Prénom de l'enfant</label>
@@ -797,13 +800,25 @@ ${couvre(p) ? '' : blocExtrait(p)}${boutonsMessages(p, actif)}`;
     res.forEach(p => { if (p.colle) chargerSon(`audio/noms/${encodeURIComponent(p.son || p.id)}.mp3`).catch(() => {}); });
   }
   champ.addEventListener('input', chercher);
-  champ.addEventListener('keyup', chercher);
+  champ.addEventListener('keyup', e => { if (e.key !== 'Enter') chercher(); });
+  document.getElementById('fbSite').addEventListener('click', () => noterEtape('facebook', null));
   // iPhone : clavier ouvert, le panneau fixe peut recouvrir les suggestions ; on le libère pendant la saisie
   champ.addEventListener('focus', () => { document.body.classList.add('saisie'); chercher(); });
   champ.addEventListener('blur', () => setTimeout(() => document.body.classList.remove('saisie'), 300));
   document.getElementById('pf').addEventListener('submit', e => {
     e.preventDefault();
-    var b = sugg.querySelector('button'); if (b) b.click();
+    // TJ-345 : Enter ouvre le profil du prénom exact, sinon du premier proposé ; jamais un paiement
+    // Prénoms déjà chargés : ouvert dans le même geste, sinon l'iPhone refuse le son
+    var ouvrir = () => {
+      var q = norm(champ.value); if (!q) return;
+      chercher();
+      var pareils = prenoms.filter(p => !p.generique && p.cle === q);
+      if (pareils.length > 1) { sugg.insertAdjacentHTML('afterbegin', '<p>Fille ou garçon? Touchez le bon prénom.</p>'); champ.blur(); return; }
+      var liste = Array.prototype.slice.call(sugg.querySelectorAll('button[data-p]:not(.alt)'));
+      var b = pareils.length && liste.find(x => x.dataset.p === pareils[0].id) || liste[0];
+      if (b) b.click();
+    };
+    if (prenoms.length) ouvrir(); else prenomsPrets.then(ouvrir);
   });
   sugg.addEventListener('click', e => {
     var m = cible(e).closest('button[data-multi]');
@@ -831,7 +846,7 @@ ${couvre(p) ? '' : blocExtrait(p)}${boutonsMessages(p, actif)}`;
   });
   var messagesPrets = fetch('messages.json').then(r => r.json()).then(d => { messages = d.messages; }).catch(() => {});
   // Seul le « Joyeux Noël » gratuit est assemblé ici ; les messages payants le sont par le serveur (TJ-314)
-  fetch('morceaux.json').then(r => r.json()).then(j => {
+  var morceauxPrets = fetch('morceaux.json').then(r => r.json()).then(j => {
     plan = { joyeux: j.joyeux };
     j.joyeux.x.forEach(x => { if (x !== '@') chargerSon(`audio/morceaux/${x}.mp3`).catch(() => {}); });
   }).catch(err => window.onerror('morceaux : ' + err, '', 0));
@@ -854,7 +869,7 @@ ${couvre(p) ? '' : blocExtrait(p)}${boutonsMessages(p, actif)}`;
     prenoms.forEach(p => { if (!p.generique) vus[p.cle] = (vus[p.cle] || 0) + 1; });
     prenoms.forEach(p => { p.double = vus[p.cle] > 1; });
     champ.placeholder = 'Ex. Emma, Éliott…';
-    // Venu de l'accueil (?prenom=) : le prénom est proposé, un toucher le fait parler
+    // Venu de l'accueil (?prenom=) : TJ-345, son profil gratuit s'affiche tout de suite (le son attend un toucher)
     var demande = new URLSearchParams(location.search).get('prenom');
     var pd = demande && prenoms.find(p => p.id === demande);
     if (pd) {
@@ -862,6 +877,12 @@ ${couvre(p) ? '' : blocExtrait(p)}${boutonsMessages(p, actif)}`;
       // Venu de l'accueil avant que la recherche y soit notée : notée ici, pour l'accueil
       var dejaNote = ''; try { dejaNote = sessionStorage.getItem('pn_note_accueil'); } catch (e) {}
       if (dejaNote !== pd.id) noterRecherche({ trouve: true, prenomId: pd.id, page: 'accueil' });
+      Promise.all([messagesPrets, morceauxPrets]).then(() => {
+        if (nomChoisi) return;
+        afficherNom(pd); voirDetail();
+        accesPret.then(() => { if (acces && nomChoisi === pd) afficherNom(pd); });
+      });
+      return;
     }
     chercher();
   }).catch(err => { champ.placeholder = 'Liste de prénoms indisponible'; window.onerror('prénoms : ' + err, '', 0); });

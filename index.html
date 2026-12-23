@@ -37,6 +37,9 @@ header p{margin:6px 0 0;font-size:16.5px;line-height:1.35;opacity:.95}
 .cta.vert{background:var(--pine);color:#fff}
 .cta.blanc{background:#fff;color:var(--red2)}
 .cta.contour{background:transparent;color:#fff;border:2px solid #ffffffaa}
+/* TJ-345 : partage du site entier */
+.fbs{display:inline-flex;align-items:center;min-height:32px;padding:0 12px 0 8px;border-radius:99px;background:#1877f2;color:#fff;font:800 13.5px/1 Nunito,sans-serif;letter-spacing:0;text-decoration:none;white-space:nowrap;vertical-align:middle;margin-left:10px}
+.fbs svg{width:16px;height:16px;margin-right:4px}
 .scene{margin:26px 0 0}
 .scene img{display:block;width:100%;height:auto;border-radius:20px;border:1px solid var(--line);background:#2a1a14}
 .num{display:inline-block;width:30px;height:30px;border-radius:50%;background:var(--red);color:#fff;font:800 17px/30px "Baloo 2",sans-serif;text-align:center;margin-right:8px}
@@ -80,7 +83,7 @@ header p{margin:6px 0 0;font-size:16.5px;line-height:1.35;opacity:.95}
 <script>if (Date.now() >= Date.UTC(2026, 11, 24, 2)) document.getElementById('bandeau').hidden = true;</script>
 <header>
   <div class="wrap">
-    <div class="marque">monperenoel.ca</div>
+    <div class="marque">monperenoel.ca<a class="fbs" id="fbSite" aria-label="Partager monperenoel.ca sur Facebook" href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fmonperenoel.ca%2F%3Futm_source%3Dfacebook-partage" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M14 8h3V4h-3c-2.8 0-5 2.2-5 5v2H6v4h3v7h4v-7h3l1-4h-4V9c0-.6.4-1 1-1z"/></svg>Partager</a></div>
     <h1>Le père Noël parle à votre enfant, par son prénom</h1>
     <p>1 400 prénoms, une vraie voix de père Noël, un simple haut-parleur. Grand-maman choisit, le père Noël parle.</p>
     <form class="cherche" id="cherche" role="search" autocomplete="off">
@@ -191,6 +194,7 @@ function noterPlusTard(o) {
   if (o) minuterieNote = setTimeout(function () { noterRecherche(o); }, 1500);
 }
 // Recherche gratuite : même liste et même règle que le dictionnaire (accents et tirets ignorés)
+var entree = false; // TJ-345 : Enter touché avant la fin du chargement des prénoms
 var prenoms = null, champ = document.getElementById('prenom'), res = document.getElementById('res');
 function norm(t) { return t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim().replace(/[\s-]+/g, '-'); }
 function escH(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -200,7 +204,8 @@ function chargerPrenoms() {
   fetch('prenoms.json').then(function (r) { return r.json(); }).then(function (l) {
     prenoms = l.filter(function (p) { return !p.generique; }).map(function (p) { return { id: p.id, nom: p.nom, genre: p.genre, cle: norm(p.nom) }; });
     chercher();
-  }).catch(function () { prenoms = null; });
+    if (entree) { entree = false; ouvrirPremier(); }
+  }).catch(function () { prenoms = null; entree = false; });
 }
 function chercher() {
   var q = norm(champ.value);
@@ -219,10 +224,22 @@ function chercher() {
 }
 champ.addEventListener('focus', chargerPrenoms);
 champ.addEventListener('input', function () { chargerPrenoms(); chercher(); });
-champ.addEventListener('keyup', chercher);
+champ.addEventListener('keyup', function (e) { if (e.key !== 'Enter') chercher(); });
 document.getElementById('cherche').addEventListener('submit', function (e) {
   e.preventDefault();
-  var a = res.querySelector('a'); if (a) location.href = a.href;
+  if (!norm(champ.value)) return;
+  if (!prenoms || !prenoms.length) { entree = true; chargerPrenoms(); return; }
+  ouvrirPremier();
+});
+// TJ-345 : Enter ouvre le profil gratuit du prénom ; un prénom de fille et de garçon demande un choix
+function ouvrirPremier() {
+  chercher();
+  var q = norm(champ.value), a = res.querySelector('a');
+  if (prenoms.filter(function (p) { return p.cle === q; }).length > 1) { res.insertAdjacentHTML('afterbegin', '<p>Fille ou garçon? Touchez le bon prénom.</p>'); champ.blur(); return; }
+  if (a) location.href = a.href;
+}
+document.getElementById('fbSite').addEventListener('click', function () {
+  fetch(API + '/etape', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type: 'facebook', prenomId: '', visiteur: VISITEUR }) }).catch(function () {});
 });
 
 // Forfaits : la page de paiement Stripe est ouverte par le serveur trajets.ca (TJ-314)
