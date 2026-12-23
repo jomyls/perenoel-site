@@ -69,6 +69,10 @@ input[type=search]:focus{outline:3px solid var(--gold);outline-offset:1px}
 .stage{display:block;padding:10px 12px}
 .santa{position:absolute;top:8px;left:12px;width:40px;height:40px}
 .say .sit{min-height:40px;padding-left:50px;display:flex;align-items:center}
+.apercu{flex-basis:100%;overflow:hidden;white-space:nowrap;background:#ffffff1a;border-radius:10px;padding:7px 0;font:600 13.5px/1.4 Nunito,sans-serif;color:#fff}
+.apercu span{display:inline-block;padding-left:100%;animation:defile 22s linear infinite}
+.apercu b{color:var(--gold);font-weight:800}
+@media (prefers-reduced-motion:reduce){.apercu{white-space:normal;padding:7px 10px}.apercu span{padding-left:0;animation:none}}
 .pick button.verrou{border-color:#ffffff40;color:#ffffffc7}
 .pick button.verrou::before,.badges button.verrou::before{content:"";display:inline-block;width:13px;height:13px;margin-right:6px;vertical-align:-1px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffffc7' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='11' width='14' height='10' rx='2'/%3E%3Cpath d='M8 11V7a4 4 0 0 1 8 0v4'/%3E%3C/svg%3E") no-repeat center/contain}
 .badges button.verrou{color:var(--mute);box-shadow:none}
@@ -329,12 +333,18 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
   var remplir = (t, p) => t.split('{Nom}').join(p.nom[0].toUpperCase() + p.nom.slice(1)).split('{nom}').join(p.nom)
     .replace(/\[([^|\]]*)\|([^\]]*)\]/g, (_, m, f) => p.genre === 'f' ? f : m);
   var GROUPES = [['messages', 'Messages'], ['cadeaux', 'Distribution des cadeaux']];
+  // TJ-327 : sous le premier message à cadenas de chaque groupe, son texte défile avec le prénom en doré
+  function apercu(m, p) {
+    var nm = esc(p.nom), t = esc(remplir(m.texte, p)).split(nm).join(`<b>${nm}</b>`);
+    var duree = Math.max(16, Math.round(remplir(m.texte, p).length / 7)); // 55 à 75 px par seconde : lisible
+    return `<div class="apercu" aria-hidden="true"><span style="animation-duration:${duree}s">« ${t} »</span></div>`;
+  }
   var boutonsMessages = (p, actif) => `<div class="avec"><div class="avec-t">${p.generique ? `Avec « ${esc(p.nom)} »` : `Avec le prénom de ${esc(p.nom)}`}</div>` + GROUPES.map(([g, titre]) => {
     var liste = messages.filter(m => (m.groupe || 'messages') === g && !(m.prenomsSeulement && p.generique));
     var ferme = couvre(p) ? '' : ' class="verrou"';
     return liste.length ? `<div class="msgs">${titre} :</div>
-      <div class="pick" role="group" aria-label="${titre} ${esc(p.nom)}">${liste.map(m =>
-        `<button type="button"${ferme} data-m="${esc(m.id)}" aria-current="${m.id === actif}">${esc(m.label)}</button>`).join('')}</div>` : '';
+      <div class="pick" role="group" aria-label="${titre} ${esc(p.nom)}">${liste.map((m, i) =>
+        `<button type="button"${ferme} data-m="${esc(m.id)}" aria-current="${m.id === actif}">${esc(m.label)}</button>` + (i === 0 && ferme ? apercu(m, p) : '')).join('')}</div>` : '';
   }).join('') + '</div>';
   function blocNom(p, actif) {
     var tag = acces && acces.valide ? '' : '<span class="tag">✓ Gratuit</span>';
