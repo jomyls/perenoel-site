@@ -4,6 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dictionnaire du père Noël</title>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Mon père Noël">
+<meta property="og:title" content="Le père Noël parle à votre enfant, par son prénom">
+<meta property="og:description" content="Tapez le prénom de votre enfant et écoutez le père Noël : c'est gratuit.">
+<meta property="og:url" content="https://monperenoel.ca/dictionnaire.html">
+<meta property="og:image" content="https://monperenoel.ca/partage-facebook.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="fr_CA">
 <meta name="claude:search" content="Tableau de badges qui fait parler le père Noël : on touche une situation (bonjour, cadeaux, lutins, rennes, au revoir…) et le père Noël dit une de ses répliques préenregistrées en français québécois. Un champ de recherche trouve le prénom de l'enfant parmi une liste de prénoms pour un « Joyeux Noël », de longs messages personnalisés et des répliques de distribution des cadeaux. Ressemble à une table de sons festive, rouge et vert, avec un grand panneau qui affiche la réplique en cours.">
 <script>
 /* Diagnostic : affiche les erreurs JavaScript à l'écran (Safari sur iPhone n'a pas de console visible) */
@@ -69,6 +78,9 @@ input[type=search]:focus{outline:3px solid var(--gold);outline-offset:1px}
 .stage{display:block;padding:10px 12px}
 .santa{position:absolute;top:8px;left:12px;width:40px;height:40px}
 .say .sit{min-height:40px;padding-left:50px;display:flex;align-items:center}
+.envoi{display:block;width:100%;margin:10px 0 2px;min-height:46px;padding:8px 12px;border:0;border-radius:99px;background:#fff;color:#8e0c21;font:800 15px Nunito,sans-serif;cursor:pointer}
+.envoi-t{margin:2px 0 0;text-align:center;font-size:12.5px;color:#ffffffbf}
+.fbp{display:block;margin:6px auto 4px;background:none;border:0;color:#ffffffd9;font:700 13.5px Nunito,sans-serif;text-decoration:underline;cursor:pointer;min-height:36px}
 .apercu{flex-basis:100%;overflow:hidden;white-space:nowrap;background:#ffffff1a;border-radius:10px;padding:7px 0;font:600 13.5px/1.4 Nunito,sans-serif;color:#fff}
 .apercu span{display:inline-block;padding-left:100%;animation:defile 22s linear infinite}
 .apercu b{color:var(--gold);font-weight:800}
@@ -137,7 +149,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 </head>
 <body>
 <!-- TJ-326 : bandeau défilant, retiré seul le 23 décembre à 21 h (heure du Québec) -->
-<div class="bandeau" id="bandeau"><span>🎅 Prénom absent? Faites-le ajouter sur mesure, 9,99 $ · Commandes jusqu'au 23 décembre, 21 h · Accès immédiat aux 1 411 prénoms déjà prêts 🎄</span></div>
+<div class="bandeau" id="bandeau"><span>🎅 Prénom absent? Faites-le ajouter sur mesure, 9,99 $ · Commandes jusqu'au 23 décembre, 21 h · Accès immédiat aux 1 400 prénoms déjà prêts 🎄</span></div>
 <script>if (Date.now() >= Date.UTC(2026, 11, 24, 2)) document.getElementById('bandeau').hidden = true;</script>
 <header>
   <div class="wrap">
@@ -348,7 +360,10 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
   }).join('') + '</div>';
   function blocNom(p, actif) {
     var tag = acces && acces.valide ? '' : '<span class="tag">✓ Gratuit</span>';
-    return `<div class="gratuit"><button type="button" data-joyeux="1">Joyeux Noël, ${esc(p.nom)}${tag}</button><button type="button" data-bonjour="1">Bonjour${tag}</button></div>${couvre(p) ? '' : blocExtrait(p)}${boutonsMessages(p, actif)}`;
+    return `<div class="gratuit"><button type="button" data-joyeux="1">Joyeux Noël, ${esc(p.nom)}${tag}</button><button type="button" data-bonjour="1">Bonjour${tag}</button></div>
+      <button type="button" class="envoi" data-envoi="1">✉ Envoyer « Joyeux Noël, ${esc(p.nom)}! » à un proche</button>
+      <p class="envoi-t">Messenger, texto, courriel : le son part tel quel</p>
+      <button type="button" class="fbp" data-fb="1">Partager le site sur Facebook</button>${couvre(p) ? '' : blocExtrait(p)}${boutonsMessages(p, actif)}`;
   }
   // TJ-322 : les 8 premières secondes de « L'appel du pôle Nord » avec le prénom, gratuites.
   // Chargées d'avance (l'iPhone exige un son prêt au toucher) ; seul le toucher « Écouter » est compté.
@@ -394,6 +409,32 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
     say.innerHTML = `<div class="sit">Prénom · ${quoi}</div><q>Ho! Ho! Ho! Joyeux Noël, ${esc(p.nom)}!</q>`;
     bas((avant || '') + blocNom(p));
     if (couvre(p)) prechargerPayes(p); else sonExtrait(p).catch(() => {});
+    preparerEnvoi(p);
+  }
+  // TJ-328 : envoyer le « Joyeux Noël » gratuit à un proche (le son lui-même si le téléphone le permet, sinon le lien)
+  var fichierEnvoi = null;
+  function preparerEnvoi(p) {
+    fichierEnvoi = null;
+    var urls = p.colle ? sonsColles('joyeux', p) : [`audio/prenoms/${encodeURIComponent(p.id)}.mp3`];
+    if (!urls || typeof File === 'undefined') return;
+    Promise.all(urls.map(chargerSon)).then(() => {
+      if (nomChoisi !== p || !urls.every(u => cacheSons[u] && cacheSons[u].buf)) return;
+      fichierEnvoi = new File(urls.map(u => cacheSons[u].buf), `Joyeux-Noel-${p.id}.mp3`, { type: 'audio/mpeg' });
+    }).catch(() => {});
+  }
+  function envoyer(p, b) {
+    noterEtape('envoi', p);
+    var lien = `https://monperenoel.ca/dictionnaire.html?prenom=${encodeURIComponent(p.id)}&utm_source=partage`;
+    var texte = `🎅 Écoute ça : le père Noël dit « Joyeux Noël, ${p.nom}! » Essaie avec le prénom de tes enfants :`;
+    if (navigator.share) {
+      var d = { title: 'Mon père Noël', text: texte + ' ' + lien };
+      if (fichierEnvoi && navigator.canShare && navigator.canShare({ files: [fichierEnvoi] })) d.files = [fichierEnvoi];
+      else d = { title: 'Mon père Noël', text: texte, url: lien };
+      navigator.share(d).catch(() => {});
+      return;
+    }
+    var copie = navigator.clipboard ? navigator.clipboard.writeText(texte + ' ' + lien) : Promise.reject();
+    copie.then(() => { b.textContent = 'Lien copié : collez-le dans un message'; }, () => { prompt('Copiez ce lien :', lien); });
   }
   function direNom(p) {
     afficherNom(p);
@@ -484,6 +525,12 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
     if (b.dataset.joyeux && p) { direNom(p); return; }
     if (b.dataset.offre) { montrerOffre(p); return; }
     if (b.dataset.extrait && p) { jouerExtrait(p); return; }
+    if (b.dataset.envoi && p) { envoyer(p, b); return; }
+    if (b.dataset.fb) {
+      noterEtape('facebook', p);
+      window.open('https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent('https://monperenoel.ca/?utm_source=facebook-partage'), '_blank', 'noopener');
+      return;
+    }
     if (b.dataset.bonjour) { jouer(`audio/${GRATUITE}-1.mp3`); return; }
     if (b.dataset.retour) { if (p) afficherNom(p); else bas(''); }
     if (b.dataset.forfait) {
