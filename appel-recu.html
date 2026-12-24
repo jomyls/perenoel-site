@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Le père Noël vous appelle · Mon père Noël</title>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Mon père Noël">
+<meta property="og:title" content="📞 Le père Noël vous appelle!">
+<meta property="og:description" content="Touchez pour répondre à son appel.">
+<meta property="og:image" content="https://monperenoel.ca/pere-noel-salon-1200.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="appel.css">
+<style>
+/* TJ-366. Compatible avec le Safari ancien : pas de light-dark(), inset, gap en flex ni aspect-ratio. */
+:root{--gold:#f2b632;--red:#b3122b;--red2:#8e0c21}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--red2);background:radial-gradient(circle at 80% -10%,#d8233f 0,var(--red) 45%,var(--red2) 100%);color:#fff;font:19px/1.45 Nunito,system-ui,sans-serif}
+main{max-width:480px;margin:0 auto;padding:20px 16px 32px;text-align:center}
+h1{font:800 36px/1.08 "Baloo 2",Nunito,sans-serif;margin:16px 0 0}
+main img{display:block;width:100%;height:auto;border-radius:18px;margin-top:18px}
+main p{margin:12px 0 0}
+.gros{display:flex;align-items:center;justify-content:center;width:100%;min-height:68px;margin-top:18px;padding:10px 16px;border:0;border-radius:16px;background:var(--gold);color:#3a2200;font:800 22px/1.2 Nunito,sans-serif;cursor:pointer}
+.gros svg{flex:none;width:30px;height:30px;margin-right:12px}
+.gros:disabled{opacity:.6}
+.note{font-size:14px;opacity:.92}
+</style>
+</head>
+<body>
+<main>
+  <h1 id="titre">Le père Noël veut vous parler!</h1>
+  <img src="pere-noel-salon-800.jpg" alt="Le père Noël dans son salon">
+  <button type="button" class="gros" id="recevoir" disabled>Un instant…</button>
+  <p id="info" role="status">Montez le volume du téléphone.</p>
+  <p class="note">Appel simulé à l'écran, pas un vrai appel téléphonique. Voix de synthèse.</p>
+</main>
+<script>
+// Variables globales en var (ancien Safari de l'iPhone, TJ-313). appel.js attend ces noms-ci du dictionnaire.
+var API = /^(localhost|127\.)/.test(location.hostname) ? 'http://localhost:4000/api/perenoel' : 'https://movebox.onrender.com/api/perenoel';
+var jeton = null, acces = null, audio = null, nomChoisi = null;
+</script>
+<script src="appel.js"></script>
+<script>
+// TJ-366 : un appel reçu par lien. Un toucher fait sonner ; l'appel se réécoute sans limite et n'est pas compté.
+var arCle = (/[?&]a=([a-f0-9]+)/.exec(location.search) || [])[1] || '', arBouton = apEl('recevoir');
+function arPret(t) { arBouton.disabled = false; arBouton.innerHTML = apTel() + t; }
+function arCharger() {
+  arBouton.disabled = true; arBouton.textContent = 'Un instant…';
+  fetch(API + '/telephone/lien/' + arCle).then(function (r) {
+    return r.json().then(function (j) {
+      if (r.status === 404) { arBouton.hidden = true; arBouton.style.display = 'none'; apEl('info').textContent = j.message || 'Cet appel n\'existe plus.'; return; }
+      if (!r.ok) throw new Error('appel');
+      var s = atob(j.mp3), o = new Uint8Array(s.length), i;
+      for (i = 0; i < s.length; i++) o[i] = s.charCodeAt(i);
+      apP = { id: j.id, nom: j.nom };
+      apMessage = { id: j.id, url: URL.createObjectURL(new Blob([o], { type: 'audio/mpeg' })), pauses: j.pauses, version: j.version, choix: j.version };
+      apEl('titre').textContent = j.nom + ', le père Noël veut te parler!';
+      apEl('info').textContent = 'Montez le volume du téléphone.';
+      arPret('Recevoir son appel');
+    });
+  }).catch(function () { apEl('info').textContent = 'Pas de connexion.'; arPret('Réessayer'); });
+}
+apLancer = function () { apSonner(); }; // sonne tout de suite : le toucher débloque le son
+apFiche = function (p, info) { // retour de l'écran d'appel
+  apEl('info').textContent = info || 'Tu peux réécouter l\'appel quand tu veux.';
+  arPret(info ? 'Recevoir son appel' : 'Réécouter l\'appel');
+};
+arBouton.addEventListener('click', function () { if (apMessage) apLancer(); else arCharger(); });
+arCharger();
+</script>
+</body>
+</html>

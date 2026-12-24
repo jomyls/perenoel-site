@@ -25,7 +25,7 @@ function apCarte(p) {
   else if (le) h = '<div class="ap-fait">' + apTel() + '<span>Appel déjà utilisé<small>' + n + ' a parlé au père Noël le ' + apQuand(le) + '</small></span></div>';
   else h = '<button type="button" class="ap-grand" data-ap="preparer">' + apTel() + '<span>' + (apCoupes[p.id] ? 'Reprendre l\'appel' : 'Appel du père Noël') + '<small>1 appel pour ' + n + '</small></span></button>';
   return '<div class="ap-carte">' + h + '<p class="ap-fin">' + (le ? 'Ses messages restent à écouter sans limite.' : 'Appel simulé à l\'écran, pas un vrai appel téléphonique.') + '</p>'
-    + (couvre(p) && jeton ? apEnvoi(p, true) : '')
+    + (apLienSpecial(p) ? '<button type="button" class="ap-lien" data-ap="special">💌 Envoyer l\'appel spécial à ' + n + '</button>' : couvre(p) && jeton ? apEnvoi(p, true) : '')
     + (le && acces.appelEssai ? '<button type="button" class="ap-refaire" data-ap="refaire">Essai : refaire l\'appel</button>' : '') + '</div>';
 }
 function apChoix(p) { return ((acces && acces.appelChoix) || []).filter(function (x) { return !x.prenom || x.prenom === p.id; }); }
@@ -51,6 +51,14 @@ function apPreparer(p) {
     + '<button type="button" class="lien retour" data-ap="fiche">Annuler</button></div>');
   voirDetail();
   apCharger(p);
+}
+// TJ-366 : appel spécial avec un lien (administration). Il remplace le bouton de l'appel ordinaire, pour ne pas envoyer le mauvais.
+function apLienSpecial(p) { var l = apChoix(p), i; for (i = 0; i < l.length; i++) if (l[i].prenom && l[i].lien) return 'https://monperenoel.ca/appel-recu.html?a=' + l[i].lien; return ''; }
+function apEnvoyerSpecial(p, b) {
+  var u = apLienSpecial(p), texte = '📞 Le père Noël veut te parler, ' + p.nom + '! Ouvre ce lien sur ton téléphone pour recevoir son appel :';
+  if (navigator.share) { navigator.share({ title: 'Un appel du père Noël', text: texte, url: u }).catch(function () {}); return; }
+  (navigator.clipboard ? navigator.clipboard.writeText(texte + ' ' + u) : Promise.reject())
+    .then(function () { b.textContent = 'Lien copié : collez-le dans un message'; }, function () { prompt('Copiez ce lien :', u); });
 }
 // Le son complet est chargé avant de sonner : une coupure du réseau n'arrête pas l'appel
 function apCharger(p) {
@@ -197,6 +205,7 @@ function apClic(b) { // touchers dans la fiche ; renvoie vrai si le bouton est �
       apFiche(p);
     }).catch(function () { b.disabled = false; });
   }
+  else if (a === 'special') apEnvoyerSpecial(nomChoisi, b);
   else if (a === 'recharger') apCharger(apP);
   else if (a === 'fiche') apFiche(apP);
   else if (a === 'lancer') apLancer(apDelai);
