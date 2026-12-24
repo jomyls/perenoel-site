@@ -25,8 +25,8 @@ function agForfaits() {
   if (!agNoms) { agNoms = []; fetch('prenoms.json').then(function (r) { return r.json(); }).then(function (l) { agNoms = l.filter(function (p) { return !p.generique; }); agChercher(); }).catch(function () { agNoms = null; }); }
   return '<div class="offre299"><h2>Et si le père Noël appelait votre enfant par son prénom?</h2><p>Découvrez sa réaction en direct!</p>'
     + '<label for="ag299">Son prénom</label><input id="ag299" type="text" autocomplete="off" autocapitalize="words" maxlength="30" value="' + esc(agTexte) + '"><div class="choix299" id="agChoix"></div>'
-    + '<button type="button" class="gros" data-forfait="appel">' + apTel() + '<span id="agBouton">Son appel · 2,99 $</span></button><p class="note">Moins cher qu\'un café ☕ À réécouter sans limite.</p>'
-    + '<p class="ou299">Ou toute la magie de Noël</p><button type="button" class="forfait" data-forfait="un"><span class="t299"><span>Le forfait complet</span><b>9,99 $</b></span>'
+    + '<button type="button" class="gros" data-forfait="appel">' + apTel() + '<span id="agBouton">Son appel · 2,99 $</span></button><p class="note">Moins cher qu\'un café ☕ À réécouter sans limite pendant 1 an.</p>'
+    + '<p class="ou299">Ou toute la magie de Noël</p><button type="button" class="forfait" data-forfait="un"><span class="t299"><span>Le forfait complet, 1 an</span><b>9,99 $</b></span>'
     + '<span class="l299">' + (agClients ? '✓ ' + quoi + '<br>' : '') + '✓ 50 messages avec son prénom<br>✓ À partager avec vos proches</span></button>'
     + '<p class="err299" id="agErr" role="alert"></p><p class="note">Paiement par carte de crédit - Stripe, sans abonnement. <a href="dictionnaire.html">Plusieurs enfants? Voir les forfaits</a></p></div>';
 }

@@ -20,7 +20,7 @@ function apQuand(d) { d = new Date(d); return d.toLocaleDateString('fr-CA', { da
 // TJ-375 (version A) : l'appel seul, proposé dans la fiche. Pas à un client à qui il reste un prénom : son forfait comprend l'appel.
 function apVente(p) {
   var n = esc(p.nom);
-  return '<div class="ap-carte"><p class="urgent ap-titre">📞 Le père Noël appelle ' + n + '</p><p class="ap-fin">Il lui parle par son prénom. À réécouter sans limite.</p>'
+  return '<div class="ap-carte"><p class="urgent ap-titre">📞 Le père Noël appelle ' + n + '</p><p class="ap-fin">Il lui parle par son prénom. À réécouter sans limite pendant 1 an.</p>'
     + '<button type="button" class="ap-grand" data-ap="acheter">' + apTel() + '<span>Appel pour ' + n + ' · 2,99&nbsp;$</span></button><p class="ap-err" id="apErr" role="alert"></p>'
     + '<a class="ap-lien" href="appel-gratuit.html">Écouter un exemple gratuit</a><p class="sur">Appel simulé à l\'écran, pas un vrai appel téléphonique.</p></div>';
 }
