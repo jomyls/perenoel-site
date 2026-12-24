@@ -43,3 +43,4 @@
 @keyframes apParle{to{transform:scaleY(1.9)}}
 @media(max-height:480px){#apEcran{padding:16px 24px}#apEcran h2{font-size:30px}}
 @media(prefers-reduced-motion:reduce){#apEcran,#apEcran *{animation:none!important}}
+.ap-refaire{display:block;margin:4px auto 0;min-height:44px;background:none;border:0;color:#fff;text-decoration:underline;font:700 14px Nunito,sans-serif;cursor:pointer}

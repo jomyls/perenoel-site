@@ -17,12 +17,14 @@ function apFait(p) {
 }
 function apQuand(d) { d = new Date(d); return d.toLocaleDateString('fr-CA', { day: 'numeric', month: 'long' }) + ' à ' + d.getHours() + ' h ' + (d.getMinutes() < 10 ? '0' : '') + d.getMinutes(); }
 function apCarte(p) {
-  if (p.generique) return '';
+  // Appel ouvert seulement si le serveur le dit (champ « appels » de l'accès) : sinon la page reste comme avant
+  if (p.generique || !acces || !acces.appels) return '';
   var n = esc(p.nom), le = couvre(p) && apFait(p), h;
   if (!couvre(p)) h = '<button type="button" class="ap-grand ferme" data-ap="offre">' + apTel() + '<span>Appel du père Noël<small>1 appel inclus en débloquant ' + n + '</small></span></button>';
   else if (le) h = '<div class="ap-fait">' + apTel() + '<span>Appel déjà utilisé<small>' + n + ' a parlé au père Noël le ' + apQuand(le) + '</small></span></div>';
   else h = '<button type="button" class="ap-grand" data-ap="preparer">' + apTel() + '<span>' + (apCoupes[p.id] ? 'Reprendre l\'appel' : 'Appel du père Noël') + '<small>1 appel pour ' + n + '</small></span></button>';
-  return '<div class="ap-carte">' + h + '<p class="ap-fin">' + (le ? 'Ses messages restent à écouter sans limite.' : 'Appel simulé à l\'écran, pas un vrai appel téléphonique.') + '</p></div>';
+  return '<div class="ap-carte">' + h + '<p class="ap-fin">' + (le ? 'Ses messages restent à écouter sans limite.' : 'Appel simulé à l\'écran, pas un vrai appel téléphonique.') + '</p>'
+    + (le && acces.appelEssai ? '<button type="button" class="ap-refaire" data-ap="refaire">Essai : refaire l\'appel</button>' : '') + '</div>';
 }
 function apPreparer(p) {
   apP = p;
@@ -142,6 +144,15 @@ function apClic(b) { // touchers dans la fiche ; renvoie vrai si le bouton est �
   if (!a) return false;
   if (a === 'offre') montrerOffre(nomChoisi);
   else if (a === 'preparer') { if (audio) audio.pause(); apPreparer(nomChoisi); }
+  else if (a === 'refaire') {
+    var p = nomChoisi; b.disabled = true;
+    appelApi('/telephone/recommencer', { prenom: p.id }).then(function (r) {
+      if (!r.ok) { b.disabled = false; return; }
+      acces = r.j; delete apFaits[p.id];
+      apGarderAttente(apAttente().filter(function (x) { return x !== p.id; }));
+      apFiche(p);
+    }).catch(function () { b.disabled = false; });
+  }
   else if (a === 'recharger') apCharger(apP);
   else if (a === 'fiche') apFiche(apP);
   else if (a === 'lancer') apLancer(apDelai);
