@@ -17,6 +17,7 @@ function agEtape(type, son) { appelApi('/etape', { type: type, son: son, prenomI
 
 // ===== Fiche de la page =====
 function agPartage() { return '<a class="gros fb" data-ag="partage" target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(AG_LIEN) + '">' + AG_FB + 'Partager sur Facebook</a>'; }
+function agNoter(geste) { appelApi('/etape', { type: 'appel', son: geste, prenomId: apP && apP.id || '', visiteur: VISITEUR }).catch(function () {}); }
 function agAttendre(t) { return '<button type="button" class="gros" data-ag="attendre">' + apTel() + t + '</button>'; }
 function agForfaits() {
   // Avant le 25 décembre (heure du Québec), un forfait donne deux appels par prénom : avant et après Noël (TJ-360)
@@ -24,12 +25,12 @@ function agForfaits() {
   return '<p>' + (agClients ? 'Avec un forfait, le père Noël appelle <b>votre</b> enfant par son prénom.' : 'Débloquez 50 messages du père Noël avec le prénom de <b>votre</b> enfant :') + '</p>'
     + [['un', '1 prénom', '9,99 $', 'pour 1 prénom'], ['trois', '3 prénoms', '14,99 $', 'pour chacun des 3 prénoms'], ['illimite', 'Illimité, 1 an', '19,99 $', 'pour tous les prénoms']].map(function (f) {
       return '<button type="button" class="forfait" data-forfait="' + f[0] + '"><span>' + f[1] + (agClients ? '<small>' + quoi + ' + 50 messages ' + f[3] + '</small>' : '') + '</span><b>' + f[2] + '</b></button>'; }).join('')
-    + (agClients ? '<p class="lien">🔗 À partager avec un proche par un lien' + (deux ? '<br>📞 Un appel avant Noël, un autre dès le 25 décembre' : '') + '</p>' : '')
+    + (agClients ? '<p class="lien">🔗 À envoyer à un proche par un lien' + (deux ? '<br>📞 Un appel avant Noël, un autre dès le 25 décembre' : '') + '</p>' : '')
     + '<p class="note">Paiement unique par Stripe, sans abonnement.</p>';
 }
 function agFiche(etat, info) {
   var n = apP ? esc(apP.nom) : '', h, dernier = '<p class="note">Appel simulé à l\'écran, pas un vrai appel téléphonique. Voix de synthèse.</p>';
-  if (etat === 'fini') h = '<h1>Le père Noël a parlé à ' + n + '!</h1><p class="exemple">Exemple avec un prénom au hasard</p><p>Et vos amis, pour quel prénom va-t-il appeler?</p>' + agPartage()
+  if (etat === 'fini') h = '<h1>Le père Noël a parlé à ' + n + '!</h1><p class="exemple">Exemple avec un prénom au hasard</p>' + apEnvoi(apP, false) + agPartage()
     + (agRestants > 0 ? '<button type="button" class="gros contour" data-ag="attendre">' + apTel() + 'Attendre un autre appel</button><p class="note">Il vous reste 1 exemple gratuit.</p>' : '<h2 style="margin-top:26px">Et pour votre enfant?</h2>' + agForfaits());
   else if (etat === 'payer') { h = '<h1>Vos 2 exemples gratuits sont terminés</h1>' + agForfaits() + agPartage(); agEtape('offre'); }
   else h = '<h1>Attendez un appel du père Noël</h1><p class="exemple">Exemple gratuit</p><p>Il appelle un enfant au hasard, parmi 1 400 prénoms. Lequel?</p>'
@@ -57,6 +58,7 @@ apLancer = function () {
     var s = atob(r.j.mp3), o = new Uint8Array(s.length), i;
     for (i = 0; i < s.length; i++) o[i] = s.charCodeAt(i);
     apP = { id: r.j.id, nom: r.j.nom };
+    apLien(apP).catch(function () {});
     apMessage = { id: r.j.id, url: URL.createObjectURL(new Blob([o], { type: 'audio/mpeg' })), pauses: r.j.pauses, version: r.j.version };
   });
   chargement.then(function () {
@@ -79,9 +81,10 @@ apSignaler = function () {
 apEl('apOui').addEventListener('click', function () { if (apPhase === 'parle' && !apCoupes['note' + apP.id]) { apCoupes['note' + apP.id] = 1; agEtape('ecoute', 'appel_gratuit'); } });
 
 document.addEventListener('click', function (e) {
-  var b = e.target.closest ? e.target.closest('[data-ag],[data-forfait]') : null, f, avant;
+  var b = e.target.closest ? e.target.closest('[data-ag],[data-forfait],[data-ap="envoyer"]') : null, f, avant;
   if (!b) return;
-  if (b.getAttribute('data-ag') === 'attendre') { apLancer(); return; }
+  if (b.getAttribute('data-ap')) { apEnvoyer(apP, b); return; }
+  if (b.getAttribute('data-ag') === 'attendre') { apLancer(); agNoter('attente'); return; }
   if (b.getAttribute('data-ag') === 'partage') { agEtape('facebook'); return; }
   f = b.getAttribute('data-forfait'); avant = b.innerHTML;
   b.disabled = true; b.textContent = 'Ouverture du paiement…';

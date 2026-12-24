@@ -23,6 +23,7 @@ h2{font-size:16px;margin:18px 0 6px}
 .chiffres div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
 .chiffres small{display:block;color:var(--mute);font-size:12px}
 .chiffres b{font-size:22px}
+.liste b{margin-left:12px}
 .liste div{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding:5px 0}
 .hist div{font-size:14px;border-bottom:1px solid var(--line);padding:5px 0}
 .hist .paye{color:var(--pine);font-weight:700}
@@ -61,6 +62,11 @@ h2{font-size:16px;margin:18px 0 6px}
       <div><small>Envoyé à un proche</small><b id="nEnv">–</b></div>
       <div><small>Partagé sur Facebook</small><b id="nFb">–</b></div>
     </div>
+    <h2>Appels du père Noël</h2>
+    <div class="liste" id="appels"></div>
+    <p class="vide">Un envoi compte le toucher du bouton : on ne sait pas à qui le lien est parti.</p>
+    <h2>Derniers gestes sur les appels</h2>
+    <div class="hist" id="appelsHist"></div>
     <h2>Écoutes gratuites · achats ensuite</h2>
     <div class="liste" id="ecoutes"></div>
     <div id="blocSm" hidden>
@@ -141,6 +147,12 @@ function charger() {
       $('nRech').textContent = j.recherches; $('nAbs').textContent = j.introuvables; $('nAch').textContent = j.achats; var e = j.etapes || {}; var ec = j.ecoutes || []; $('nEco').textContent = ec.reduce(function (t, x) { return t + x.n; }, 0); $('nOff').textContent = e.offre || 0; $('nPai').textContent = e.paiement || 0; $('nEnv').textContent = e.envoi || 0; $('nFb').textContent = e.facebook || 0;
       // TJ-347 : écoutes par son gratuit et acheteurs venus après
       liste($('ecoutes'), ec.map(function (x) { return { nom: x.nom + (x.acheteurs ? ' · ' + x.acheteurs + (x.acheteurs > 1 ? ' ont acheté' : ' a acheté') : ''), n: x.n }; }));
+      // TJ-367 : gestes sur les appels ; « tél. a3f2 » = début du numéro au hasard du téléphone
+      var ap = j.appels || { gestes: [], derniers: [] };
+      liste($('appels'), ap.gestes.map(function (x) { return { nom: x.nom + ' · ' + x.telephones + ' tél.' + (x.acheteurs ? ' · ' + x.acheteurs + (x.acheteurs > 1 ? ' ont acheté ensuite' : ' a acheté ensuite') : ''), n: x.n }; }));
+      $('appelsHist').innerHTML = ap.derniers.length ? ap.derniers.map(function (x) {
+        return '<div>' + quand(x.date) + ' · ' + (x.prenom ? '<b>' + escH(x.prenom) + '</b> · ' : '') + escH(x.nom) + (x.telephone ? ' · tél. ' + escH(x.telephone) : '') + (x.paye ? ' · <span class="paye">a payé</span>' : '') + '</div>';
+      }).join('') : '<p class="vide">Aucun appel pour cette période.</p>';
       liste($('top'), j.top); liste($('absents'), j.absents); liste($('sources'), j.sources || []); liste($('regions'), j.regions || []);
       $('hist').innerHTML = j.historique.length ? j.historique.map(ligneHist).join('') : '<p class="vide">Aucune recherche pour cette période.</p>';
       plusHist(j);

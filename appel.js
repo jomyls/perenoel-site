@@ -25,7 +25,7 @@ function apCarte(p) {
   else if (le) h = '<div class="ap-fait">' + apTel() + '<span>Appel déjà utilisé<small>' + n + ' a parlé au père Noël le ' + apQuand(le) + '</small></span></div>';
   else h = '<button type="button" class="ap-grand" data-ap="preparer">' + apTel() + '<span>' + (apCoupes[p.id] ? 'Reprendre l\'appel' : 'Appel du père Noël') + '<small>1 appel pour ' + n + '</small></span></button>';
   return '<div class="ap-carte">' + h + '<p class="ap-fin">' + (le ? 'Ses messages restent à écouter sans limite.' : 'Appel simulé à l\'écran, pas un vrai appel téléphonique.') + '</p>'
-    + (couvre(p) && !le && jeton ? '<button type="button" class="ap-lien" data-ap="partager">🔗 Partager cet appel</button><p class="ap-fin">Le lien ouvre tout votre forfait : envoyez-le seulement à un proche. L\'appel se fait une seule fois.</p>' : '')
+    + (couvre(p) && jeton ? apEnvoi(p, true) : '')
     + (le && acces.appelEssai ? '<button type="button" class="ap-refaire" data-ap="refaire">Essai : refaire l\'appel</button>' : '') + '</div>';
 }
 function apChoix(p) { return ((acces && acces.appelChoix) || []).filter(function (x) { return !x.prenom || x.prenom === p.id; }); }
@@ -72,13 +72,35 @@ function apCharger(p) {
     pret('Lancer l\'appel', 'lancer', false);
   }).catch(function () { pret('Pas de connexion. Réessayer', 'recharger', false); });
 }
-// Le proche ouvre l'accès payé sur son téléphone, directement à la fiche du prénom (même lien que le cadeau, TJ-330)
-function apPartager(p, b) {
-  var lien = 'https://monperenoel.ca/dictionnaire.html?acces=' + encodeURIComponent(jeton) + '&prenom=' + encodeURIComponent(p.id) + '&utm_source=partage-appel';
-  var texte = '📞 Le père Noël veut appeler ' + p.nom + '! Ouvre ce lien sur ton téléphone, puis touche « Appel du père Noël » :';
-  if (navigator.share) { navigator.share({ title: 'Un appel du père Noël', text: texte, url: lien }).catch(function () {}); return; }
-  (navigator.clipboard ? navigator.clipboard.writeText(texte + ' ' + lien) : Promise.reject())
-    .then(function () { b.textContent = 'Lien copié : collez-le dans un message'; }, function () { prompt('Copiez ce lien :', lien); });
+// ===== TJ-367 : envoyer l'appel à un proche. Même bouton pour un exemple et pour un appel payé ; le lien n'ouvre que cet appel. =====
+var apLiens = {}; // prénom -> clé, demandée d'avance : sur iPhone, le partage doit s'ouvrir pendant le toucher
+function apLien(p) {
+  if (!apLiens[p.id]) apLiens[p.id] = appelApi('/appel-lien', { prenom: p.id, visiteur: VISITEUR }).then(function (r) {
+    if (!r.ok) throw new Error('lien');
+    apLiens[p.id].cle = r.j.cle; return r.j.cle;
+  }).catch(function (e) { delete apLiens[p.id]; throw e; });
+  return apLiens[p.id];
+}
+function apEnvoi(p, paye) {
+  apLien(p).catch(function () {});
+  return '<button type="button" class="ap-lien" data-ap="envoyer" data-apo="' + (paye ? 'paye' : 'exemple') + '">💌 Envoyer l\'appel à un proche</button>'
+    + '<p class="ap-fin">Votre proche ouvre le lien, touche « Recevoir l\'appel », et le père Noël appelle ' + esc(p.nom) + '. '
+    + (paye ? 'Cet envoi n\'utilise pas votre appel.' : 'Gratuit pour lui aussi.') + '</p>';
+}
+function apEnvoyer(p, b) {
+  var l = apLiens[p.id], titre = '💌 Envoyer l\'appel à un proche', u, texte;
+  if (!l || !l.cle) { // réseau lent : on prépare le lien, puis un deuxième toucher l'envoie
+    b.disabled = true; b.textContent = 'Préparation du lien…';
+    apLien(p).then(function () { b.disabled = false; b.textContent = 'Lien prêt : touchez pour envoyer'; }, function () { b.disabled = false; b.textContent = 'Pas de connexion. Réessayer'; });
+    return;
+  }
+  appelApi('/etape', { type: 'appel', son: 'envoi_' + b.getAttribute('data-apo'), prenomId: p.id, visiteur: VISITEUR }).catch(function () {});
+  b.textContent = titre;
+  u = 'https://monperenoel.ca/appel-proche.html?a=' + l.cle;
+  texte = '📞 Le père Noël veut appeler ' + p.nom + '! Ouvre ce lien sur ton téléphone pour recevoir son appel :';
+  if (navigator.share) { navigator.share({ title: 'Un appel du père Noël', text: texte, url: u }).catch(function () {}); return; }
+  (navigator.clipboard ? navigator.clipboard.writeText(texte + ' ' + u) : Promise.reject())
+    .then(function () { b.textContent = 'Lien copié : collez-le dans un message'; }, function () { prompt('Copiez ce lien :', u); });
 }
 function apFiche(p, info) { apTaire(); afficherNom(p, info ? '<p class="ap-info" role="status">' + esc(info) + '</p>' : ''); voirDetail(); }
 
@@ -165,7 +187,7 @@ function apClic(b) { // touchers dans la fiche ; renvoie vrai si le bouton est �
   if (!a) return false;
   if (a === 'offre') montrerOffre(nomChoisi);
   else if (a === 'preparer') { if (audio) audio.pause(); apPreparer(nomChoisi); }
-  else if (a === 'partager') apPartager(nomChoisi, b);
+  else if (a === 'envoyer') apEnvoyer(nomChoisi, b);
   else if (a === 'refaire') {
     var p = nomChoisi; b.disabled = true;
     appelApi('/telephone/recommencer', { prenom: p.id }).then(function (r) {

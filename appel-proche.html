@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Le père Noël vous appelle · Mon père Noël</title>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Mon père Noël">
+<meta property="og:title" content="📞 Le père Noël vous appelle!">
+<meta property="og:description" content="Ouvrez le lien et répondez à son appel.">
+<meta property="og:image" content="https://monperenoel.ca/partage-appel.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="fr_CA">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="appel.css">
+<style>
+/* TJ-367 : appel reçu d'un proche. Compatible avec le Safari ancien : pas de light-dark(), inset, gap en flex ni aspect-ratio. */
+:root{--gold:#f2b632;--red:#b3122b;--red2:#8e0c21;--pine:#1f5c3d}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--red2);background:radial-gradient(circle at 80% -10%,#d8233f 0,var(--red) 45%,var(--red2) 100%);color:#fff;font:17px/1.45 Nunito,system-ui,sans-serif}
+main{max-width:480px;margin:0 auto;padding:16px 16px 32px;text-align:center}
+.marque{display:inline-block;padding:8px;color:#fff;font:800 16px "Baloo 2",sans-serif;text-decoration:none}
+h1,h2{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.08;margin:0}
+h1{font-size:34px}h2{font-size:26px}
+main p{margin:8px 0 0}
+main>svg{display:block;width:170px;height:170px;margin:14px auto}
+.gros{display:flex;align-items:center;justify-content:center;width:100%;min-height:58px;margin-top:14px;padding:10px 16px;border:0;border-radius:16px;background:var(--gold);color:#3a2200;font:800 19px/1.2 Nunito,sans-serif;text-decoration:none;cursor:pointer}
+.gros svg{flex:none;width:26px;height:26px;margin-right:10px}
+.gros.fb{background:#1877f2;color:#fff}
+.gros.contour{background:transparent;color:#fff;border:2px solid #ffffffaa}
+.gros:disabled{opacity:.6}
+.note{font-size:14px;opacity:.92}
+.forfait{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:54px;margin-top:8px;padding:8px 16px;border:0;border-radius:14px;background:#fff;color:#241414;font:700 17px Nunito,sans-serif;cursor:pointer}
+.forfait span{text-align:left}.forfait small{display:block;font-size:14px;line-height:1.25;color:#1f5c3d}
+.forfait b{flex:none;margin-left:10px;font:800 20px "Baloo 2",sans-serif}
+main .exemple{display:inline-block;margin-top:10px;padding:4px 14px;border-radius:99px;background:#fff;color:#8e0c21;font-size:15px;font-weight:800}
+.lien{font-weight:700}
+main .ap-lien{min-height:58px;margin-top:14px;border:0;border-radius:16px;background:var(--gold);color:#3a2200;font-size:19px}
+main .ap-fin{margin-top:6px;font-size:15px}
+#info{font-weight:700}
+a.gros.contour{margin-top:10px}
+</style>
+</head>
+<body>
+<main>
+  <a class="marque" href="./">monperenoel.ca</a>
+  <h1 id="titre">Le père Noël vous appelle!</h1>
+  <button type="button" class="gros" id="recevoir" disabled>Un instant…</button>
+  <p id="info" role="status">Montez le volume.</p>
+  <div id="suite" hidden><h2 style="margin-top:26px">Et pour un autre enfant?</h2>
+    <a class="gros contour" href="appel-gratuit.html?utm_source=appel-proche">Recevoir 2 appels gratuits</a>
+    <a class="gros contour" href="dictionnaire.html?utm_source=appel-proche">Chercher son prénom</a></div>
+  <p class="note">Appel simulé à l'écran, pas un vrai appel téléphonique. Voix de synthèse.</p>
+</main>
+<script>
+// Variables globales en var (ancien Safari de l'iPhone, TJ-313). appel.js attend ces noms-ci du dictionnaire.
+var API = /^(localhost|127\.)/.test(location.hostname) ? 'http://localhost:4000/api/perenoel' : 'https://movebox.onrender.com/api/perenoel';
+var jeton = null, acces = null, audio = null, nomChoisi = null;
+function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function appelApi(chemin, corps) {
+  return fetch(API + chemin, { method: corps ? 'POST' : 'GET', headers: { 'Content-Type': 'application/json' }, body: corps ? JSON.stringify(corps) : undefined })
+    .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, statut: r.status, j: j }; }); });
+}
+</script>
+<script src="appel.js"></script>
+<script>
+// TJ-367 : un toucher fait sonner ; l'appel se réécoute sans limite et n'utilise pas les 2 exemples gratuits de ce téléphone.
+var VISITEUR = ''; // même numéro au hasard que les autres pages (TJ-317)
+try { VISITEUR = localStorage.getItem('pn_visiteur') || ''; } catch (e) {}
+if (!/^[a-f0-9]{16,40}$/.test(VISITEUR)) {
+  VISITEUR = Array.prototype.map.call(crypto.getRandomValues(new Uint8Array(12)), function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
+  try { localStorage.setItem('pn_visiteur', VISITEUR); } catch (e) {}
+}
+var aqCle = (/[?&]a=([a-f0-9]+)/.exec(location.search) || [])[1] || 'aucune', aqOrigine = 'exemple', aqNote = false, aqBouton = apEl('recevoir');
+function aqPret(t) { aqBouton.disabled = false; aqBouton.innerHTML = apTel() + t; }
+function aqCharger() {
+  aqBouton.disabled = true; aqBouton.textContent = 'Un instant…';
+  appelApi('/appel-lien/' + aqCle).then(function (r) {
+    if (r.statut === 404) { aqBouton.style.display = 'none'; apEl('info').textContent = r.j.message || 'Cet appel n\'existe plus.'; apEl('suite').hidden = false; return; }
+    if (!r.ok) throw new Error('appel');
+    var s = atob(r.j.mp3), o = new Uint8Array(s.length), i;
+    for (i = 0; i < s.length; i++) o[i] = s.charCodeAt(i);
+    apP = { id: r.j.id, nom: r.j.nom }; aqOrigine = r.j.origine;
+    apMessage = { id: r.j.id, url: URL.createObjectURL(new Blob([o], { type: 'audio/mpeg' })), pauses: r.j.pauses, version: r.j.version };
+    apEl('titre').textContent = 'Le père Noël veut parler à ' + r.j.nom + '!';
+    apEl('info').textContent = 'Montez le volume.';
+    aqPret('Recevoir l\'appel');
+  }).catch(function () { apEl('info').textContent = 'Pas de connexion.'; aqPret('Réessayer'); });
+}
+apLancer = apSonner; // sonne tout de suite : le toucher débloque le son
+apSignaler = apGarderAttente = function () {}; // rien à compter : ce n'est pas l'appel d'un forfait
+apFiche = function (p, info) { // retour de l'écran d'appel
+  if (apPhase !== 'repos') apAller('repos');
+  apEl('info').textContent = info || 'Vous pouvez le réécouter quand vous voulez.';
+  aqPret(apFaits[p.id] ? 'Réécouter l\'appel' : 'Recevoir l\'appel');
+  apEl('suite').hidden = !apFaits[p.id];
+};
+aqBouton.addEventListener('click', function () { if (apMessage) apLancer(); else aqCharger(); });
+apEl('apOui').addEventListener('click', function () {
+  if (apPhase !== 'parle' || aqNote) return;
+  aqNote = true;
+  appelApi('/etape', { type: 'appel', son: 'recu_' + aqOrigine, prenomId: apP.id, visiteur: VISITEUR }).catch(function () {});
+});
+aqCharger();
+</script>
+</body>
+</html>
