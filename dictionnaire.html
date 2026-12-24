@@ -495,7 +495,7 @@ ${boutonsMessages(p, actif)}`;
       <button type="button" class="tout" data-offre="1">Débloquer ${esc(p.nom)} · 9,99 $</button>
       <button type="button" class="tout" data-offre="1">✉ Débloquer et envoyer ${n} messages et + à un proche</button>
       <p class="ex-t" style="text-align:center">${n} messages du père Noël, cadeaux compris${tous ? ` + ${tous} répliques sans prénom` : ''}</p>
-      <p class="sur">Paiement unique par Stripe · Apple Pay · Google Pay</p></div>`;
+      <p class="sur">Paiement par carte de crédit - Stripe</p></div>`;
   }
   function jouerExtrait(p, el) {
     noterEtape('extrait', p);
@@ -658,8 +658,8 @@ ${boutonsMessages(p, actif)}`;
         // Bonus du 1er janvier : la ligne disparaît d'elle-même au jour de l'An (minuit, heure du Québec)
         (Date.now() < Date.UTC(2027, 0, 1, 5) ? '<div class="prime"><span aria-hidden="true">🎁</span><div><b>En prime, le 1er janvier</b>Un courriel du père Noël pour <span id="primeQui"></span></div></div>' : '') +
         '<button type="button" class="f ok payer" data-payer="un"></button>' +
-        `<div class="etapes"><b>Aucun compte à créer</b><ol><li>Choisissez un forfait</li><li>Payez avec Apple Pay, Google Pay ou carte</li><li>Tout se débloque sur ce téléphone</li></ol></div>
-        <p class="sur">Paiement par Stripe · Remboursé si ça ne fonctionne pas sur votre téléphone</p>
+        `<div class="etapes"><b>Aucun compte à créer</b><ol><li>Choisissez un forfait</li><li>Payez par carte de crédit</li><li>Tout se débloque sur ce téléphone</li></ol></div>
+        <p class="sur">Paiement par carte de crédit - Stripe · Remboursé si ça ne fonctionne pas sur votre téléphone</p>
         <button type="button" class="deja" data-deja="1">J'ai déjà payé<small>Retrouver mon accès avec mon courriel</small></button>
         <button type="button" class="lien retour" data-retour="1">Retour</button>`;
     bas(`<div class="sit">Forfaits${p ? ' · ' + esc(p.nom) : ''}</div><div class="offre" id="offre">${corps}</div>`);

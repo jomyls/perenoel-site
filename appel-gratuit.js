@@ -28,7 +28,7 @@ function agForfaits() {
     + '<button type="button" class="gros" data-forfait="appel">' + apTel() + '<span id="agBouton">Son appel · 2,99 $</span></button><p class="note">Moins cher qu\'un café ☕ À réécouter sans limite.</p>'
     + '<p class="ou299">Ou toute la magie de Noël</p><button type="button" class="forfait" data-forfait="un"><span class="t299"><span>Le forfait complet</span><b>9,99 $</b></span>'
     + '<span class="l299">' + (agClients ? '✓ ' + quoi + '<br>' : '') + '✓ 50 messages avec son prénom<br>✓ À partager avec vos proches</span></button>'
-    + '<p class="err299" id="agErr" role="alert"></p><p class="note">Paiement unique par Stripe, sans abonnement. <a href="dictionnaire.html">Plusieurs enfants? Voir les forfaits</a></p></div>';
+    + '<p class="err299" id="agErr" role="alert"></p><p class="note">Paiement par carte de crédit - Stripe, sans abonnement. <a href="dictionnaire.html">Plusieurs enfants? Voir les forfaits</a></p></div>';
 }
 function agChercher() { // trois prénoms au plus ; un prénom tapé en entier est choisi tout seul
   var t = agCle(agTexte), l = [], exact = null;
@@ -42,11 +42,11 @@ document.addEventListener('input', function (e) { if (e.target.id === 'ag299') {
 function agFiche(etat, info) {
   var n = apP ? esc(apP.nom) : '', h, dernier = '<p class="note">Appel simulé à l\'écran, pas un vrai appel téléphonique. Voix de synthèse.</p>';
   if (etat === 'fini') h = '<h1>Le père Noël a parlé à ' + n + '!</h1><p class="exemple">Exemple avec un prénom au hasard</p>' + agForfaits() + apEnvoi(apP, false)
-    + (agRestants > 0 ? '<button type="button" class="gros contour" data-ag="attendre">' + apTel() + 'Attendre un autre appel</button><p class="note">Il vous reste 1 exemple gratuit.</p>' : '');
+    + (agRestants > 0 ? '<button type="button" class="gros contour" data-ag="attendre">' + apTel() + 'Entendre un autre appel</button><p class="note">Il vous reste 1 exemple gratuit.</p>' : '');
   else if (etat === 'payer') { h = '<h1>Vos 2 exemples gratuits sont terminés</h1>' + agForfaits(); }
   else if (etat === 'offre') { agClients = true; h = agForfaits() + '<button type="button" class="gros contour" data-ag="attendre">' + apTel() + 'Écouter un exemple gratuit</button>'; } // retour de Stripe sans payer
   else h = '<h1>Attendez un appel du père Noël</h1><p class="exemple">Exemple gratuit</p><p>Il appelle un enfant au hasard, parmi 1 400 prénoms. Lequel?</p>'
-    + agAttendre(etat === 'reprendre' ? 'Reprendre l\'appel' : 'Attendre son appel') + '<p class="note">2 exemples gratuits. Montez le volume.</p>';
+    + agAttendre(etat === 'reprendre' ? 'Reprendre l\'appel' : 'Entendre son appel') + '<p class="note">2 exemples gratuits. Montez le volume.</p>';
   apEl('fiche').innerHTML = (info ? '<p id="info" role="status">' + esc(info) + '</p>' : '') + h + dernier;
   if (apEl('ag299')) { agChercher(); if (!apCoupes.offre) { apCoupes.offre = 1; agEtape('offre'); } }
 }
