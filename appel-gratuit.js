@@ -15,6 +15,15 @@ function agEtape(type, son) { appelApi('/etape', { type: type, son: son, prenomI
 
 // ===== Fiche de la page =====
 function agNoter(geste) { appelApi('/etape', { type: 'appel', son: geste, prenomId: apP && apP.id || '', visiteur: VISITEUR }).catch(function () {}); }
+// TJ-382 : envoyer la page de l'exemple ; l'aperçu du lien montre l'écran d'appel (og:image, partage-appel.jpg)
+var AG_PARTAGE = '💌 Envoyer l\'exemple à un proche';
+function agPartager(b) {
+  var u = 'https://monperenoel.ca/appel-gratuit.html?utm_source=exemple-proche', texte = '📞 Le père Noël vous appelle! Écoutez un exemple gratuit sur monperenoel.ca :';
+  agNoter('envoi_exemple');
+  if (navigator.share) { navigator.share({ title: 'Un appel du père Noël', text: texte, url: u }).catch(function () {}); return; }
+  (navigator.clipboard ? navigator.clipboard.writeText(texte + ' ' + u) : Promise.reject())
+    .then(function () { b.textContent = 'Lien copié : collez-le dans un message'; setTimeout(function () { b.textContent = AG_PARTAGE; }, 4000); }, function () { prompt('Copiez ce lien :', u); });
+}
 function agAttendre(t) { return '<button type="button" class="gros" data-ag="attendre">' + apTel() + t + '</button>'; }
 // TJ-371 : l'appel avec le prénom de l'enfant à 2,99 $, ou le forfait 1 prénom ; les deux autres forfaits restent dans le dictionnaire.
 var agNoms = null, agNom = null, agTexte = ''; // liste des prénoms, prénom choisi, texte tapé
@@ -46,7 +55,7 @@ function agFiche(etat, info) {
   else if (etat === 'payer') { h = '<h1>Vos 2 exemples gratuits sont terminés</h1>' + agForfaits(); }
   else if (etat === 'offre') { agClients = true; h = agForfaits() + '<button type="button" class="gros contour" data-ag="attendre">' + apTel() + 'Écouter un exemple gratuit</button>'; } // retour de Stripe sans payer
   else h = '<h1>Attendez un appel du père Noël</h1><p class="exemple">Exemple gratuit</p><p>Il appelle un enfant au hasard, parmi 1 400 prénoms. Lequel?</p>'
-    + agAttendre(etat === 'reprendre' ? 'Reprendre l\'appel' : 'Entendre son appel') + '<p class="note">2 exemples gratuits. Montez le volume.</p>';
+    + agAttendre(etat === 'reprendre' ? 'Reprendre l\'appel' : 'Entendre son appel') + '<button type="button" class="gros contour" data-ag="partager">' + AG_PARTAGE + '</button><p class="note">2 exemples gratuits. Montez le volume.</p>';
   apEl('fiche').innerHTML = (info ? '<p id="info" role="status">' + esc(info) + '</p>' : '') + h + dernier;
   if (apEl('ag299')) { agChercher(); if (!apCoupes.offre) { apCoupes.offre = 1; agEtape('offre'); } }
 }
@@ -98,6 +107,7 @@ document.addEventListener('click', function (e) {
   if (!b) return;
   if (b.getAttribute('data-ap')) { apEnvoyer(apP, b); return; }
   if (b.getAttribute('data-ag') === 'attendre') { apLancer(); agNoter('attente'); return; }
+  if (b.getAttribute('data-ag') === 'partager') { agPartager(b); return; }
   if (b.getAttribute('data-ag') === 'nom') {
     agNom = agNoms.filter(function (p) { return p.id === b.getAttribute('data-id'); })[0]; agTexte = agNom.nom; apEl('ag299').value = agTexte; agChercher(); return;
   }
