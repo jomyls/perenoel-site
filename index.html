@@ -168,7 +168,7 @@ var boutonEx = document.getElementById('ex');
 boutonEx.addEventListener('click', function () {
   if (exemple && !exemple.paused) { exemple.pause(); return; }
   if (!exemple) {
-    exemple = new Audio('audio/exemple-emma.mp3');
+    exemple = new Audio('audio/v2/exemple-emma.mp3');
     exemple.addEventListener('play', function () { boutonEx.setAttribute('aria-pressed', 'true'); boutonEx.textContent = '■ Arrêter l\'exemple'; });
     exemple.addEventListener('pause', function () { boutonEx.setAttribute('aria-pressed', 'false'); boutonEx.textContent = '▶ Écouter un exemple : Emma'; });
   }

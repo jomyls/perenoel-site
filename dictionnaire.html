@@ -323,7 +323,7 @@ if (Date.now() >= FIN_AJOUTS) document.getElementById('bandeau').hidden = true;
         `<button type="button"${libre(id, k) ? '' : ' class="verrou"'} data-k="${k}" aria-label="Réplique ${k + 1}" aria-current="${k === i}">${k + 1}</button>`).join('')}</div>`;
     majPadding();
     nommerSon(nomChoisi && !nomChoisi.generique ? `${s.label}, ${nomChoisi.nom}` : s.label);
-    if (id === GRATUITE && i === bonjourLibre() && !(acces && acces.valide)) jouer(`audio/${GRATUITE}-${i + 1}.mp3`);
+    if (id === GRATUITE && i === bonjourLibre() && !(acces && acces.valide)) jouer(`${VOIX}/${GRATUITE}-${i + 1}.mp3`);
     else sonPourTous(id, i + 1).then(jouer).catch(err => window.onerror('son : ' + err.message, '', 0));
   }
   function majVerrous() {
@@ -389,7 +389,10 @@ if (Date.now() >= FIN_AJOUTS) document.getElementById('bandeau').hidden = true;
   var norm = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim().replace(/[\s-]+/g, '-');
   var champ = document.getElementById('prenom'), sugg = document.getElementById('sugg');
   var prenoms = [], messages = [], nomChoisi = null;
-  // Prénoms « collés » : phrase enregistrée une fois (audio/morceaux) + prénom seul (audio/noms), assemblés ici.
+  // Prénoms « collés » : phrase enregistrée une fois (morceaux) + prénom seul (noms), assemblés ici.
+  // TJ-354 : nouvelle voix dans audio/v2 ; SONS ajouté aux adresses du serveur écarte l'ancienne voix gardée 24 h par le téléphone.
+  // Prénoms refaits plus tard : augmenter SONS.
+  var VOIX = 'audio/v2', SONS = 'v=2';
   // Les morceaux sont chargés d'avance : l'assemblage se fait pendant le toucher, sinon l'iPhone refuse le son.
   var plan = null, cacheSons = {}, dernierBlob = null;
   function chargerSon(url) {
@@ -402,7 +405,7 @@ if (Date.now() >= FIN_AJOUTS) document.getElementById('bandeau').hidden = true;
   }
   function sonsColles(msgId, p) {
     var s = plan && plan[msgId]; if (!s) return null;
-    return (s[p.genre] || s.x).map(x => x === '@' ? `audio/noms/${encodeURIComponent(p.son || p.id)}.mp3` : `audio/morceaux/${x}.mp3`);
+    return (s[p.genre] || s.x).map(x => x === '@' ? `${VOIX}/noms/${encodeURIComponent(p.id)}.mp3` : `${VOIX}/morceaux/${x}.mp3`);
   }
   function jouerColle(msgId, p) {
     var urls = sonsColles(msgId, p);
@@ -466,7 +469,7 @@ ${couvre(p) ? '' : blocExtrait(p)}${boutonsMessages(p, actif)}`;
   // Chargées d'avance (l'iPhone exige un son prêt au toucher) ; seul le toucher « Écouter » est compté.
   var sonsExtrait = {}, etapesNotees = {};
   function sonExtrait(p) {
-    if (!sonsExtrait[p.id]) sonsExtrait[p.id] = fetch(`${API}/extrait?prenom=${encodeURIComponent(p.id)}`)
+    if (!sonsExtrait[p.id]) sonsExtrait[p.id] = fetch(`${API}/extrait?prenom=${encodeURIComponent(p.id)}&${SONS}`)
       .then(r => { if (!r.ok) throw new Error('extrait ' + r.status); return r.blob(); })
       .then(b => URL.createObjectURL(b))
       .catch(err => { delete sonsExtrait[p.id]; throw err; });
@@ -519,7 +522,7 @@ ${couvre(p) ? '' : blocExtrait(p)}${boutonsMessages(p, actif)}`;
       preparerVideo(p, 'joyeux', `videos/${encodeURIComponent(p.id)}.mp4`, `Joyeux-Noel-${p.id}.mp4`);
       preparerVideo(p, 'fou', `videos/fou-rire/${encodeURIComponent(p.id)}.mp4`, `Fou-rire-pere-Noel-${p.id}.mp4`);
     }
-    var urls = p.colle ? sonsColles('joyeux', p) : [`audio/prenoms/${encodeURIComponent(p.id)}.mp3`];
+    var urls = sonsColles('joyeux', p);
     if (!urls || typeof File === 'undefined') return;
     Promise.all(urls.map(chargerSon)).then(() => {
       if (nomChoisi !== p || !urls.every(u => cacheSons[u] && cacheSons[u].buf)) return;
@@ -555,8 +558,7 @@ ${couvre(p) ? '' : blocExtrait(p)}${boutonsMessages(p, actif)}`;
     afficherNom(p);
     if (!couvre(p)) noterEtape('ecoute', p, 'joyeux');
     nommerSon(`Joyeux Noël, ${p.nom}!`, 'joyeux');
-    if (p.colle) jouerColle('joyeux', p);
-    else jouer(`audio/prenoms/${encodeURIComponent(p.id)}.mp3`);
+    jouerColle('joyeux', p);
   }
   function direMessage(id) {
     var p = nomChoisi, m = messages.find(x => x.id === id);
@@ -567,7 +569,7 @@ ${couvre(p) ? '' : blocExtrait(p)}${boutonsMessages(p, actif)}`;
     say.innerHTML = `<div class="sit">Message pour ${esc(p.nom)} · ${esc(m.label)}</div><q>${esc(texte)}</q>`;
     bas(blocNom(p, m.id));
     nommerSon(`${m.label}, ${p.nom}`, m.id === 'drole_rire' ? 'fou' : null);
-    if (gratuit) { noterEtape('ecoute', p, m.id); jouer(`${API}/gratuit/${encodeURIComponent(m.id)}?prenom=${encodeURIComponent(p.id)}`); }
+    if (gratuit) { noterEtape('ecoute', p, m.id); jouer(`${API}/gratuit/${encodeURIComponent(m.id)}?prenom=${encodeURIComponent(p.id)}&${SONS}`); }
     else jouerPaye(m.id, p);
   }
 
@@ -590,7 +592,7 @@ ${couvre(p) ? '' : blocExtrait(p)}${boutonsMessages(p, actif)}`;
   function sonPaye(msgId, p) {
     var cle = msgId + '|' + p.id;
     if (sonsPayes[cle]) return sonsPayes[cle];
-    sonsPayes[cle] = fetch(`${API}/audio/${encodeURIComponent(msgId)}?prenom=${encodeURIComponent(p.id)}`, { headers: { Authorization: 'Bearer ' + jeton } })
+    sonsPayes[cle] = fetch(`${API}/audio/${encodeURIComponent(msgId)}?prenom=${encodeURIComponent(p.id)}&${SONS}`, { headers: { Authorization: 'Bearer ' + jeton } })
       .then(r => { if (!r.ok) throw new Error('réplique ' + r.status); return r.blob(); })
       .then(b => URL.createObjectURL(b))
       .catch(err => { delete sonsPayes[cle]; throw err; });
@@ -604,7 +606,7 @@ ${couvre(p) ? '' : blocExtrait(p)}${boutonsMessages(p, actif)}`;
   function sonPourTous(id, n) {
     var cle = 'tous|' + id + '-' + n;
     if (sonsPayes[cle]) return sonsPayes[cle];
-    sonsPayes[cle] = fetch(`${API}/pourtous/${encodeURIComponent(id)}/${n}`, { headers: { Authorization: 'Bearer ' + jeton } })
+    sonsPayes[cle] = fetch(`${API}/pourtous/${encodeURIComponent(id)}/${n}?${SONS}`, { headers: { Authorization: 'Bearer ' + jeton } })
       .then(r => { if (!r.ok) throw new Error('réplique ' + r.status); return r.blob(); })
       .then(b => URL.createObjectURL(b))
       .catch(err => { delete sonsPayes[cle]; throw err; });
@@ -802,7 +804,7 @@ ${couvre(p) ? '' : blocExtrait(p)}${boutonsMessages(p, actif)}`;
          <button type="button" class="alt" data-p="ma-belle">« ma belle »</button>`;
     res = res.concat(multiChoisis, proche);
     // Prénoms proposés : leur son est chargé d'avance (quelques Ko chacun)
-    res.forEach(p => { if (p.colle) chargerSon(`audio/noms/${encodeURIComponent(p.son || p.id)}.mp3`).catch(() => {}); });
+    res.forEach(p => { chargerSon(`${VOIX}/noms/${encodeURIComponent(p.id)}.mp3`).catch(() => {}); });
   }
   champ.addEventListener('input', chercher);
   champ.addEventListener('keyup', e => { if (e.key !== 'Enter') chercher(); });
@@ -844,7 +846,7 @@ ${couvre(p) ? '' : blocExtrait(p)}${boutonsMessages(p, actif)}`;
   // Seul le « Joyeux Noël » gratuit est assemblé ici ; les messages payants le sont par le serveur (TJ-314)
   var morceauxPrets = fetch('morceaux.json').then(r => r.json()).then(j => {
     plan = { joyeux: j.joyeux };
-    j.joyeux.x.forEach(x => { if (x !== '@') chargerSon(`audio/morceaux/${x}.mp3`).catch(() => {}); });
+    j.joyeux.x.forEach(x => { if (x !== '@') chargerSon(`${VOIX}/morceaux/${x}.mp3`).catch(() => {}); });
   }).catch(err => window.onerror('morceaux : ' + err, '', 0));
   // Accès : retour de Stripe (?session_id=), lien reçu par courriel (?acces=) ou jeton gardé sur le téléphone
   var params = new URLSearchParams(location.search), retourStripe = params.get('session_id');
