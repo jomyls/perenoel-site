@@ -80,19 +80,25 @@ input[type=search]:focus{outline:3px solid var(--gold);outline-offset:1px}
 .say .sit{min-height:40px;padding-left:50px;display:flex;align-items:center}
 .envoi{display:block;width:100%;margin:10px 0 2px;min-height:46px;padding:8px 12px;border:0;border-radius:99px;background:#fff;color:#8e0c21;font:800 15px Nunito,sans-serif;cursor:pointer}
 .envoi-t{margin:2px 0 0;text-align:center;font-size:12.5px;color:#ffffffbf}
-.avis-b{display:block;width:100%;margin:10px 0 4px;min-height:42px;border:0;border-radius:99px;background:#fff;color:#b3192b;font:800 14px Nunito,sans-serif;cursor:pointer}
-.avis{background:#fff;color:#3a2a25;border-radius:16px;padding:12px;margin:6px 0 10px}
-.avis h4{margin:0 0 6px;font:800 14px Nunito,sans-serif}
-.avis .notes{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin-bottom:10px}
-.avis .notes button{min-height:36px;border:1.5px solid #d9cfc9;border-radius:9px;background:#fff;font:800 14px Nunito,sans-serif;color:#3a2a25;padding:0}
-.avis .notes button[aria-pressed=true]{background:#1f5c3a;border-color:#1f5c3a;color:#fff}
-.avis .bdg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
-.avis .bdg button{font:700 13px Nunito,sans-serif;min-height:34px;border-radius:99px;border:1.5px solid;padding:0 10px}
-.avis .pos{border-color:#97C459;color:#27500A;background:#f3f9ec}.avis .pos[aria-pressed=true]{background:#27500A;color:#fff}
-.avis .neg{border-color:#e3a3a3;color:#8a1c1c;background:#fdf1f1}.avis .neg[aria-pressed=true]{background:#8a1c1c;color:#fff}
-.avis textarea{width:100%;box-sizing:border-box;border:1.5px solid #d9cfc9;border-radius:10px;padding:8px;font:600 15px Nunito,sans-serif;resize:vertical}
-.avis-ok{display:block;width:100%;margin-top:8px;min-height:42px;border:0;border-radius:99px;background:#f2b632;color:#3a2a25;font:800 15px Nunito,sans-serif}
-.avis-ok:disabled{opacity:.5}.avis-m{margin:6px 0 0;font:700 13px Nunito,sans-serif;text-align:center}
+.avis-b{display:flex;align-items:center;justify-content:center;width:100%;margin:10px 0 4px;min-height:48px;padding:6px 14px;border:1.5px solid #8cc4f0;border-radius:99px;background:#d9edff;color:#0b4a7a;font:800 16px Nunito,sans-serif;cursor:pointer}
+.avis-b[hidden]{display:none}
+.avis-b svg,.avis-ok svg,.avis-h svg{flex:none;width:22px;height:22px;margin-right:9px}
+.avis{overflow:hidden;background:#fff;color:#22303c;border-radius:18px;margin:10px 0}
+.avis-h{display:flex;align-items:center;padding:12px 14px;background:#d9edff;color:#0b4a7a;font:800 17px Nunito,sans-serif}
+.avis-h svg{width:26px;height:26px}
+.avis-c{padding:14px}
+.avis .lab{display:block;margin:0 0 8px;font:800 15px Nunito,sans-serif}
+.avis .notes{display:grid;grid-template-columns:repeat(5,1fr);grid-gap:8px}
+.avis .notes button{min-height:44px;border:1.5px solid #b9d9f2;border-radius:12px;background:#f5faff;font:800 17px Nunito,sans-serif;color:#0b4a7a;padding:0;cursor:pointer}
+.avis .notes button[aria-pressed=true]{background:#0b5c99;border-color:#0b5c99;color:#fff}
+.avis .bouts{display:flex;justify-content:space-between;margin:6px 2px 16px;font:600 13px Nunito,sans-serif;color:#55646f}
+.avis textarea{display:block;width:100%;box-sizing:border-box;min-height:150px;border:1.5px solid #b9d9f2;border-radius:12px;background:#f5faff;color:#22303c;padding:12px;font:600 16px/1.45 Nunito,sans-serif;resize:vertical}
+.avis textarea:focus{outline:2px solid #0b5c99;outline-offset:1px}
+.avis .compte{margin:4px 2px 0;text-align:right;font:600 13px Nunito,sans-serif;color:#55646f}
+.avis-ok{display:flex;align-items:center;justify-content:center;width:100%;margin-top:12px;min-height:50px;border:0;border-radius:99px;background:#0b5c99;color:#fff;font:800 17px Nunito,sans-serif;cursor:pointer}
+.avis-ok:disabled{opacity:.6}.avis-m{margin:10px 0 0;color:#a31621;font:700 14px Nunito,sans-serif;text-align:center}.avis-m:empty{display:none}
+.avis-x{display:block;width:100%;min-height:44px;margin-top:4px;border:0;background:none;color:#0b4a7a;font:700 15px Nunito,sans-serif;text-decoration:underline;cursor:pointer}
+.avis-merci{padding:18px 14px;text-align:center;font:800 16px/1.4 Nunito,sans-serif}
 .fbc{margin:2px 4px 8px;font:700 13px Nunito,sans-serif;color:#fff;opacity:.9;text-align:center}
 .say .fbc{color:#6b5a52;opacity:1}
 .fbv{display:block;width:100%;margin:8px 0 2px;min-height:44px;padding:8px 12px;border:0;border-radius:99px;background:#1877f2;color:#fff;font:800 14.5px Nunito,sans-serif;cursor:pointer}
@@ -430,20 +436,22 @@ function quandAjout() { return new Date(Date.now() - 5 * 3600000).getUTCHours() 
   // TJ-334 : messages complets gratuits pour tout prénom (servis sans jeton par /gratuit/:message)
   var GRATUITS = ['manger', 'drole_rire'];
   // TJ-336 : mini sondage d'appréciation, envoyé par courriel (rien n'est gardé sur le serveur)
-  var BADGES_AVIS = [['adore', '😍 Mon enfant a adoré'], ['bonheur', '🥰 Ça a fait mon bonheur'], ['idee', '💡 Bonne idée'], ['voix', '🎅 Voix réaliste'],
-    ['facile', '👍 Facile à utiliser'], ['prix', '💰 Bon prix'],
-    ['lent', '🐢 Lent à charger'], ['absent', '🔍 Prénom absent'], ['cher', '💸 Trop cher'], ['complique', '😕 Compliqué']];
-  var NB_POSITIFS = 6;
-  var avisDonne = false, avis = { note: 0, badges: {} };
-  try { avisDonne = localStorage.getItem('pn_avis') === '1'; } catch (e) {}
+  // TJ-381 : « Nous envoyer un message » : une note et jusqu'à 5 phrases, sans badges
+  var avis = { note: 0 }, MAX_MESSAGE = 800;
+  var ENVELOPPE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7l8.5 6.5L20.5 7"/></svg>';
   function formAvis() {
     var z = document.getElementById('avis'); if (!z) return;
-    z.innerHTML = `<div class="avis"><h4>Votre note</h4><div class="notes">${[1,2,3,4,5,6,7,8,9,10].map(k =>
-      `<button type="button" data-note="${k}" aria-pressed="${avis.note === k}">${k}</button>`).join('')}</div>
-      <h4>Ce que vous en pensez</h4><div class="bdg">${BADGES_AVIS.map(([id, t], i) =>
-      `<button type="button" class="${i < NB_POSITIFS ? 'pos' : 'neg'}" data-badge="${id}" aria-pressed="${!!avis.badges[id]}">${t}</button>`).join('')}</div>
-      <textarea id="avisTexte" maxlength="300" rows="2" placeholder="Un mot de plus? (facultatif, 2 phrases)"></textarea>
-      <button type="button" class="avis-ok" data-envoyeravis="1"${avis.note ? '' : ' disabled'}>Envoyer</button><p class="avis-m" id="avisMsg"></p></div>`;
+    avis.note = 0;
+    z.innerHTML = `<div class="avis"><div class="avis-h">${ENVELOPPE}<span>Nous envoyer un message</span></div><div class="avis-c">
+      <span class="lab" id="avisLab">Votre note</span><div class="notes" role="group" aria-labelledby="avisLab">${[1,2,3,4,5,6,7,8,9,10].map(k =>
+      `<button type="button" data-note="${k}" aria-pressed="false">${k}</button>`).join('')}</div>
+      <div class="bouts"><span>1 : à améliorer</span><span>10 : magique</span></div>
+      <label class="lab" for="avisTexte">Votre message</label>
+      <textarea id="avisTexte" maxlength="${MAX_MESSAGE}" rows="6" placeholder="Racontez-nous, jusqu'à 5 phrases (facultatif)"></textarea>
+      <p class="compte" id="avisCompte">0 / ${MAX_MESSAGE}</p>
+      <button type="button" class="avis-ok" data-envoyeravis="1">${ENVELOPPE}<span>Envoyer</span></button><p class="avis-m" id="avisMsg" role="alert"></p>
+      <button type="button" class="avis-x" data-fermeravis="1">Fermer</button></div></div>`;
+    document.getElementById('avisTexte').addEventListener('input', function () { document.getElementById('avisCompte').textContent = this.value.length + ' / ' + MAX_MESSAGE; });
   }
   var boutonsMessages = (p, actif) => `<div class="avec"><div class="avec-t">${p.generique ? `Avec « ${esc(p.nom)} »` : `Avec le prénom de ${esc(p.nom)}`}</div>` + GROUPES.map(([g, titre]) => {
     var liste = messages.filter(m => (m.groupe || 'messages') === g && !(m.prenomsSeulement && p.generique));
@@ -459,7 +467,7 @@ function quandAjout() { return new Date(Date.now() - 5 * 3600000).getUTCHours() 
     return `<div class="gratuit"><button type="button" data-joyeux="1">Joyeux Noël, ${esc(p.nom)}${tag}</button>${libre && !p.generique ? `<button type="button" data-m="manger">🍽 Mange bien ton repas${tag}</button><button type="button" data-m="drole_rire">😂 Le fou rire${tag}</button>` : ''}</div>
       ${apCarte(p)}
       ${couvre(p) ? '' : blocExtrait(p)}
-      ${avisDonne ? '' : '<button type="button" class="avis-b" data-avis="1">💬 Donnez-nous votre avis (10 secondes)</button><div id="avis"></div>'}
+      <button type="button" class="avis-b" data-avis="1">${ENVELOPPE}<span>Nous envoyer un message</span></button><div id="avis"></div>
       ${acces && acces.cadeau && jeton ? '<button type="button" class="envoi cadeau" data-envoicadeau="1">🎁 Envoyer le cadeau à un proche</button>' : ''}
 ${boutonsMessages(p, actif)}`;
   }
@@ -695,14 +703,16 @@ ${boutonsMessages(p, actif)}`;
       return;
     }
     if (b.dataset.avis) { b.hidden = true; formAvis(); return; }
-    if (b.dataset.note) { avis.note = +b.dataset.note; document.querySelectorAll('.avis [data-note]').forEach(x => x.setAttribute('aria-pressed', x === b)); document.querySelector('.avis-ok').disabled = false; return; }
-    if (b.dataset.badge) { avis.badges[b.dataset.badge] = !avis.badges[b.dataset.badge]; b.setAttribute('aria-pressed', avis.badges[b.dataset.badge]); return; }
+    if (b.dataset.fermeravis) { document.getElementById('avis').innerHTML = ''; document.querySelector('.avis-b').hidden = false; return; }
+    if (b.dataset.note) { avis.note = +b.dataset.note; document.querySelectorAll('.avis [data-note]').forEach(x => x.setAttribute('aria-pressed', x === b)); document.getElementById('avisMsg').textContent = ''; return; }
     if (b.dataset.envoyeravis) {
-      b.disabled = true; b.textContent = 'Envoi…';
-      appelApi('/avis', { note: avis.note, badges: Object.keys(avis.badges).filter(k => avis.badges[k]), texte: (document.getElementById('avisTexte') || {}).value || '', prenomId: p ? p.id : '' }).then(r => {
-        if (r.ok) { avisDonne = true; try { localStorage.setItem('pn_avis', '1'); } catch (e) {} document.getElementById('avis').innerHTML = '<p class="avis" style="text-align:center;font-weight:800">Merci! Le père Noël a bien reçu votre avis. 🎅</p>'; }
-        else { b.disabled = false; b.textContent = 'Envoyer'; document.getElementById('avisMsg').textContent = r.j.message || 'Envoi impossible.'; }
-      }, () => { b.disabled = false; b.textContent = 'Envoyer'; document.getElementById('avisMsg').textContent = 'Pas de connexion. Réessayez.'; });
+      var dire = m => { b.disabled = false; b.lastChild.textContent = 'Envoyer'; var z = document.getElementById('avisMsg'); if (z) z.textContent = m; };
+      if (!avis.note) { dire('Choisissez une note de 1 à 10.'); return; }
+      b.disabled = true; b.lastChild.textContent = 'Envoi…';
+      appelApi('/avis', { note: avis.note, texte: document.getElementById('avisTexte').value, prenomId: p ? p.id : '' }).then(r => {
+        if (!r.ok) { dire(r.j.message || 'Envoi impossible.'); return; }
+        var z = document.getElementById('avis'); if (z) z.innerHTML = '<div class="avis avis-merci" role="status">Merci! Votre message est bien envoyé. 🎅</div>';
+      }, () => dire('Pas de connexion. Réessayez.'));
       return;
     }
     if (b.dataset.bonjour) { play(GRATUITE, bonjourLibre()); return; }
