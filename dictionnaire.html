@@ -413,6 +413,7 @@ if (Date.now() >= FIN_AJOUTS) document.getElementById('bandeau').hidden = true;
     var urls = sonsColles(msgId, p);
     if (!urls) { window.onerror('morceaux absents : ' + msgId, '', 0); return; }
     var assembler = () => {
+      if (nomChoisi !== p) return; // TJ-367 : autre prénom choisi pendant le chargement
       if (dernierBlob) URL.revokeObjectURL(dernierBlob);
       dernierBlob = URL.createObjectURL(new Blob(urls.map(u => cacheSons[u].buf), { type: 'audio/mpeg' }));
       jouer(dernierBlob);
@@ -556,6 +557,11 @@ ${couvre(p) ? '' : blocExtrait(p)}${boutonsMessages(p, actif)}`;
     }
     var copie = navigator.clipboard ? navigator.clipboard.writeText(texte + ' ' + lien) : Promise.reject();
     copie.then(() => { b.textContent = 'Lien copié : collez-le dans un message'; }, () => { prompt('Copiez ce lien :', lien); });
+  }
+  // TJ-367 : choisir un prénom (Enter ou badge) ouvre sa fiche sans aucun son ; chaque son, gratuit compris, attend un toucher
+  function ouvrirNom(p) {
+    if (audio) { audio.pause(); audio = null; }
+    afficherNom(p); voirDetail();
   }
   function direNom(p) {
     afficherNom(p);
@@ -843,7 +849,7 @@ ${couvre(p) ? '' : blocExtrait(p)}${boutonsMessages(p, actif)}`;
     }
     var b = cible(e).closest('button[data-p]');
     var p = b && prenoms.find(x => x.id === b.dataset.p);
-    if (p) { champ.blur(); sugg.innerHTML = ''; noterPlusTard(null); if (!p.generique) noterRecherche({ trouve: true, prenomId: p.id }); direNom(p); }
+    if (p) { champ.blur(); sugg.innerHTML = ''; noterPlusTard(null); if (!p.generique) noterRecherche({ trouve: true, prenomId: p.id }); ouvrirNom(p); }
   });
   var messagesPrets = fetch('messages.json').then(r => r.json()).then(d => { messages = d.messages; }).catch(() => {});
   // Seul le « Joyeux Noël » gratuit est assemblé ici ; les messages payants le sont par le serveur (TJ-314)
