@@ -72,10 +72,6 @@ header{position:relative}
 .res a b{white-space:nowrap}
 .res p{margin:4px 0 0;font-size:15px}
 #ex[aria-pressed=true]{background:var(--gold);color:#3a2200;border-color:var(--gold)}
-.bandeau{display:block;overflow:hidden;white-space:nowrap;background:#f4c542;color:#3a2200;font:800 14px/1 Nunito,sans-serif;padding:9px 0;text-decoration:none}
-.bandeau[hidden]{display:none}
-.bandeau span{display:inline-block;padding-left:100%;animation:defile 24s linear infinite}
-@keyframes defile{to{transform:translateX(-100%)}}
 .vb-voile{position:fixed;top:0;right:0;bottom:0;left:0;z-index:20;background:#14090b66;pointer-events:none}
 /* TJ-348 : bande dessinée en vidéo, petite fenêtre ; le voile laisse passer les touchers. TJ-349 : en haut au milieu */
 .vb{position:fixed;left:50%;margin-left:-125px;top:8px;z-index:21;width:250px;background:var(--card);color:var(--ink);border-radius:20px;padding:8px 10px 10px;box-shadow:0 8px 30px #0007}
@@ -89,19 +85,14 @@ header{position:relative}
 .vb-v i::after{content:"";position:absolute;left:21px;top:15px;border:13px solid transparent;border-left:20px solid #fff;border-right:0}
 .vb.joue .vb-v i{display:none}
 .vb .cta{display:block;width:100%;margin-top:8px;font-size:16px;padding:10px 12px}
-@media (prefers-reduced-motion:reduce){.bandeau{white-space:normal;text-align:center;padding:9px 12px;line-height:1.3}.bandeau span{padding-left:0;animation:none}}
 </style>
 </head>
 <body>
-<!-- TJ-350 : prénoms introuvables ajoutés chaque soir à 23 h (heure du Québec) ; bandeau retiré seul après l'ajout du 24 décembre -->
-<a href="dictionnaire.html" class="bandeau" id="bandeau"><span>🎅 Prénom introuvable? Tapez-le dans la recherche : nous ajouterons les vrais prénoms <b id="quandBandeau">ce soir à 23 h</b>, pour le bonheur de votre enfant · 1 400 prénoms déjà prêts 🎄</span></a>
 <script src="bannis.js"></script>
 <script>
 var FIN_AJOUTS = Date.UTC(2026, 11, 25, 4); // 24 décembre, 23 h, heure du Québec
 // Heure du Québec en décembre = UTC - 5 : passé 23 h, l'ajout est pour le lendemain soir
 function quandAjout() { return new Date(Date.now() - 5 * 3600000).getUTCHours() < 23 ? 'ce soir à 23 h' : 'demain soir à 23 h'; }
-document.getElementById('quandBandeau').textContent = quandAjout();
-if (Date.now() >= FIN_AJOUTS) document.getElementById('bandeau').hidden = true;
 </script>
 <header>
   <a class="fbs" id="fbSite" aria-label="Partager monperenoel.ca sur Facebook" href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fmonperenoel.ca%2F%3Futm_source%3Dfacebook-partage" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M14 8h3V4h-3c-2.8 0-5 2.2-5 5v2H6v4h3v7h4v-7h3l1-4h-4V9c0-.6.4-1 1-1z"/></svg>Partager</a>
