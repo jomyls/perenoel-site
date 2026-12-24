@@ -670,7 +670,7 @@ ${boutonsMessages(p, actif)}`;
     var b = cible(e).closest('button'); if (!b || apClic(b)) return;
     var p = nomChoisi;
     if (b.dataset.joyeux && p) { direNom(p); return; }
-    if (b.dataset.offre) { montrerOffre(p); return; }
+    if (b.dataset.offre) { noterEtape('bouton', p, 'fiche_debloquer'); montrerOffre(p); return; }
     if (b.dataset.extrait && p) { var ma = messages.find(x => x.id === 'appel'); nommerSon(`Début de « ${ma ? ma.label : 'L\'appel du pôle Nord'} », ${p.nom}`); jouerExtrait(p); return; }
     if (b.dataset.envoi || b.dataset.envoison) { envoyer(p, b); return; }
     if (b.dataset.envoicadeau) { envoyerCadeau(b); return; }
@@ -721,7 +721,7 @@ ${boutonsMessages(p, actif)}`;
     if (b.dataset.payer) {
       var choix = b.dataset.payer;
       b.disabled = true; b.textContent = 'Ouverture du paiement…';
-      appelApi('/paiement', { forfait: choix, prenom: p ? p.id : '', visiteur: VISITEUR }).then(r => {
+      appelApi('/paiement', { forfait: choix, prenom: p ? p.id : '', bouton: 'dico_' + choix, visiteur: VISITEUR }).then(r => {
         if (r.ok && r.j.url) { location.href = r.j.url; return; }
         montrerOffre(p, esc(r.j.message || 'Paiement indisponible. Réessayez.'), choix);
       }).catch(() => montrerOffre(p, 'Pas de connexion. Réessayez.', choix));
@@ -844,7 +844,7 @@ ${boutonsMessages(p, actif)}`;
     if (m) {
       var ids = multiChoisis.map(p => p.id), forfait = ids.length > 3 ? 'illimite' : 'trois', txt = m.textContent;
       m.disabled = true; m.textContent = 'Ouverture du paiement…';
-      appelApi('/paiement', { forfait: forfait, prenom: ids.join(','), visiteur: VISITEUR }).then(r => {
+      appelApi('/paiement', { forfait: forfait, prenom: ids.join(','), bouton: 'dico_plusieurs', visiteur: VISITEUR }).then(r => {
         if (r.ok && r.j.url) { location.href = r.j.url; return; }
         m.disabled = false; m.textContent = r.j.message || 'Paiement indisponible. Réessayez.';
       }).catch(() => { m.disabled = false; m.textContent = txt; });

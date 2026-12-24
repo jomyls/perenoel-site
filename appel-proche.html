@@ -57,7 +57,7 @@ a.gros.contour{margin-top:10px}
     <p class="note" id="plusInfo" role="status">Vos 2,99 $ sont déduits. Paiement unique, sans abonnement.</p>
     <a class="gros fb" id="fb" target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fmonperenoel.ca%2Fappel-gratuit.html%3Futm_source%3Dfacebook-appel">Partager sur Facebook</a></div>
   <div id="suite" hidden><h2 style="margin-top:26px">Et pour un autre enfant?</h2>
-    <a class="gros contour" href="appel-gratuit.html?utm_source=appel-proche">Recevoir 2 appels gratuits</a>
+    <a class="gros contour" href="appel-gratuit.html?utm_source=appel-proche&de=proche">Recevoir 2 appels gratuits</a>
     <a class="gros contour" href="dictionnaire.html?utm_source=appel-proche">Chercher son prénom</a></div>
   <p class="note">Appel simulé à l'écran, pas un vrai appel téléphonique. Voix de synthèse.</p>
 </main>
@@ -97,14 +97,14 @@ function aqActiver() {
 }
 apEl('garder').addEventListener('click', function () {
   var b = this, u = 'https://monperenoel.ca/appel-proche.html?a=' + aqCle, t = '📞 Le père Noël veut appeler ' + apP.nom + '! Ouvre ce lien sur ton téléphone pour recevoir son appel :';
-  appelApi('/etape', { type: 'appel', son: 'envoi_paye', prenomId: apP.id, visiteur: VISITEUR }).catch(function () {});
+  appelApi('/etape', { type: 'bouton', son: 'envoi_garder', prenomId: apP.id, visiteur: VISITEUR }).catch(function () {});
   if (navigator.share) { navigator.share({ title: 'Un appel du père Noël', text: t, url: u }).catch(function () {}); return; }
   (navigator.clipboard ? navigator.clipboard.writeText(t + ' ' + u) : Promise.reject()).then(function () { b.textContent = 'Lien copié'; }, function () { prompt('Copiez ce lien :', u); });
 });
 apEl('complet').addEventListener('click', function () { // TJ-371 : le serveur retrouve l'achat et le prénom par la clé
   var b = this; b.disabled = true;
   function rate(m) { b.disabled = false; apEl('plusInfo').textContent = m; }
-  appelApi('/paiement', { forfait: 'un', appelCle: aqCle, visiteur: VISITEUR }).then(function (r) { if (r.j.url) location.href = r.j.url; else rate(r.j.message || 'Paiement indisponible. Réessayez.'); })
+  appelApi('/paiement', { forfait: 'un', appelCle: aqCle, bouton: 'proche_complet', visiteur: VISITEUR }).then(function (r) { if (r.j.url) location.href = r.j.url; else rate(r.j.message || 'Paiement indisponible. Réessayez.'); })
     .catch(function () { rate('Pas de connexion. Réessayez.'); });
 });
 apEl('fb').addEventListener('click', function () { appelApi('/etape', { type: 'facebook', visiteur: VISITEUR }).catch(function () {}); });

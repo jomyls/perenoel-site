@@ -22,7 +22,7 @@ function apVente(p) {
   var n = esc(p.nom);
   return '<div class="ap-carte"><p class="urgent ap-titre">📞 Le père Noël appelle ' + n + '</p><p class="ap-fin">Il lui parle par son prénom. À réécouter sans limite pendant 1 an.</p>'
     + '<button type="button" class="ap-grand" data-ap="acheter">' + apTel() + '<span>Appel pour ' + n + ' · 2,99&nbsp;$</span></button><p class="ap-err" id="apErr" role="alert"></p>'
-    + '<a class="ap-lien" href="appel-gratuit.html">Écouter un exemple gratuit</a><p class="sur">Appel simulé à l\'écran, pas un vrai appel téléphonique.</p></div>';
+    + '<a class="ap-lien" href="appel-gratuit.html?de=fiche">Écouter un exemple gratuit</a><p class="sur">Appel simulé à l\'écran, pas un vrai appel téléphonique.</p></div>';
 }
 function apAcheter(p, b) {
   var avant = b.innerHTML;
@@ -30,7 +30,7 @@ function apAcheter(p, b) {
   b.disabled = true; b.textContent = 'Ouverture du paiement…'; apEl('apErr').textContent = '';
   // Retour en arrière depuis Stripe : la page gardée par le téléphone retrouve son bouton
   window.addEventListener('pageshow', function retour(e) { if (e.persisted) { window.removeEventListener('pageshow', retour); remettre(''); } });
-  appelApi('/paiement', { forfait: 'appel', prenom: p.id, page: 'appel', visiteur: VISITEUR }).then(function (r) {
+  appelApi('/paiement', { forfait: 'appel', prenom: p.id, page: 'appel', bouton: 'fiche_appel', visiteur: VISITEUR }).then(function (r) {
     if (r.ok && r.j.url) location.href = r.j.url; else remettre(r.j.message || 'Paiement indisponible. Réessayez.');
   }).catch(function () { remettre('Pas de connexion. Réessayez.'); });
 }
@@ -120,7 +120,7 @@ function apEnvoyer(p, b) {
     apLien(p).then(function () { b.disabled = false; b.textContent = 'Lien prêt : touchez pour envoyer'; }, function () { b.disabled = false; b.textContent = 'Pas de connexion. Réessayer'; });
     return;
   }
-  appelApi('/etape', { type: 'appel', son: 'envoi_' + b.getAttribute('data-apo'), prenomId: p.id, visiteur: VISITEUR }).catch(function () {});
+  appelApi('/etape', { type: 'bouton', son: b.getAttribute('data-apo') === 'paye' ? 'envoi_fiche' : 'envoi_apres', prenomId: p.id, visiteur: VISITEUR }).catch(function () {});
   b.textContent = titre;
   u = 'https://monperenoel.ca/appel-proche.html?a=' + l.cle;
   texte = '📞 Le père Noël veut appeler ' + p.nom + '! Ouvre ce lien sur ton téléphone pour recevoir son appel :';

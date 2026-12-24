@@ -14,17 +14,23 @@ var VISITEUR = agVisiteur();
 function agEtape(type, son) { appelApi('/etape', { type: type, son: son, prenomId: apP && apP.id || '', visiteur: VISITEUR }).catch(function () {}); }
 
 // ===== Fiche de la page =====
-function agNoter(geste) { appelApi('/etape', { type: 'appel', son: geste, prenomId: apP && apP.id || '', visiteur: VISITEUR }).catch(function () {}); }
+// TJ-385 : chaque bouton a son compte. Le lien qui mène ici (« ?de= ») est compté à l'arrivée, puis retiré de l'adresse pour ne compter qu'une fois.
+function agNoter(bouton) { agEtape('bouton', bouton); }
+var agDe = { accueil: 'accueil_appel', fiche: 'fiche_exemple', proche: 'proche_appels' }[(/[?&]de=([a-z]+)/.exec(location.search) || [])[1]];
+if (agDe) {
+  agNoter(agDe);
+  try { history.replaceState(null, '', location.pathname + location.search.replace(/([?&])de=[a-z]+&?/, '$1').replace(/[?&]$/, '')); } catch (e) {}
+}
 // TJ-382 : envoyer la page de l'exemple ; l'aperçu du lien montre l'écran d'appel (og:image, partage-appel.jpg)
 var AG_PARTAGE = '💌 Envoyer l\'exemple à un proche';
 function agPartager(b) {
   var u = 'https://monperenoel.ca/appel-gratuit.html?utm_source=exemple-proche', texte = '📞 Le père Noël vous appelle! Écoutez un exemple gratuit sur monperenoel.ca :';
-  agNoter('envoi_exemple');
+  agNoter('envoi_avant');
   if (navigator.share) { navigator.share({ title: 'Un appel du père Noël', text: texte, url: u }).catch(function () {}); return; }
   (navigator.clipboard ? navigator.clipboard.writeText(texte + ' ' + u) : Promise.reject())
     .then(function () { b.textContent = 'Lien copié : collez-le dans un message'; setTimeout(function () { b.textContent = AG_PARTAGE; }, 4000); }, function () { prompt('Copiez ce lien :', u); });
 }
-function agAttendre(t) { return '<button type="button" class="gros" data-ag="attendre">' + apTel() + t + '</button>'; }
+function agAttendre(t) { return '<button type="button" class="gros" data-ag="attendre" data-b="exemple_1">' + apTel() + t + '</button>'; }
 // TJ-371 : l'appel avec le prénom de l'enfant à 2,99 $, ou le forfait 1 prénom ; les deux autres forfaits restent dans le dictionnaire.
 var agNoms = null, agNom = null, agTexte = ''; // liste des prénoms, prénom choisi, texte tapé
 function agCle(t) { return String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z]/g, ''); }
@@ -51,9 +57,9 @@ document.addEventListener('input', function (e) { if (e.target.id === 'ag299') {
 function agFiche(etat, info) {
   var n = apP ? esc(apP.nom) : '', h, dernier = '<p class="note">Appel simulé à l\'écran, pas un vrai appel téléphonique. Voix de synthèse.</p>';
   if (etat === 'fini') h = '<h1>Le père Noël a parlé à ' + n + '!</h1><p class="exemple">Exemple avec un prénom au hasard</p>' + agForfaits() + apEnvoi(apP, false)
-    + (agRestants > 0 ? '<button type="button" class="gros contour" data-ag="attendre">' + apTel() + 'Entendre un autre appel</button><p class="note">Il vous reste 1 exemple gratuit.</p>' : '');
+    + (agRestants > 0 ? '<button type="button" class="gros contour" data-ag="attendre" data-b="exemple_2">' + apTel() + 'Entendre un autre appel</button><p class="note">Il vous reste 1 exemple gratuit.</p>' : '');
   else if (etat === 'payer') { h = '<h1>Vos 2 exemples gratuits sont terminés</h1>' + agForfaits(); }
-  else if (etat === 'offre') { agClients = true; h = agForfaits() + '<button type="button" class="gros contour" data-ag="attendre">' + apTel() + 'Écouter un exemple gratuit</button>'; } // retour de Stripe sans payer
+  else if (etat === 'offre') { agClients = true; h = agForfaits() + '<button type="button" class="gros contour" data-ag="attendre" data-b="exemple_offre">' + apTel() + 'Écouter un exemple gratuit</button>'; } // retour de Stripe sans payer
   else h = '<h1>Attendez un appel du père Noël</h1><p class="exemple">Exemple gratuit</p><p>Il appelle un enfant au hasard, parmi 1 400 prénoms. Lequel?</p>'
     + agAttendre(etat === 'reprendre' ? 'Reprendre l\'appel' : 'Entendre son appel') + '<button type="button" class="gros contour" data-ag="partager">' + AG_PARTAGE + '</button><p class="note">2 exemples gratuits. Montez le volume.</p>';
   apEl('fiche').innerHTML = (info ? '<p id="info" role="status">' + esc(info) + '</p>' : '') + h + dernier;
@@ -106,7 +112,7 @@ document.addEventListener('click', function (e) {
   var b = e.target.closest ? e.target.closest('[data-ag],[data-forfait],[data-ap="envoyer"]') : null, f, avant;
   if (!b) return;
   if (b.getAttribute('data-ap')) { apEnvoyer(apP, b); return; }
-  if (b.getAttribute('data-ag') === 'attendre') { apLancer(); agNoter('attente'); return; }
+  if (b.getAttribute('data-ag') === 'attendre') { apLancer(); agNoter(b.getAttribute('data-b')); return; }
   if (b.getAttribute('data-ag') === 'partager') { agPartager(b); return; }
   if (b.getAttribute('data-ag') === 'nom') {
     agNom = agNoms.filter(function (p) { return p.id === b.getAttribute('data-id'); })[0]; agTexte = agNom.nom; apEl('ag299').value = agTexte; agChercher(); return;
@@ -118,7 +124,7 @@ document.addEventListener('click', function (e) {
   }
   b.disabled = true; b.textContent = 'Ouverture du paiement…';
   function remettre(m) { b.disabled = false; b.innerHTML = avant; apEl('agErr').textContent = m; }
-  appelApi('/paiement', { forfait: f, prenom: agNom.id, page: 'appel', visiteur: VISITEUR }).then(function (r) { if (r.j.url) location.href = r.j.url; else remettre(r.j.message || 'Paiement indisponible. Réessayez.'); })
+  appelApi('/paiement', { forfait: f, prenom: agNom.id, page: 'appel', bouton: f === 'appel' ? 'exemple_appel' : 'exemple_forfait', visiteur: VISITEUR }).then(function (r) { if (r.j.url) location.href = r.j.url; else remettre(r.j.message || 'Paiement indisponible. Réessayez.'); })
     .catch(function () { remettre('Pas de connexion. Réessayez.'); });
 });
 agFiche(/[?&]offre=1/.test(location.search) ? 'offre' : '');
