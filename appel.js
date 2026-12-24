@@ -5,6 +5,7 @@ var AP_SONS = { sonnerie: 'audio/appel/sonnerie.mp3', silence: 'audio/appel/sile
 var AP_SONNE_MAX = 45; // secondes avant « appel manqué »
 var apP = null, apMessage = null, apPauses = [], apPhase = 'repos', apHorloge = 0, apFinA = 0, apVerrou = null, apTest = false, apDelai = 10;
 var apCoupes = {}, apFaits = {}; // coupé avant la fin (à reprendre) ; terminé sur ce téléphone, même si le serveur ne le sait pas encore
+var apVersion = ''; // appel choisi (TJ-362) : seulement si le serveur envoie « appelChoix » ; vide = l'appel du jour
 var apSon, apEcran;
 function apEl(i) { return document.getElementById(i); }
 function apTel(t) { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor"' + (t ? ' transform="rotate(135 12 12)"' : '') + ' d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg>'; }
@@ -19,18 +20,27 @@ function apQuand(d) { d = new Date(d); return d.toLocaleDateString('fr-CA', { da
 function apCarte(p) {
   // Appel ouvert seulement si le serveur le dit (champ « appels » de l'accès) : sinon la page reste comme avant
   if (p.generique || !acces || !acces.appels) return '';
-  var n = esc(p.nom), le = couvre(p) && apFait(p), h;
+  var n = esc(p.nom), le = couvre(p) && !acces.appelChoix && apFait(p), h;
   if (!couvre(p)) h = '<button type="button" class="ap-grand ferme" data-ap="offre">' + apTel() + '<span>Appel du père Noël<small>1 appel inclus en débloquant ' + n + '</small></span></button>';
   else if (le) h = '<div class="ap-fait">' + apTel() + '<span>Appel déjà utilisé<small>' + n + ' a parlé au père Noël le ' + apQuand(le) + '</small></span></div>';
   else h = '<button type="button" class="ap-grand" data-ap="preparer">' + apTel() + '<span>' + (apCoupes[p.id] ? 'Reprendre l\'appel' : 'Appel du père Noël') + '<small>1 appel pour ' + n + '</small></span></button>';
   return '<div class="ap-carte">' + h + '<p class="ap-fin">' + (le ? 'Ses messages restent à écouter sans limite.' : 'Appel simulé à l\'écran, pas un vrai appel téléphonique.') + '</p>'
     + (le && acces.appelEssai ? '<button type="button" class="ap-refaire" data-ap="refaire">Essai : refaire l\'appel</button>' : '') + '</div>';
 }
+function apChoix(p) { return ((acces && acces.appelChoix) || []).filter(function (x) { return !x.prenom || x.prenom === p.id; }); }
 function apPreparer(p) {
   apP = p;
+  var choix = apChoix(p), i;
+  apVersion = '';
+  if (choix.length) {
+    apVersion = acces.appelCourant;
+    for (i = 0; i < choix.length; i++) if (choix[i].prenom) apVersion = choix[i].version;
+  }
   var n = esc(p.nom);
   bas('<div class="offre ap-prep"><h3>Le père Noël appelle ' + n + '</h3>'
     + '<ol class="ap-pas"><li>Montez le volume</li><li>Lancez l\'appel, puis donnez le téléphone à ' + n + '</li><li>L\'écran sonne : l\'enfant touche « Répondre »</li></ol>'
+    + (choix.length ? '<p id="apVq" style="margin-top:10px">Quel appel ?</p><div class="ap-choix" id="apVersions" role="group" aria-labelledby="apVq">'
+      + choix.map(function (x) { return '<button type="button" data-apv="' + esc(x.version) + '" aria-pressed="' + (x.version === apVersion) + '">' + esc(x.titre) + '</button>'; }).join('') + '</div>' : '')
     + '<p id="apLq" style="margin-top:10px">Il appelle dans</p><div class="ap-choix" id="apDelais" role="group" aria-labelledby="apLq">'
     + [[5, '5 s'], [10, '10 s'], [60, '1 min']].map(function (d) { return '<button type="button" data-apd="' + d[0] + '" aria-pressed="' + (d[0] === apDelai) + '">' + d[1] + '</button>'; }).join('') + '</div>'
     + '<button type="button" class="f ok payer" id="apLancer" data-ap="lancer" disabled>Préparation de l\'appel…</button>'
@@ -43,19 +53,21 @@ function apPreparer(p) {
 }
 // Le son complet est chargé avant de sonner : une coupure du réseau n'arrête pas l'appel
 function apCharger(p) {
-  function pret(t, a, off) { var b = apEl('apLancer'); if (b && apP === p) { b.textContent = t; b.setAttribute('data-ap', a); b.disabled = off; } }
-  if (apMessage && apMessage.id === p.id) { pret('Lancer l\'appel', 'lancer', false); return; }
+  var v = apVersion;
+  function pret(t, a, off) { var b = apEl('apLancer'); if (b && apP === p && apVersion === v) { b.textContent = t; b.setAttribute('data-ap', a); b.disabled = off; } }
+  if (apMessage && apMessage.id === p.id && apMessage.choix === v) { pret('Lancer l\'appel', 'lancer', false); return; }
   pret('Préparation de l\'appel…', 'lancer', true);
-  appelApi('/telephone?prenom=' + encodeURIComponent(p.id)).then(function (r) {
+  appelApi('/telephone?prenom=' + encodeURIComponent(p.id) + (v ? '&version=' + encodeURIComponent(v) : '')).then(function (r) {
     if (!r.ok) {
       if (r.j.acces) acces = r.j.acces;
       if (r.statut === 409) { if (apP === p) apFiche(p, r.j.message); return; }
       throw new Error(r.j.message || 'Appel indisponible.');
     }
+    if (apP !== p || apVersion !== v) return; // autre appel choisi entre-temps
     var s = atob(r.j.mp3), o = new Uint8Array(s.length), i;
     for (i = 0; i < s.length; i++) o[i] = s.charCodeAt(i);
     if (apMessage) URL.revokeObjectURL(apMessage.url);
-    apMessage = { id: p.id, url: URL.createObjectURL(new Blob([o], { type: 'audio/mpeg' })), pauses: r.j.pauses, version: r.j.version };
+    apMessage = { id: p.id, url: URL.createObjectURL(new Blob([o], { type: 'audio/mpeg' })), pauses: r.j.pauses, version: r.j.version, choix: v };
     pret('Lancer l\'appel', 'lancer', false);
   }).catch(function () { pret('Pas de connexion. Réessayer', 'recharger', false); });
 }
@@ -138,7 +150,8 @@ function apRepondre() {
 function apPause() { if (apPhase !== 'parle') return; apAller('pause'); apEl('apEtat').textContent = 'Appel en pause'; }
 function apQuitter(info) { apVibrer(0); apAller('repos'); apSon.pause(); apFiche(apP, info); }
 function apClic(b) { // touchers dans la fiche ; renvoie vrai si le bouton est à lui
-  var a = b.getAttribute('data-ap'), d = b.getAttribute('data-apd'), l, i;
+  var a = b.getAttribute('data-ap'), d = b.getAttribute('data-apd'), v = b.getAttribute('data-apv'), l, i;
+  if (v) { apVersion = v; l = apEl('apVersions').children; for (i = 0; i < l.length; i++) l[i].setAttribute('aria-pressed', l[i] === b ? 'true' : 'false'); apCharger(apP); return true; }
   if (d) { apDelai = +d; l = apEl('apDelais').children; for (i = 0; i < l.length; i++) l[i].setAttribute('aria-pressed', l[i] === b ? 'true' : 'false'); return true; }
   if (!a) return false;
   if (a === 'offre') montrerOffre(nomChoisi);
@@ -183,7 +196,9 @@ apSon.addEventListener('error', function () { if (apPhase === 'parle') apPause()
 apSon.addEventListener('ended', function () {
   if (apPhase !== 'parle') return;
   var id = apP.id, l = apAttente();
-  delete apCoupes[id]; apFaits[id] = Date.now();
+  delete apCoupes[id];
+  if (apMessage.choix) { apAller('termine'); apEl('apEtat').textContent = 'Appel terminé'; return; } // appel choisi : rien à compter
+  apFaits[id] = Date.now();
   var cle = id + '|' + (apMessage.version || '');
   if (l.indexOf(cle) < 0) l.push(cle);
   apGarderAttente(l); apSignaler();
