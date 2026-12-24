@@ -25,6 +25,7 @@ function apCarte(p) {
   else if (le) h = '<div class="ap-fait">' + apTel() + '<span>Appel déjà utilisé<small>' + n + ' a parlé au père Noël le ' + apQuand(le) + '</small></span></div>';
   else h = '<button type="button" class="ap-grand" data-ap="preparer">' + apTel() + '<span>' + (apCoupes[p.id] ? 'Reprendre l\'appel' : 'Appel du père Noël') + '<small>1 appel pour ' + n + '</small></span></button>';
   return '<div class="ap-carte">' + h + '<p class="ap-fin">' + (le ? 'Ses messages restent à écouter sans limite.' : 'Appel simulé à l\'écran, pas un vrai appel téléphonique.') + '</p>'
+    + (couvre(p) && !le && jeton ? '<button type="button" class="ap-lien" data-ap="partager">🔗 Partager cet appel</button><p class="ap-fin">Le lien ouvre tout votre forfait : envoyez-le seulement à un proche. L\'appel se fait une seule fois.</p>' : '')
     + (le && acces.appelEssai ? '<button type="button" class="ap-refaire" data-ap="refaire">Essai : refaire l\'appel</button>' : '') + '</div>';
 }
 function apChoix(p) { return ((acces && acces.appelChoix) || []).filter(function (x) { return !x.prenom || x.prenom === p.id; }); }
@@ -70,6 +71,14 @@ function apCharger(p) {
     apMessage = { id: p.id, url: URL.createObjectURL(new Blob([o], { type: 'audio/mpeg' })), pauses: r.j.pauses, version: r.j.version, choix: v };
     pret('Lancer l\'appel', 'lancer', false);
   }).catch(function () { pret('Pas de connexion. Réessayer', 'recharger', false); });
+}
+// Le proche ouvre l'accès payé sur son téléphone, directement à la fiche du prénom (même lien que le cadeau, TJ-330)
+function apPartager(p, b) {
+  var lien = 'https://monperenoel.ca/dictionnaire.html?acces=' + encodeURIComponent(jeton) + '&prenom=' + encodeURIComponent(p.id) + '&utm_source=partage-appel';
+  var texte = '📞 Le père Noël veut appeler ' + p.nom + '! Ouvre ce lien sur ton téléphone, puis touche « Appel du père Noël » :';
+  if (navigator.share) { navigator.share({ title: 'Un appel du père Noël', text: texte, url: lien }).catch(function () {}); return; }
+  (navigator.clipboard ? navigator.clipboard.writeText(texte + ' ' + lien) : Promise.reject())
+    .then(function () { b.textContent = 'Lien copié : collez-le dans un message'; }, function () { prompt('Copiez ce lien :', lien); });
 }
 function apFiche(p, info) { apTaire(); afficherNom(p, info ? '<p class="ap-info" role="status">' + esc(info) + '</p>' : ''); voirDetail(); }
 
@@ -156,6 +165,7 @@ function apClic(b) { // touchers dans la fiche ; renvoie vrai si le bouton est �
   if (!a) return false;
   if (a === 'offre') montrerOffre(nomChoisi);
   else if (a === 'preparer') { if (audio) audio.pause(); apPreparer(nomChoisi); }
+  else if (a === 'partager') apPartager(nomChoisi, b);
   else if (a === 'refaire') {
     var p = nomChoisi; b.disabled = true;
     appelApi('/telephone/recommencer', { prenom: p.id }).then(function (r) {

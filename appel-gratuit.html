@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Le père Noël vous appelle · Mon père Noël</title>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Mon père Noël">
+<meta property="og:title" content="📞 Le père Noël vous appelle! Pour quel prénom?">
+<meta property="og:description" content="Attendez son appel : il demande un enfant au hasard parmi 1 400 prénoms. Gratuit.">
+<meta property="og:url" content="https://monperenoel.ca/appel-gratuit.html">
+<meta property="og:image" content="https://monperenoel.ca/partage-appel.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="fr_CA">
+<meta name="description" content="Attendez un appel gratuit du père Noël, simulé à l'écran, avec un prénom choisi au hasard parmi 1 400.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="appel.css">
+<style>
+/* TJ-365. Compatible avec le Safari ancien : pas de light-dark(), inset, gap en flex ni aspect-ratio. */
+:root{--gold:#f2b632;--red:#b3122b;--red2:#8e0c21;--pine:#1f5c3d}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--red2);background:radial-gradient(circle at 80% -10%,#d8233f 0,var(--red) 45%,var(--red2) 100%);color:#fff;font:17px/1.45 Nunito,system-ui,sans-serif}
+main{max-width:480px;margin:0 auto;padding:16px 16px 32px;text-align:center}
+.marque{display:inline-block;padding:8px;color:#fff;font:800 16px "Baloo 2",sans-serif;text-decoration:none}
+h1,h2{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.08;margin:0}
+h1{font-size:34px}h2{font-size:26px}
+main p{margin:8px 0 0}
+main>svg{display:block;width:170px;height:170px;margin:14px auto}
+.gros{display:flex;align-items:center;justify-content:center;width:100%;min-height:58px;margin-top:14px;padding:10px 16px;border:0;border-radius:16px;background:var(--gold);color:#3a2200;font:800 19px/1.2 Nunito,sans-serif;text-decoration:none;cursor:pointer}
+.gros svg{flex:none;width:26px;height:26px;margin-right:10px}
+.gros.fb{background:#1877f2;color:#fff}
+.gros.contour{background:transparent;color:#fff;border:2px solid #ffffffaa}
+.gros:disabled{opacity:.6}
+.note{font-size:14px;opacity:.92}
+.forfait{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:54px;margin-top:8px;padding:8px 16px;border:0;border-radius:14px;background:#fff;color:#241414;font:700 17px Nunito,sans-serif;cursor:pointer}
+.forfait span{text-align:left}.forfait small{display:block;font-size:14px;line-height:1.25;color:#1f5c3d}
+.forfait b{flex:none;margin-left:10px;font:800 20px "Baloo 2",sans-serif}
+main .exemple{display:inline-block;margin-top:10px;padding:4px 14px;border-radius:99px;background:#fff;color:#8e0c21;font-size:15px;font-weight:800}
+.lien{font-weight:700}
+#info{font-weight:700}
+</style>
+</head>
+<body>
+<main>
+  <a class="marque" href="./">monperenoel.ca</a>
+  <div id="fiche" aria-live="polite"></div>
+</main>
+<script>
+// Variables globales en var (ancien Safari de l'iPhone, TJ-313). appel.js attend ces noms-ci du dictionnaire.
+var API = /^(localhost|127\.)/.test(location.hostname) ? 'http://localhost:4000/api/perenoel' : 'https://movebox.onrender.com/api/perenoel';
+var jeton = null, acces = null, audio = null, nomChoisi = null;
+function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function appelApi(chemin, corps) {
+  return fetch(API + chemin, { method: corps ? 'POST' : 'GET', headers: { 'Content-Type': 'application/json' }, body: corps ? JSON.stringify(corps) : undefined })
+    .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, statut: r.status, j: j }; }); });
+}
+</script>
+<script src="appel.js"></script>
+<script src="appel-gratuit.js"></script>
+</body>
+</html>

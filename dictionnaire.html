@@ -871,7 +871,7 @@ ${couvre(p) ? '' : blocExtrait(p)}${boutonsMessages(p, actif)}`;
     prenoms.forEach(p => { p.double = vus[p.cle] > 1; });
     champ.placeholder = 'Ex. Emma, Éliott…';
     // Venu de l'accueil (?prenom=) : TJ-345, son profil gratuit s'affiche tout de suite (le son attend un toucher)
-    var demande = new URLSearchParams(location.search).get('prenom');
+    var demande = params.get('prenom'); // lu avant que l'adresse soit nettoyée (lien partagé avec ?acces=)
     var pd = demande && prenoms.find(p => p.id === demande);
     if (pd) {
       champ.value = pd.nom; history.replaceState(null, '', location.pathname);
