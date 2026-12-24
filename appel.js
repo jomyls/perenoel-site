@@ -55,7 +55,7 @@ function apCharger(p) {
     var s = atob(r.j.mp3), o = new Uint8Array(s.length), i;
     for (i = 0; i < s.length; i++) o[i] = s.charCodeAt(i);
     if (apMessage) URL.revokeObjectURL(apMessage.url);
-    apMessage = { id: p.id, url: URL.createObjectURL(new Blob([o], { type: 'audio/mpeg' })), pauses: r.j.pauses };
+    apMessage = { id: p.id, url: URL.createObjectURL(new Blob([o], { type: 'audio/mpeg' })), pauses: r.j.pauses, version: r.j.version };
     pret('Lancer l\'appel', 'lancer', false);
   }).catch(function () { pret('Pas de connexion. Réessayer', 'recharger', false); });
 }
@@ -65,16 +65,15 @@ function apFiche(p, info) { apTaire(); afficherNom(p, info ? '<p class="ap-info"
 function apAttente() { try { return JSON.parse(localStorage.getItem('pn_appels_finis')) || []; } catch (e) { return []; } }
 function apGarderAttente(l) { try { localStorage.setItem('pn_appels_finis', JSON.stringify(l)); } catch (e) {} }
 function apSignaler() {
-  apAttente().forEach(function (id) {
-    appelApi('/telephone/fin', { prenom: id }).then(function (r) {
+  apAttente().forEach(function (x) { // « emma|noel » : prénom et version de l'appel joué (TJ-360)
+    appelApi('/telephone/fin', { prenom: x.split('|')[0], version: x.split('|')[1] }).then(function (r) {
       if (!r.ok && r.statut !== 403 && r.statut !== 404) return;
-      apGarderAttente(apAttente().filter(function (x) { return x !== id; }));
+      apGarderAttente(apAttente().filter(function (y) { return y !== x; }));
       if (r.ok) acces = r.j;
     }).catch(function () {});
   });
 }
 function apReprendreAttente() { // au chargement de la page
-  apAttente().forEach(function (id) { apFaits[id] = Date.now(); });
   if (jeton) apSignaler();
 }
 
@@ -149,7 +148,7 @@ function apClic(b) { // touchers dans la fiche ; renvoie vrai si le bouton est �
     appelApi('/telephone/recommencer', { prenom: p.id }).then(function (r) {
       if (!r.ok) { b.disabled = false; return; }
       acces = r.j; delete apFaits[p.id];
-      apGarderAttente(apAttente().filter(function (x) { return x !== p.id; }));
+      apGarderAttente(apAttente().filter(function (x) { return x.split('|')[0] !== p.id; }));
       apFiche(p);
     }).catch(function () { b.disabled = false; });
   }
@@ -185,10 +184,22 @@ apSon.addEventListener('ended', function () {
   if (apPhase !== 'parle') return;
   var id = apP.id, l = apAttente();
   delete apCoupes[id]; apFaits[id] = Date.now();
-  if (l.indexOf(id) < 0) l.push(id);
+  var cle = id + '|' + (apMessage.version || '');
+  if (l.indexOf(cle) < 0) l.push(cle);
   apGarderAttente(l); apSignaler();
   apAller('termine'); apEl('apEtat').textContent = 'Appel terminé';
 });
 apEl('apEncore').addEventListener('click', function () { apLancer(5); });
 apEl('apRetour').addEventListener('click', function () { apQuitter(apCoupes[apP.id] ? 'L\'appel a été coupé avant la fin. Il n\'est pas perdu.' : ''); });
+// Page restée ouverte d'un jour à l'autre : l'appel du 25 remplace celui du 24 sans recharger
+var apJour = new Date().toDateString();
+document.addEventListener('visibilitychange', function () {
+  if (document.hidden || apPhase !== 'repos' || !jeton || apJour === new Date().toDateString()) return;
+  apJour = new Date().toDateString();
+  appelApi('/acces').then(function (r) {
+    if (!r.ok || apPhase !== 'repos') return;
+    acces = r.j; apFaits = {}; apCoupes = {}; apMessage = null;
+    if (nomChoisi && document.querySelector('.ap-carte')) afficherNom(nomChoisi);
+  }).catch(function () {});
+});
 document.addEventListener('visibilitychange', function () { if (!document.hidden && apPhase !== 'repos' && apPhase !== 'termine' && apPhase !== 'coupe') apEveil(true); });
