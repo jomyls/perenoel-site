@@ -465,9 +465,10 @@ if (Date.now() >= FIN_AJOUTS) document.getElementById('bandeau').hidden = true;
     var libre = !couvre(p);
     return `<div class="gratuit"><button type="button" data-joyeux="1">Joyeux Noël, ${esc(p.nom)}${tag}</button>${libre && !p.generique ? `<button type="button" data-m="manger">🍽 Mange bien ton repas${tag}</button><button type="button" data-m="drole_rire">😂 Le fou rire${tag}</button>` : ''}</div>
       ${apCarte(p)}
+      ${couvre(p) ? '' : blocExtrait(p)}
       ${avisDonne ? '' : '<button type="button" class="avis-b" data-avis="1">💬 Donnez-nous votre avis (10 secondes)</button><div id="avis"></div>'}
       ${acces && acces.cadeau && jeton ? '<button type="button" class="envoi cadeau" data-envoicadeau="1">🎁 Envoyer le cadeau à un proche</button>' : ''}
-${couvre(p) ? '' : blocExtrait(p)}${boutonsMessages(p, actif)}`;
+${boutonsMessages(p, actif)}`;
   }
   // TJ-322 : les 8 premières secondes de « L'appel du pôle Nord » avec le prénom, gratuites.
   // Chargées d'avance (l'iPhone exige un son prêt au toucher) ; seul le toucher « Écouter » est compté.
