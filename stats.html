@@ -72,6 +72,7 @@ h2{font-size:17px;margin:22px 0 4px}
       <div><h2>Provenance</h2><div class="liste" id="sources"></div><button type="button" class="plus" id="sourcesPlus" hidden></button></div>
       <div><h2>Région</h2><div class="liste" id="regions"></div><button type="button" class="plus" id="regionsPlus" hidden></button></div>
     </div>
+    <div id="achetes" hidden><h2>Appels achetés</h2><div class="act" id="achetesListe"></div></div>
     <h2>Activité récente</h2>
     <div class="act" id="activite"></div>
     <button type="button" class="plus" id="activitePlus" hidden>Voir 20 de plus</button>
@@ -126,6 +127,20 @@ function boutons(l) {
     }).join('') + (zeros.length ? '<p class="zero">Aucun clic : ' + zeros.join(', ') + '.</p>' : '') : '';
   }).join('');
 }
+// TJ-386 : ce que le téléphone a signalé pour chaque appel à 2,99 $ ; sans signal, on ne peut rien conclure
+var GESTES = { charge: 'Appel prêt', repondu: 'Répondu', fini: 'Écouté jusqu\'au bout', coupe: 'Raccroché avant la fin', erreur: 'Erreur' };
+function achetes(l) {
+  $('achetes').hidden = !l.length;
+  $('achetesListe').innerHTML = l.map(function (a) {
+    var etat = [];
+    if (a.fini) etat.push('<span class="paye">écouté jusqu\'au bout</span>');
+    if (a.erreur) etat.push('<span class="non">erreur signalée</span>');
+    if (!etat.length) etat.push(a.journal.length ? 'pas écouté au complet' : 'aucun signal reçu');
+    return '<div><b>' + escH(a.prenom || '?') + '</b> · ' + etat.join(' · ') + '<small>Acheté : ' + quand(a.date) + '</small>' + a.journal.map(function (x) {
+      return '<small>' + quand(x.le) + ' · ' + escH(GESTES[x.geste] || x.geste) + (x.code ? ' (' + escH(x.code) + ')' : '') + ' · ' + escH(x.appareil || '') + (x.acheteur ? '' : ' · autre téléphone') + '</small>';
+    }).join('') + '</div>';
+  }).join('');
+}
 // « tél. a3f2 » = début du numéro au hasard du téléphone (TJ-367)
 function ligneActivite(x) {
   return '<div>' + (x.prenom ? '<b>' + escH(x.prenom) + '</b> · ' : '') + (x.bouton ? escH(x.bouton) : 'recherche' + (x.trouve ? '' : ' · <span class="non">introuvable</span>')) + (x.paye ? ' · <span class="paye">a payé</span>' : '')
@@ -166,6 +181,7 @@ function charger() {
       barres(j); boutons(j.boutons || []);
       courte('top', j.top, j.nbPrenoms || 0, 'top'); courte('absents', j.absents, j.nbIntrouvables || 0, 'absents');
       courte('sources', j.sources || [], (j.sources || []).length); courte('regions', j.regions || [], (j.regions || []).length);
+      achetes(j.appelsAchetes || []);
       activite(j.activite || { liste: [] });
     })
     .catch(function () { $('err').textContent = 'Pas de connexion au serveur.'; });

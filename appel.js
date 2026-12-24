@@ -146,6 +146,9 @@ function apReprendreAttente() { // au chargement de la page
   if (jeton) apSignaler();
 }
 
+// TJ-386 : étapes d'un appel acheté, remplacé par appel-proche.html ; ailleurs, rien n'est noté
+var apJournal = function () {};
+
 // ===== Appel =====
 // Un seul lecteur, débloqué par le toucher du parent : il peut ensuite sonner sans autre toucher
 function apJouer(src, boucle) { apSon.src = src; apSon.loop = boucle; apLire(); }
@@ -153,6 +156,7 @@ function apLire() {
   var p = apSon.play();
   if (p && p.catch) p.catch(function (err) {
     if (err && err.name === 'AbortError') return;
+    apJournal('erreur', (apPhase === 'parle' ? 'appel : ' : 'sonnerie : ') + (err && err.name));
     if (apPhase === 'parle') apPause(); else if (apPhase === 'sonne') apEl('apEtat').textContent = 'Appel entrant (son bloqué)';
   });
 }
@@ -199,7 +203,7 @@ function apTic() { // durée affichée ; la bouche s'arrête pendant les pauses 
   apEl('apEtat').textContent = Math.floor(s / 60) + ':' + (s % 60 < 10 ? '0' : '') + s % 60;
 }
 function apRepondre() {
-  apVibrer(0); apCoupes[apP.id] = 1;
+  apVibrer(0); apCoupes[apP.id] = 1; apJournal('repondu');
   apAller('parle'); apJouer(apMessage.url, false); apEl('apEtat').textContent = '0:00';
   apHorloge = setInterval(function () { if (!apSon.paused) apTic(); }, 250);
 }
@@ -249,12 +253,13 @@ apEl('apOui').addEventListener('click', function () {
 apEl('apNon').addEventListener('click', function () {
   if (apPhase === 'attente') apQuitter('Appel annulé. Il reste disponible.');
   else if (apPhase === 'sonne') apQuitter('Appel refusé. Il reste disponible.');
-  else { apAller('coupe'); apSon.pause(); apEl('apEtat').textContent = 'Appel coupé avant la fin'; }
+  else { apJournal('coupe', Math.floor(apSon.currentTime || 0) + ' s'); apAller('coupe'); apSon.pause(); apEl('apEtat').textContent = 'Appel coupé avant la fin'; }
 });
 apSon.addEventListener('pause', function () { if (apPhase === 'parle' && apSon.paused && !apSon.ended) apPause(); });
-apSon.addEventListener('error', function () { if (apPhase === 'parle') apPause(); });
+apSon.addEventListener('error', function () { if (apPhase !== 'parle') return; apJournal('erreur', 'son illisible, code ' + (apSon.error && apSon.error.code)); apPause(); });
 apSon.addEventListener('ended', function () {
   if (apPhase !== 'parle') return;
+  apJournal('fini');
   var id = apP.id, l = apAttente();
   delete apCoupes[id];
   if (apMessage.choix) { apAller('termine'); apEl('apEtat').textContent = 'Appel terminé'; return; } // appel choisi : rien à compter

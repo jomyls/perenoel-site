@@ -85,6 +85,29 @@ function aqPret(t) { aqBouton.disabled = false; aqBouton.innerHTML = apTel() + t
 // TJ-371 : retour de Stripe (?session_id=) après l'achat d'un appel seul ; l'adresse devient celle de l'appel, à garder ou à envoyer
 var aqSession = (/[?&]session_id=(cs_[A-Za-z0-9_]+)/.exec(location.search) || [])[1] || '';
 function aqAcheteur() { try { return localStorage.getItem('pn_appel_achete') === aqCle; } catch (e) { return false; } }
+// TJ-386 : journal de l'appel acheté, gardé sur le téléphone et renvoyé si le réseau manque
+var aqEnvois = false, aqMemoire = [];
+function aqJournalLu() { try { return JSON.parse(localStorage.getItem('pn_journal')) || []; } catch (e) { return aqMemoire; } }
+function aqJournalGarder(l) { aqMemoire = l.slice(-40); try { localStorage.setItem('pn_journal', JSON.stringify(aqMemoire)); } catch (e) {} }
+function aqJournalEnvoyer() { // un à la fois, dans l'ordre
+  var x = aqJournalLu()[0];
+  if (aqEnvois || !x) return;
+  aqEnvois = true;
+  fetch(API + '/appel-journal', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ cle: x.cle, numero: x.numero, geste: x.geste, code: x.code, acheteur: x.acheteur, ilya: Date.now() - x.le }) }).then(function (r) {
+    aqEnvois = false;
+    if (!r.ok && r.status !== 400 && r.status !== 404) return; // gardé pour plus tard
+    aqJournalGarder(aqJournalLu().filter(function (y) { return y.numero !== x.numero; }));
+    aqJournalEnvoyer();
+  }).catch(function () { aqEnvois = false; });
+}
+apJournal = function (geste, code) {
+  if (aqOrigine !== 'paye' && !aqAcheteur()) return; // exemple gratuit : rien à noter
+  var n = Array.prototype.map.call(crypto.getRandomValues(new Uint8Array(8)), function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
+  aqJournalGarder(aqJournalLu().concat({ cle: aqCle, numero: n, geste: geste, code: code || null, acheteur: aqAcheteur(), le: Date.now() }));
+  aqJournalEnvoyer();
+};
+window.addEventListener('online', aqJournalEnvoyer);
 function aqActiver() {
   aqBouton.disabled = true; aqBouton.textContent = 'Vérification du paiement…';
   appelApi('/appel-achete', { session_id: aqSession }).then(function (r) {
@@ -113,7 +136,7 @@ function aqCharger() {
   aqBouton.disabled = true; aqBouton.textContent = 'Un instant…';
   appelApi('/appel-lien/' + aqCle).then(function (r) {
     if (r.statut === 404) { aqBouton.style.display = 'none'; apEl('info').textContent = r.j.message || 'Cet appel n\'existe plus.'; apEl('suite').hidden = false; return; }
-    if (!r.ok) throw new Error('appel');
+    if (!r.ok) throw new Error('serveur ' + r.statut);
     var s = atob(r.j.mp3), o = new Uint8Array(s.length), i;
     for (i = 0; i < s.length; i++) o[i] = s.charCodeAt(i);
     apP = { id: r.j.id, nom: r.j.nom }; aqOrigine = r.j.origine;
@@ -122,7 +145,8 @@ function aqCharger() {
     apEl('garder').hidden = !aqAcheteur();
     apEl('info').textContent = aqAcheteur() ? 'Merci! Montez le volume et préparez-vous à lui donner le téléphone.' : 'Montez le volume.';
     aqPret(aqAcheteur() ? 'Déclencher l\'appel' : 'Recevoir l\'appel');
-  }).catch(function () { apEl('info').textContent = 'Pas de connexion.'; aqPret('Réessayer'); });
+    apJournal('charge');
+  }).catch(function (e) { apJournal('erreur', 'chargement : ' + (e && e.message)); apEl('info').textContent = 'Pas de connexion.'; aqPret('Réessayer'); });
 }
 apLancer = apSonner; // sonne tout de suite : le toucher débloque le son
 apSignaler = apGarderAttente = function () {}; // rien à compter : ce n'est pas l'appel d'un forfait
@@ -139,6 +163,7 @@ apEl('apOui').addEventListener('click', function () {
   aqNote = true;
   appelApi('/etape', { type: 'appel', son: 'recu_' + aqOrigine, prenomId: apP.id, visiteur: VISITEUR }).catch(function () {});
 });
+aqJournalEnvoyer(); // ce qui restait d'une visite sans réseau
 aqCharger();
 </script>
 </body>
