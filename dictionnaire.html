@@ -394,7 +394,7 @@ if (Date.now() >= FIN_AJOUTS) document.getElementById('bandeau').hidden = true;
   // Prénoms « collés » : phrase enregistrée une fois (morceaux) + prénom seul (noms), assemblés ici.
   // TJ-354 : nouvelle voix dans audio/v2 ; SONS ajouté aux adresses du serveur écarte l'ancienne voix gardée 24 h par le téléphone.
   // Prénoms refaits plus tard : augmenter SONS.
-  var VOIX = 'audio/v2', SONS = 'v=2';
+  var VOIX = 'audio/v2', SONS = 'v=3';
   // Les morceaux sont chargés d'avance : l'assemblage se fait pendant le toucher, sinon l'iPhone refuse le son.
   var plan = null, cacheSons = {}, dernierBlob = null;
   function chargerSon(url) {
