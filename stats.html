@@ -144,7 +144,7 @@ function charger() {
       }
       var j = r.j;
       $('cle').hidden = true; $('vue').hidden = false;
-      $('nRech').textContent = j.recherches; $('nAbs').textContent = j.introuvables; $('nAch').textContent = j.achats; var e = j.etapes || {}; var ec = j.ecoutes || []; $('nEco').textContent = ec.reduce(function (t, x) { return t + x.n; }, 0); $('nOff').textContent = e.offre || 0; $('nPai').textContent = e.paiement || 0; $('nEnv').textContent = e.envoi || 0; $('nFb').textContent = e.facebook || 0;
+      $('nRech').textContent = j.recherches; $('nAbs').textContent = j.introuvables; $('nAch').innerHTML = Number(j.achats) + (j.achatsAppel ? '<small style="display:block;font-size:12px;font-weight:600">dont ' + Number(j.achatsAppel) + ' à 2,99 $</small>' : ''); var e = j.etapes || {}; var ec = j.ecoutes || []; $('nEco').textContent = ec.reduce(function (t, x) { return t + x.n; }, 0); $('nOff').textContent = e.offre || 0; $('nPai').textContent = e.paiement || 0; $('nEnv').textContent = e.envoi || 0; $('nFb').textContent = e.facebook || 0;
       // TJ-347 : écoutes par son gratuit et acheteurs venus après
       liste($('ecoutes'), ec.map(function (x) { return { nom: x.nom + (x.acheteurs ? ' · ' + x.acheteurs + (x.acheteurs > 1 ? ' ont acheté' : ' a acheté') : ''), n: x.n }; }));
       // TJ-367 : gestes sur les appels ; « tél. a3f2 » = début du numéro au hasard du téléphone

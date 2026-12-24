@@ -41,6 +41,7 @@ main .exemple{display:inline-block;margin-top:10px;padding:4px 14px;border-radiu
 main .ap-lien{min-height:58px;margin-top:14px;border:0;border-radius:16px;background:var(--gold);color:#3a2200;font-size:19px}
 main .ap-fin{margin-top:6px;font-size:15px}
 #info{font-weight:700}
+[hidden]{display:none!important}
 a.gros.contour{margin-top:10px}
 </style>
 </head>
@@ -50,6 +51,11 @@ a.gros.contour{margin-top:10px}
   <h1 id="titre">Le père Noël vous appelle!</h1>
   <button type="button" class="gros" id="recevoir" disabled>Un instant…</button>
   <p id="info" role="status">Montez le volume.</p>
+  <button type="button" class="gros contour" id="garder" hidden>💌 Garder ou envoyer le lien</button>
+  <div id="plus" hidden><h2 style="margin-top:26px">Ça lui a plu?</h2>
+    <button type="button" class="forfait" id="complet"><span>Le forfait complet<small>50 messages avec son prénom</small></span><b>+ 7 $</b></button>
+    <p class="note" id="plusInfo" role="status">Vos 2,99 $ sont déduits. Paiement unique, sans abonnement.</p>
+    <a class="gros fb" id="fb" target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fmonperenoel.ca%2Fappel-gratuit.html%3Futm_source%3Dfacebook-appel">Partager sur Facebook</a></div>
   <div id="suite" hidden><h2 style="margin-top:26px">Et pour un autre enfant?</h2>
     <a class="gros contour" href="appel-gratuit.html?utm_source=appel-proche">Recevoir 2 appels gratuits</a>
     <a class="gros contour" href="dictionnaire.html?utm_source=appel-proche">Chercher son prénom</a></div>
@@ -76,7 +82,34 @@ if (!/^[a-f0-9]{16,40}$/.test(VISITEUR)) {
 }
 var aqCle = (/[?&]a=([a-f0-9]+)/.exec(location.search) || [])[1] || 'aucune', aqOrigine = 'exemple', aqNote = false, aqBouton = apEl('recevoir');
 function aqPret(t) { aqBouton.disabled = false; aqBouton.innerHTML = apTel() + t; }
+// TJ-371 : retour de Stripe (?session_id=) après l'achat d'un appel seul ; l'adresse devient celle de l'appel, à garder ou à envoyer
+var aqSession = (/[?&]session_id=(cs_[A-Za-z0-9_]+)/.exec(location.search) || [])[1] || '';
+function aqAcheteur() { try { return localStorage.getItem('pn_appel_achete') === aqCle; } catch (e) { return false; } }
+function aqActiver() {
+  aqBouton.disabled = true; aqBouton.textContent = 'Vérification du paiement…';
+  appelApi('/appel-achete', { session_id: aqSession }).then(function (r) {
+    if (!r.ok) { apEl('info').textContent = r.j.message || 'Achat introuvable.'; if (r.statut === 404) aqBouton.hidden = true; else aqPret('Réessayer'); return; }
+    aqCle = r.j.cle; aqSession = '';
+    try { localStorage.setItem('pn_appel_achete', aqCle); } catch (e) {}
+    history.replaceState(null, '', 'appel-proche.html?a=' + aqCle);
+    aqCharger();
+  }).catch(function () { apEl('info').textContent = 'Pas de connexion.'; aqPret('Réessayer'); });
+}
+apEl('garder').addEventListener('click', function () {
+  var b = this, u = 'https://monperenoel.ca/appel-proche.html?a=' + aqCle, t = '📞 Le père Noël veut appeler ' + apP.nom + '! Ouvre ce lien sur ton téléphone pour recevoir son appel :';
+  appelApi('/etape', { type: 'appel', son: 'envoi_paye', prenomId: apP.id, visiteur: VISITEUR }).catch(function () {});
+  if (navigator.share) { navigator.share({ title: 'Un appel du père Noël', text: t, url: u }).catch(function () {}); return; }
+  (navigator.clipboard ? navigator.clipboard.writeText(t + ' ' + u) : Promise.reject()).then(function () { b.textContent = 'Lien copié'; }, function () { prompt('Copiez ce lien :', u); });
+});
+apEl('complet').addEventListener('click', function () { // TJ-371 : le serveur retrouve l'achat et le prénom par la clé
+  var b = this; b.disabled = true;
+  function rate(m) { b.disabled = false; apEl('plusInfo').textContent = m; }
+  appelApi('/paiement', { forfait: 'un', appelCle: aqCle, visiteur: VISITEUR }).then(function (r) { if (r.j.url) location.href = r.j.url; else rate(r.j.message || 'Paiement indisponible. Réessayez.'); })
+    .catch(function () { rate('Pas de connexion. Réessayez.'); });
+});
+apEl('fb').addEventListener('click', function () { appelApi('/etape', { type: 'facebook', visiteur: VISITEUR }).catch(function () {}); });
 function aqCharger() {
+  if (aqSession) { aqActiver(); return; }
   aqBouton.disabled = true; aqBouton.textContent = 'Un instant…';
   appelApi('/appel-lien/' + aqCle).then(function (r) {
     if (r.statut === 404) { aqBouton.style.display = 'none'; apEl('info').textContent = r.j.message || 'Cet appel n\'existe plus.'; apEl('suite').hidden = false; return; }
@@ -85,9 +118,10 @@ function aqCharger() {
     for (i = 0; i < s.length; i++) o[i] = s.charCodeAt(i);
     apP = { id: r.j.id, nom: r.j.nom }; aqOrigine = r.j.origine;
     apMessage = { id: r.j.id, url: URL.createObjectURL(new Blob([o], { type: 'audio/mpeg' })), pauses: r.j.pauses, version: r.j.version };
-    apEl('titre').textContent = 'Le père Noël veut parler à ' + r.j.nom + '!';
-    apEl('info').textContent = 'Montez le volume.';
-    aqPret('Recevoir l\'appel');
+    apEl('titre').textContent = aqAcheteur() ? r.j.nom + ', le père Noël est au téléphone!' : 'Le père Noël veut parler à ' + r.j.nom + '!';
+    apEl('garder').hidden = !aqAcheteur();
+    apEl('info').textContent = aqAcheteur() ? 'Merci! Montez le volume et préparez-vous à lui donner le téléphone.' : 'Montez le volume.';
+    aqPret(aqAcheteur() ? 'Déclencher l\'appel' : 'Recevoir l\'appel');
   }).catch(function () { apEl('info').textContent = 'Pas de connexion.'; aqPret('Réessayer'); });
 }
 apLancer = apSonner; // sonne tout de suite : le toucher débloque le son
@@ -95,12 +129,13 @@ apSignaler = apGarderAttente = function () {}; // rien à compter : ce n'est pas
 apFiche = function (p, info) { // retour de l'écran d'appel
   if (apPhase !== 'repos') apAller('repos');
   apEl('info').textContent = info || 'Vous pouvez le réécouter quand vous voulez.';
-  aqPret(apFaits[p.id] ? 'Réécouter l\'appel' : 'Recevoir l\'appel');
-  apEl('suite').hidden = !apFaits[p.id];
+  aqPret(apFaits[p.id] ? 'Réécouter l\'appel' : aqAcheteur() ? 'Déclencher l\'appel' : 'Recevoir l\'appel');
+  apEl('suite').hidden = !apFaits[p.id] || aqAcheteur();
+  apEl('plus').hidden = !apFaits[p.id] || !aqAcheteur();
 };
 aqBouton.addEventListener('click', function () { if (apMessage) apLancer(); else aqCharger(); });
 apEl('apOui').addEventListener('click', function () {
-  if (apPhase !== 'parle' || aqNote) return;
+  if (apPhase !== 'parle' || aqNote || aqAcheteur()) return; // l'acheteur n'est pas un proche
   aqNote = true;
   appelApi('/etape', { type: 'appel', son: 'recu_' + aqOrigine, prenomId: apP.id, visiteur: VISITEUR }).catch(function () {});
 });
