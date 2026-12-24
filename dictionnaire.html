@@ -486,8 +486,7 @@ ${boutonsMessages(p, actif)}`;
     return `<div class="extrait">
       <p class="urgent" style="margin-top:0">Prêt pour le réveillon du 24 : accès immédiat</p>
       <button type="button" class="tout" data-offre="1">Débloquer ${esc(p.nom)} · 9,99 $</button>
-      <button type="button" class="tout" data-offre="1">✉ Débloquer et envoyer ${n} messages et + à un proche</button>
-      <p class="ex-t" style="text-align:center">${n} messages du père Noël, cadeaux compris${tous ? ` + ${tous} répliques sans prénom` : ''}</p>
+      <p class="ex-t" style="text-align:center">${n} messages du père Noël${tous ? ` + ${tous} répliques sans prénom` : ''}</p>
       <p class="sur">Accès valide 1 an · Paiement par carte de crédit - Stripe</p></div>`;
   }
   function jouerExtrait(p, el) {
