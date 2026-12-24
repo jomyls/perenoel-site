@@ -447,7 +447,7 @@ function quandAjout() { return new Date(Date.now() - 5 * 3600000).getUTCHours() 
       `<button type="button" data-note="${k}" aria-pressed="false">${k}</button>`).join('')}</div>
       <div class="bouts"><span>1 : à améliorer</span><span>10 : magique</span></div>
       <label class="lab" for="avisTexte">Votre message</label>
-      <textarea id="avisTexte" maxlength="${MAX_MESSAGE}" rows="6" placeholder="Racontez-nous, jusqu'à 5 phrases (facultatif)"></textarea>
+      <textarea id="avisTexte" maxlength="${MAX_MESSAGE}" rows="6" placeholder="Racontez-nous, jusqu'à 5 phrases (facultatif). Un problème? Ajoutez votre courriel pour une réponse."></textarea>
       <p class="compte" id="avisCompte">0 / ${MAX_MESSAGE}</p>
       <button type="button" class="avis-ok" data-envoyeravis="1">${ENVELOPPE}<span>Envoyer</span></button><p class="avis-m" id="avisMsg" role="alert"></p>
       <button type="button" class="avis-x" data-fermeravis="1">Fermer</button></div></div>`;
@@ -659,7 +659,8 @@ ${boutonsMessages(p, actif)}`;
         (Date.now() < Date.UTC(2027, 0, 1, 5) ? '<div class="prime"><span aria-hidden="true">🎁</span><div><b>En prime, le 1er janvier</b>Un courriel du père Noël pour <span id="primeQui"></span></div></div>' : '') +
         '<button type="button" class="f ok payer" data-payer="un"></button>' +
         `<div class="etapes"><b>Aucun compte à créer</b><ol><li>Choisissez un forfait</li><li>Payez par carte de crédit</li><li>Tout se débloque sur ce téléphone</li></ol></div>
-        <p class="sur">Paiement par carte de crédit - Stripe · Remboursé si ça ne fonctionne pas sur votre téléphone</p>
+        <p class="sur">Paiement par carte de crédit - Stripe</p>
+        <p class="sur">Vente finale, sans remboursement pour un changement d'avis. Si un message ou un appel ne joue pas au complet à cause d'un problème de notre côté, écrivez-nous : nous le réparons ou le remboursons.</p>
         <button type="button" class="deja" data-deja="1">J'ai déjà payé<small>Retrouver mon accès avec mon courriel</small></button>
         <button type="button" class="lien retour" data-retour="1">Retour</button>`;
     bas(`<div class="sit">Forfaits${p ? ' · ' + esc(p.nom) : ''}</div><div class="offre" id="offre">${corps}</div>`);
