@@ -183,6 +183,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 @keyframes defile{to{transform:translateX(-100%)}}
 @media (prefers-reduced-motion:reduce){.bandeau{white-space:normal;text-align:center;padding:9px 12px;line-height:1.3}.bandeau span{padding-left:0;animation:none}}
 </style>
+<link rel="stylesheet" href="appel.css">
 </head>
 <body>
 <!-- TJ-350 : prénoms introuvables ajoutés chaque soir à 23 h (heure du Québec) ; bandeau retiré seul après l'ajout du 24 décembre -->
@@ -233,6 +234,7 @@ if (Date.now() >= FIN_AJOUTS) document.getElementById('bandeau').hidden = true;
   <div id="cats"><p>Chargement du dictionnaire…</p></div></div>
   <p class="foot">Voix : synthèse Windows « Claude » (fr-CA), grave et légèrement rauque, accordée sur le rire. Rire : « SantaClaus_HoHoHo » de Bollenator, rendu plus grave, <a href="https://freesound.org/people/Bollenator/sounds/325180/">Freesound</a>, licence CC0. Prototype de test, sans reconnaissance vocale.</p>
 </main>
+<script src="appel.js"></script>
 <script>
 // Variables globales en var : l'ancien Safari de l'iPhone ne retrouve pas les const/let ni les variables
 // d'une fonction englobante quand une fonction est rappelée plus tard (TJ-313)
@@ -461,6 +463,7 @@ if (Date.now() >= FIN_AJOUTS) document.getElementById('bandeau').hidden = true;
     // TJ-330 : « Début du message » rejoint les sons gratuits ; Facebook reçoit une vidéo « Joyeux Noël, <prénom>! »
     var libre = !couvre(p);
     return `<div class="gratuit"><button type="button" data-joyeux="1">Joyeux Noël, ${esc(p.nom)}${tag}</button>${libre && !p.generique ? `<button type="button" data-m="manger">🍽 Mange bien ton repas${tag}</button><button type="button" data-m="drole_rire">😂 Le fou rire${tag}</button>` : ''}</div>
+      ${apCarte(p)}
       ${avisDonne ? '' : '<button type="button" class="avis-b" data-avis="1">💬 Donnez-nous votre avis (10 secondes)</button><div id="avis"></div>'}
       ${acces && acces.cadeau && jeton ? '<button type="button" class="envoi cadeau" data-envoicadeau="1">🎁 Envoyer le cadeau à un proche</button>' : ''}
 ${couvre(p) ? '' : blocExtrait(p)}${boutonsMessages(p, actif)}`;
@@ -657,7 +660,7 @@ ${couvre(p) ? '' : blocExtrait(p)}${boutonsMessages(p, actif)}`;
     voirDetail();
   }
   surClic(e => {
-    var b = cible(e).closest('button'); if (!b) return;
+    var b = cible(e).closest('button'); if (!b || apClic(b)) return;
     var p = nomChoisi;
     if (b.dataset.joyeux && p) { direNom(p); return; }
     if (b.dataset.offre) { montrerOffre(p); return; }
@@ -915,6 +918,7 @@ ${couvre(p) ? '' : blocExtrait(p)}${boutonsMessages(p, actif)}`;
   });
   Promise.all([accesPret, prenomsPrets, messagesPrets, dicoPret]).then(r => {
     majVerrous();
+    apReprendreAttente();
     if (acces && acces.valide) prechargerPourTous();
     if (r[0] !== 'merci') return;
     var merci = acces.cadeau
