@@ -12,6 +12,7 @@
 .ap-inclus b{color:#1f5c3d}
 /* TJ-389 : l'exemple d'appel bien en vue, d'une autre couleur que l'achat */
 a.ap-lien.ap-exemple{min-height:58px;padding:6px 12px;border:0;border-radius:14px;background:#fff;color:#8e0c21;font-size:17px}
+.ap-lien svg{width:22px;height:22px;margin-right:8px;vertical-align:-5px}
 .ap-exemple svg{flex:none;width:24px;height:24px;margin-right:8px}
 .ap-exemple .tag{flex:none;background:#5a3a00;color:#fdf1d3}
 a.ap-lien{display:flex;align-items:center;justify-content:center;text-decoration:none}

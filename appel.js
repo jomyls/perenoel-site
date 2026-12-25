@@ -9,6 +9,7 @@ var apVersion = ''; // appel choisi (TJ-362) : seulement si le serveur envoie «
 var apSon, apEcran;
 function apEl(i) { return document.getElementById(i); }
 function apTel(t) { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor"' + (t ? ' transform="rotate(135 12 12)"' : '') + ' d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg>'; }
+var AP_LETTRE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7l8.5 6.5L20.5 7"/></svg>'; // TJ-394 : enveloppe de tous les boutons d'envoi
 
 // TJ-387 : conditions affichées avant l'achat, page de l'exemple ; même sens que CONDITIONS_VENTE du serveur (page Stripe)
 var AP_VENTE = 'Vente finale, sans remboursement pour un changement d\'avis. Si un message ou un appel ne joue pas au complet à cause d\'un problème de notre côté, écrivez-nous : nous le réparons ou le remboursons.';
@@ -35,7 +36,7 @@ function apCarte(p) {
   else if (le) h = '<button type="button" class="ap-grand" data-ap="preparer">' + apTel() + '<span>Réécouter l\'appel<small>Écouté le ' + apQuand(le) + '</small></span></button>'; // TJ-390 : sans limite
   else h = '<button type="button" class="ap-grand" data-ap="preparer">' + apTel() + '<span>' + (apCoupes[p.id] ? 'Reprendre l\'appel' : 'Appel du père Noël') + '<small>Pour ' + n + ', à réécouter sans limite</small></span></button>';
   return '<div class="ap-carte">' + h + '<p class="ap-fin">' + 'Appel simulé à l\'écran, pas un vrai appel téléphonique.' + '</p>'
-    + (apLienSpecial(p) ? '<button type="button" class="ap-lien" data-ap="special">💌 Envoyer l\'appel spécial à ' + n + '</button>' : couvre(p) && jeton ? apEnvoi(p, true) : '')
+    + (apLienSpecial(p) ? '<button type="button" class="ap-lien" data-ap="special">' + AP_LETTRE + 'Envoyer l\'appel spécial à ' + n + '</button>' : couvre(p) && jeton ? apEnvoi(p, true) : '')
     + (le && acces.appelEssai ? '<button type="button" class="ap-refaire" data-ap="refaire">Essai : refaire l\'appel</button>' : '') + '</div>';
 }
 function apChoix(p) { return ((acces && acces.appelChoix) || []).filter(function (x) { return !x.prenom || x.prenom === p.id; }); }
@@ -101,19 +102,19 @@ function apLien(p) {
 }
 function apEnvoi(p, paye) {
   apLien(p).catch(function () {});
-  return '<button type="button" class="ap-lien" data-ap="envoyer" data-apo="' + (paye ? 'paye' : 'exemple') + '">💌 Envoyer l\'appel à un proche</button>'
+  return '<button type="button" class="ap-lien" data-ap="envoyer" data-apo="' + (paye ? 'paye' : 'exemple') + '">' + AP_LETTRE + 'Envoyer l\'appel à un proche</button>'
     + '<p class="ap-fin">Votre proche ouvre le lien, touche « Recevoir l\'appel », et le père Noël appelle ' + esc(p.nom) + '. '
     + (paye ? '' : 'Gratuit pour lui aussi.') + '</p>';
 }
 function apEnvoyer(p, b) {
-  var l = apLiens[p.id], titre = '💌 Envoyer l\'appel à un proche', u, texte;
+  var l = apLiens[p.id], titre = AP_LETTRE + 'Envoyer l\'appel à un proche', u, texte;
   if (!l || !l.cle) { // réseau lent : on prépare le lien, puis un deuxième toucher l'envoie
     b.disabled = true; b.textContent = 'Préparation du lien…';
     apLien(p).then(function () { b.disabled = false; b.textContent = 'Lien prêt : touchez pour envoyer'; }, function () { b.disabled = false; b.textContent = 'Pas de connexion. Réessayer'; });
     return;
   }
   appelApi('/etape', { type: 'bouton', son: b.getAttribute('data-apo') === 'paye' ? 'envoi_fiche' : 'envoi_apres', prenomId: p.id, visiteur: VISITEUR }).catch(function () {});
-  b.textContent = titre;
+  b.innerHTML = titre;
   u = 'https://monperenoel.ca/appel-proche.html?a=' + l.cle;
   texte = '📞 Le père Noël veut appeler ' + p.nom + '! Ouvre ce lien sur ton téléphone pour recevoir son appel :';
   if (navigator.share) { navigator.share({ title: 'Un appel du père Noël', text: texte, url: u }).catch(function () {}); return; }

@@ -120,7 +120,7 @@ function barres(j) {
   }).join('');
 }
 // TJ-391 : la fiche du prénom dans l'ordre de la page, même à zéro ; ailleurs, les boutons touchés seulement ; anciens boutons en une ligne
-var FICHE = ['ecoute|prenom', 'ecoute|ex_joyeux', 'ecoute|ex_manger', 'ecoute|ex_drole_rire', 'bouton|fiche_exemple', 'bouton|fiche_debloquer'];
+var FICHE = ['ecoute|prenom', 'ecoute|ex_joyeux', 'ecoute|ex_manger', 'ecoute|ex_drole_rire', 'bouton|fiche_exemple', 'bouton|fiche_debloquer', 'bouton|fiche_proche'];
 function ligneBouton(x, page) {
   return '<div><span>' + escH(x.nom) + '<small>' + (page ? escH(x.page) + ' · ' : '') + x.telephones + ' tél.'
     + (x.acheteurs ? ' · <span class="paye">' + x.acheteurs + (x.acheteurs > 1 ? ' ont acheté ensuite' : ' a acheté ensuite') + '</span>' : '') + '</small></span><b>' + Number(x.n) + '</b></div>';

@@ -22,13 +22,13 @@ if (agDe) {
   try { history.replaceState(null, '', location.pathname + location.search.replace(/([?&])de=[a-z]+&?/, '$1').replace(/[?&]$/, '')); } catch (e) {}
 }
 // TJ-382 : envoyer la page de l'exemple ; l'aperçu du lien montre l'écran d'appel (og:image, partage-appel.jpg)
-var AG_PARTAGE = '💌 Envoyer l\'exemple à un proche';
+var AG_PARTAGE = AP_LETTRE + 'Envoyer l\'exemple à un proche';
 function agPartager(b) {
   var u = 'https://monperenoel.ca/appel-gratuit.html?utm_source=exemple-proche', texte = '📞 Le père Noël vous appelle! Écoutez un exemple gratuit sur monperenoel.ca :';
   agNoter('envoi_avant');
   if (navigator.share) { navigator.share({ title: 'Un appel du père Noël', text: texte, url: u }).catch(function () {}); return; }
   (navigator.clipboard ? navigator.clipboard.writeText(texte + ' ' + u) : Promise.reject())
-    .then(function () { b.textContent = 'Lien copié : collez-le dans un message'; setTimeout(function () { b.textContent = AG_PARTAGE; }, 4000); }, function () { prompt('Copiez ce lien :', u); });
+    .then(function () { b.textContent = 'Lien copié : collez-le dans un message'; setTimeout(function () { b.innerHTML = AG_PARTAGE; }, 4000); }, function () { prompt('Copiez ce lien :', u); });
 }
 function agAttendre(t) { return '<button type="button" class="gros" data-ag="attendre" data-b="exemple_1">' + apTel() + t + '</button>'; }
 // TJ-393 : un seul achat, le forfait 1 prénom, qui comprend l'appel ; les deux autres forfaits restent dans le dictionnaire.
