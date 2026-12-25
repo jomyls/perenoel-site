@@ -11,7 +11,7 @@ function apEl(i) { return document.getElementById(i); }
 function apTel(t) { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor"' + (t ? ' transform="rotate(135 12 12)"' : '') + ' d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg>'; }
 var AP_LETTRE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7l8.5 6.5L20.5 7"/></svg>'; // TJ-394 : enveloppe de tous les boutons d'envoi
 
-// TJ-387 : conditions affichées avant l'achat, page de l'exemple ; même sens que CONDITIONS_VENTE du serveur (page Stripe)
+// TJ-387 : conditions affichées avant l'achat, fiche et page de l'exemple ; même sens que CONDITIONS_VENTE du serveur (page Stripe)
 var AP_VENTE = 'Vente finale, sans remboursement pour un changement d\'avis. Si un message ou un appel ne joue pas au complet à cause d\'un problème de notre côté, écrivez-nous : nous le réparons ou le remboursons.';
 
 // ===== Fiche du prénom =====
@@ -21,11 +21,26 @@ function apFait(p) {
   return apFaits[p.id] || null;
 }
 function apQuand(d) { d = new Date(d); return d.toLocaleDateString('fr-CA', { day: 'numeric', month: 'long' }) + ' à ' + d.getHours() + ' h ' + (d.getMinutes() < 10 ? '0' : '') + d.getMinutes(); }
-// TJ-393 : l'appel ne se vend plus seul (2,99 $) ; il est compris dans les forfaits. Exemple et inclusions, communs à la fiche et à la page de l'exemple.
+// TJ-393, TJ-397 : l'appel est compris dans les forfaits ; seul, il se vend 2,99 $ dans la fiche. Inclusions communes à la fiche et à la page de l'exemple.
 var AP_EXEMPLE = '<a class="ap-lien ap-exemple" href="appel-gratuit.html?de=fiche">' + apTel() + 'Écouter un appel<span class="tag">Exemple</span></a>';
 function apInclus(nom, messages, repliques) { // nom vide : prénom pas encore choisi
-  return '<ul class="ap-inclus"><li><b>L\'appel du père Noël</b> ' + (nom ? 'pour ' + esc(nom) : 'avec son prénom') + ', à réécouter sans limite</li><li><b>' + messages + ' messages</b> avec son prénom</li>'
+  return '<ul class="ap-inclus"><li><b>L\'appel du père Noël</b> ' + (nom ? 'pour ' + esc(nom) : 'avec son prénom') + ', à réécouter sans limite</li><li><b>Envoyez l\'appel à un proche</b> par un lien</li><li><b>' + messages + ' messages</b> avec son prénom</li>'
     + (repliques ? '<li><b>' + repliques + ' répliques</b> sans prénom</li>' : '') + '<li><b>Accès immédiat</b>, valide 1 an</li></ul>';
+}
+// L'appel seul, sous les inclusions. Pas à un client à qui il reste un prénom : son forfait comprend l'appel.
+function apSeul(p) {
+  if (p.generique || (acces && acces.valide && acces.restants > 0)) return '';
+  return '<button type="button" class="ap-lien ap-vert" data-ap="acheter">' + apTel() + 'Débloquer l\'appel uniquement · 2,99&nbsp;$</button><p class="ap-err" id="apErr" role="alert"></p><p class="sur">' + AP_VENTE + '</p>';
+}
+function apAcheter(p, b) {
+  var avant = b.innerHTML;
+  function remettre(m) { b.disabled = false; b.innerHTML = avant; if (apEl('apErr')) apEl('apErr').textContent = m; }
+  b.disabled = true; b.textContent = 'Ouverture du paiement…'; apEl('apErr').textContent = '';
+  // Retour en arrière depuis Stripe : la page gardée par le téléphone retrouve son bouton
+  window.addEventListener('pageshow', function retour(e) { if (e.persisted) { window.removeEventListener('pageshow', retour); remettre(''); } });
+  appelApi('/paiement', { forfait: 'appel', prenom: p.id, bouton: 'fiche_appel', visiteur: VISITEUR }).then(function (r) {
+    if (r.ok && r.j.url) location.href = r.j.url; else remettre(r.j.message || 'Paiement indisponible. Réessayez.');
+  }).catch(function () { remettre('Pas de connexion. Réessayez.'); });
 }
 function apCarte(p) {
   // Appel ouvert seulement si le serveur le dit (champ « appels » de l'accès) : sinon la page reste comme avant
@@ -209,6 +224,7 @@ function apClic(b) { // touchers dans la fiche ; renvoie vrai si le bouton est �
   if (d) { apDelai = +d; l = apEl('apDelais').children; for (i = 0; i < l.length; i++) l[i].setAttribute('aria-pressed', l[i] === b ? 'true' : 'false'); return true; }
   if (!a) return false;
   if (a === 'offre') montrerOffre(nomChoisi);
+  else if (a === 'acheter') apAcheter(nomChoisi, b);
   else if (a === 'preparer') { if (audio) audio.pause(); apPreparer(nomChoisi); }
   else if (a === 'envoyer') apEnvoyer(nomChoisi, b);
   else if (a === 'refaire') {

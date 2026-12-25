@@ -492,10 +492,9 @@ ${boutonsMessages(p, actif)}`;
     var n = messages.filter(x => !(x.prenomsSeulement && p.generique)).length;
     var tous = Object.keys(sits).reduce((t, id) => t + sits[id].repliques.length, 0);
     return `<div class="separe"></div>
-      <button type="button" class="tout" data-offre="1">Débloquer ${esc(p.nom)} · 9,99 $</button>
+      <button type="button" class="tout ap-vert" data-offre="1">Débloquer ${esc(p.nom)} · 9,99 $</button>
       ${apInclus(p.generique ? '' : p.nom, n, tous)}
-      ${p.generique ? '' : `<button type="button" class="ap-lien" data-offre="proche">${AP_LETTRE}Envoyer l'appel à un proche</button>
-      <p class="sur">Compris dans le forfait à 9,99 $. Après le paiement, vous recevez un lien à envoyer.</p>`}
+      ${apSeul(p)}
       <p class="sur">Appel simulé à l'écran, pas un vrai appel téléphonique.<br>Paiement par carte de crédit - Stripe</p>`;
   }
   function afficherNom(p, avant) {
@@ -694,7 +693,7 @@ ${boutonsMessages(p, actif)}`;
     var p = nomChoisi;
     if ((b.dataset.joyeux || b.dataset.dire) && p) { direNom(p); return; }
     if (b.dataset.ex && p) { direExemple(b.dataset.ex); return; }
-    if (b.dataset.offre) { var proche = b.dataset.offre === 'proche'; noterEtape('bouton', p, proche ? 'fiche_proche' : 'fiche_debloquer'); montrerOffre(p, proche ? 'Pour envoyer l\'appel à un proche, choisissez un forfait :' : ''); return; }
+    if (b.dataset.offre) { noterEtape('bouton', p, 'fiche_debloquer'); montrerOffre(p); return; }
     if (b.dataset.envoi || b.dataset.envoison) { envoyer(voix ? null : p, b); return; }
     if (b.dataset.envoicadeau) { envoyerCadeau(b); return; }
     if (b.dataset.offrir && p) {

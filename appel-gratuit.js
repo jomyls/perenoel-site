@@ -38,7 +38,7 @@ function agForfaits() {
   if (!agNoms) { agNoms = []; fetch('prenoms.json').then(function (r) { return r.json(); }).then(function (l) { agNoms = l.filter(function (p) { return !p.generique; }); agChercher(); }).catch(function () { agNoms = null; }); }
   return '<div class="offre299"><h2>Et si le père Noël appelait votre enfant par son prénom?</h2><p>Découvrez sa réaction en direct!</p>'
     + '<label for="ag299">Son prénom</label><input id="ag299" type="text" autocomplete="off" autocapitalize="words" maxlength="30" value="' + esc(agTexte) + '"><div class="choix299" id="agChoix"></div>'
-    + '<button type="button" class="gros" data-forfait="un" id="agBouton"></button><div id="agInclus"></div>'
+    + '<button type="button" class="gros ap-vert" data-forfait="un" id="agBouton"></button><div id="agInclus"></div>'
     + '<p class="err299" id="agErr" role="alert"></p><p class="note">Paiement par carte de crédit - Stripe, sans abonnement. <a href="dictionnaire.html">Plusieurs enfants? Voir les forfaits</a></p><p class="note">' + AP_VENTE + '</p></div>';
 }
 function agChercher() { // trois prénoms au plus ; un prénom tapé en entier est choisi tout seul
