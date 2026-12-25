@@ -64,6 +64,8 @@ h2{font-size:17px;margin:22px 0 4px}
     <div id="etapes"></div>
     <h2>Boutons cliqués</h2>
     <div class="liste" id="boutons"></div>
+    <button type="button" class="plus" id="boutonsPlus" hidden></button>
+    <p class="vide" id="anciens"></p>
     <div class="deux">
       <div><h2>Prénoms</h2><div class="liste" id="top"></div><button type="button" class="plus" id="topPlus" hidden></button></div>
       <div><h2>Introuvables</h2><div class="liste" id="absents"></div><button type="button" class="plus" id="absentsPlus" hidden></button></div>
@@ -93,7 +95,7 @@ function quand(d, court) {
   if (court && periode === 'jour') return new Date(d).toLocaleTimeString('fr-CA', { timeZone: 'America/Toronto', hour: '2-digit', minute: '2-digit' });
   return new Date(d).toLocaleString('fr-CA', { timeZone: 'America/Toronto', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 }
-// TJ-385 : les 5 premiers, puis « Voir tout » (demandé au serveur pour les prénoms)
+// TJ-385, TJ-391 : les 3 premiers, puis « Voir tout » (demandé au serveur pour les prénoms)
 var dernier = null, tour = 0;
 function demander(q) {
   return fetch(API + '/stats?periode=' + periode + (q || ''), { headers: { Authorization: 'Bearer ' + cle } })
@@ -101,8 +103,8 @@ function demander(q) {
 }
 function courte(id, l, total, champ) {
   var b = $(id + 'Plus'), t = tour;
-  liste($(id), l.slice(0, 5));
-  b.hidden = !(total > 5); b.disabled = false; b.textContent = 'Voir tout (' + total + ')';
+  liste($(id), l.slice(0, 3));
+  b.hidden = !(total > 3); b.disabled = false; b.textContent = 'Voir tout (' + total + ')';
   b.onclick = function () {
     if (!champ) { liste($(id), l); b.hidden = true; return; }
     b.disabled = true;
@@ -110,22 +112,31 @@ function courte(id, l, total, champ) {
   };
 }
 function barres(j) {
-  var e = j.etapes || {}, l = [['Prénoms cherchés', j.recherches], ['Forfaits vus', e.offre], ['Paiement ouvert', e.paiement], ['Achats', j.achats]], max = 1;
+  var e = j.etapes || {}, p = (j.boutons || []).filter(function (x) { return x.id === 'ecoute|prenom'; })[0];
+  var l = [['Prénoms cherchés', j.recherches], ['Prénom écouté (gratuit)', p && p.n], ['Forfaits vus', e.offre], ['Paiement ouvert', e.paiement], ['Achats', j.achats]], max = 1;
   l.forEach(function (x) { x[1] = Number(x[1]) || 0; max = Math.max(max, x[1]); });
   $('etapes').innerHTML = l.map(function (x) {
     return '<div class="barre"><span>' + x[0] + '<b>' + x[1] + '</b></span><i style="width:' + (x[1] ? Math.max(1.5, x[1] / max * 100) : 0) + '%"></i></div>';
   }).join('');
 }
+// TJ-391 : la fiche du prénom dans l'ordre de la page, même à zéro ; ailleurs, les boutons touchés seulement ; anciens boutons en une ligne
+var FICHE = ['ecoute|prenom', 'ecoute|ex_joyeux', 'ecoute|ex_manger', 'ecoute|ex_drole_rire', 'bouton|fiche_debloquer', 'paiement|fiche_appel', 'bouton|fiche_exemple'];
+function ligneBouton(x, page) {
+  return '<div><span>' + escH(x.nom) + '<small>' + (page ? escH(x.page) + ' · ' : '') + x.telephones + ' tél.'
+    + (x.acheteurs ? ' · <span class="paye">' + x.acheteurs + (x.acheteurs > 1 ? ' ont acheté ensuite' : ' a acheté ensuite') + '</span>' : '') + '</small></span><b>' + Number(x.n) + '</b></div>';
+}
 function boutons(l) {
-  $('boutons').innerHTML = [['ecouter', 'Écouter'], ['envoyer', 'Envoyer'], ['acheter', 'Acheter'], ['avant', 'Anciens clics, sans détail']].map(function (g) {
-    var siens = l.filter(function (x) { return x.groupe === g[0]; }).sort(function (a, b) { return b.n - a.n; });
-    // Les boutons à zéro tiennent dans une seule ligne, pour raccourcir la page
-    var zeros = siens.filter(function (x) { return !x.n; }).map(function (x) { return escH(x.nom) + ' (' + escH(x.page) + ')'; });
-    return siens.length ? '<p class="groupe">' + g[1] + '</p>' + siens.filter(function (x) { return x.n; }).map(function (x) {
-      return '<div><span>' + escH(x.nom) + '<small>' + escH(x.page) + ' · ' + x.telephones + ' tél.'
-        + (x.acheteurs ? ' · <span class="paye">' + x.acheteurs + (x.acheteurs > 1 ? ' ont acheté ensuite' : ' a acheté ensuite') + '</span>' : '') + '</small></span><b>' + Number(x.n) + '</b></div>';
-    }).join('') + (zeros.length ? '<p class="zero">Aucun clic : ' + zeros.join(', ') + '.</p>' : '') : '';
-  }).join('');
+  var fiche = FICHE.map(function (id) { return l.filter(function (x) { return x.id === id; })[0]; }).filter(Boolean);
+  var anciens = l.reduce(function (t, x) { return t + (x.groupe === 'avant' ? Number(x.n) : 0); }, 0);
+  var autres = l.filter(function (x) { return x.n && x.groupe !== 'avant' && FICHE.indexOf(x.id) < 0; }).sort(function (a, b) { return b.n - a.n; });
+  function montrer(n) {
+    $('boutons').innerHTML = '<p class="groupe">Fiche du prénom</p>' + fiche.map(function (x) { return ligneBouton(x); }).join('')
+      + (autres.length ? '<p class="groupe">Ailleurs sur le site</p>' + autres.slice(0, n).map(function (x) { return ligneBouton(x, true); }).join('') : '');
+    $('anciens').textContent = anciens ? 'Anciens boutons, remplacés depuis : ' + anciens + (anciens > 1 ? ' clics' : ' clic') + '.' : '';
+    $('boutonsPlus').hidden = autres.length <= n; $('boutonsPlus').textContent = 'Voir tout (' + autres.length + ')';
+  }
+  $('boutonsPlus').onclick = function () { montrer(autres.length); };
+  montrer(5);
 }
 // TJ-386 : ce que le téléphone a signalé pour chaque appel à 2,99 $ ; sans signal, on ne peut rien conclure
 var GESTES = { charge: 'Appel prêt', repondu: 'Répondu', fini: 'Écouté jusqu\'au bout', coupe: 'Raccroché avant la fin', erreur: 'Erreur' };
@@ -144,7 +155,7 @@ function achetes(l) {
 // « tél. a3f2 » = début du numéro au hasard du téléphone (TJ-367)
 function ligneActivite(x) {
   return '<div>' + (x.prenom ? '<b>' + escH(x.prenom) + '</b> · ' : '') + (x.bouton ? escH(x.bouton) : 'recherche' + (x.trouve ? '' : ' · <span class="non">introuvable</span>')) + (x.paye ? ' · <span class="paye">a payé</span>' : '')
-    + '<small>' + quand(x.date, true) + [x.page, x.source, x.region, x.telephone && 'tél. ' + x.telephone].filter(Boolean).map(function (y) { return ' · ' + escH(y); }).join('') + '</small></div>';
+    + '<small>' + quand(x.date, true) + [x.page, x.telephone && 'tél. ' + x.telephone].filter(Boolean).map(function (y) { return ' · ' + escH(y); }).join('') + '</small></div>';
 }
 function activite(a, suite) {
   var h = a.liste.map(ligneActivite).join('');

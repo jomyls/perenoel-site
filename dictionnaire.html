@@ -166,6 +166,7 @@ main{padding:8px 16px 40px}
 .barre{height:4px;background:#ffffff55;border-radius:2px;margin:8px 0 2px}
 .barre b{display:block;height:4px;width:0;background:var(--gold);border-radius:2px;transition:width .25s linear}
 .ex-t{font-size:13px;margin:4px 0 0;color:#ffffffd9}
+.extrait .separe{border-top:1px solid #ffffff40;padding-top:10px}
 .urgent{font-weight:800;font-size:14px;color:#ffe08a;margin:10px 0 0}
 .extrait .tout{width:100%;margin-top:8px}
 .sur{font-size:12px;color:#ffffffcc;margin:8px 0 0;text-align:center}
@@ -464,15 +465,14 @@ function quandAjout() { return new Date(Date.now() - 5 * 3600000).getUTCHours() 
         `<button type="button"${ferme} data-m="${esc(m.id)}" aria-current="${m.id === actif}">${esc(m.label)}</button>` + (i === 0 && ferme && (g === 'messages' || g === 'cadeaux') ? apercu(m, p) : '')).join('')}</div>` : '';
   }).join('') + '</div>';
   function blocNom(p, actif) {
-    var tag = acces && acces.valide ? '' : '<span class="tag">✓ Gratuit</span>';
+    var tag = '<span class="tag">✓ Gratuit</span>';
     // TJ-389 : seul le prénom, dit par le père Noël, est gratuit ; les trois exemples ont un prénom au hasard choisi par le serveur
     var ex = '<span class="tag">Exemple</span>';
     return (couvre(p) ? `<div class="gratuit"><button type="button" data-joyeux="1">Joyeux Noël, ${esc(p.nom)}</button></div>`
-      : `<div class="gratuit"><button type="button" data-dire="1">🎅 Le père Noël dit « ${esc(p.nom)} »${tag}</button></div>
+      : `<div class="extrait"><div class="gratuit"><button type="button" data-dire="1">🎅 Le père Noël dit « ${esc(p.nom)} »${tag}</button></div>
       <p class="ex-t">Exemples avec un prénom au hasard :</p>
-      <div class="gratuit exemples"><button type="button" data-ex="joyeux">Joyeux Noël${ex}</button><button type="button" data-ex="manger">🍽 Mange bien ton repas${ex}</button><button type="button" data-ex="drole_rire">😂 Le fou rire${ex}</button></div>`) + `
+      <div class="gratuit exemples"><button type="button" data-ex="joyeux">Joyeux Noël${ex}</button><button type="button" data-ex="manger">🍽 Mange bien ton repas${ex}</button><button type="button" data-ex="drole_rire">😂 Le fou rire${ex}</button></div>${blocDebloquer(p)}</div>`) + `
       ${apCarte(p)}
-      ${couvre(p) ? '' : blocExtrait(p)}
       <button type="button" class="avis-b" data-avis="1">${ENVELOPPE}<span>Nous envoyer un message</span></button><div id="avis"></div>
       ${acces && acces.cadeau && jeton ? '<button type="button" class="envoi cadeau" data-envoicadeau="1">🎁 Envoyer le cadeau à un proche</button>' : ''}
 ${boutonsMessages(p, actif)}`;
@@ -485,14 +485,14 @@ ${boutonsMessages(p, actif)}`;
     fetch(API + '/etape', { method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ type: type, son: son, prenomId: p ? p.id : '', visiteur: VISITEUR }) }).catch(function () {});
   }
-  function blocExtrait(p) {
+  // TJ-391 : « Débloquer » dans le même encadré que le prénom gratuit et les exemples, avant l'appel
+  function blocDebloquer(p) {
     var n = messages.filter(x => !(x.prenomsSeulement && p.generique)).length;
     var tous = Object.keys(sits).reduce((t, id) => t + sits[id].repliques.length, 0);
-    return `<div class="extrait">
-      <p class="urgent" style="margin-top:0">Prêt pour le réveillon du 24 : accès immédiat</p>
+    return `<p class="urgent separe">Accès immédiat</p>
       <button type="button" class="tout" data-offre="1">Débloquer ${esc(p.nom)} · 9,99 $</button>
       <p class="ex-t" style="text-align:center">${n} messages du père Noël${tous ? ` + ${tous} répliques sans prénom` : ''}</p>
-      <p class="sur">Accès valide 1 an · Paiement par carte de crédit - Stripe</p></div>`;
+      <p class="sur">Accès valide 1 an · Paiement par carte de crédit - Stripe</p>`;
   }
   function afficherNom(p, avant) {
     document.querySelectorAll('.badges .on').forEach(b => b.classList.remove('on'));
@@ -906,7 +906,7 @@ ${boutonsMessages(p, actif)}`;
       // Venu de l'accueil avant que la recherche y soit notée : notée ici, pour l'accueil
       var dejaNote = ''; try { dejaNote = sessionStorage.getItem('pn_note_accueil'); } catch (e) {}
       if (dejaNote !== pd.id) noterRecherche({ trouve: true, prenomId: pd.id, page: 'accueil' });
-      Promise.all([messagesPrets, morceauxPrets]).then(() => {
+      Promise.all([messagesPrets, morceauxPrets, dicoPret]).then(() => {
         if (nomChoisi) return;
         afficherNom(pd); voirDetail();
         accesPret.then(() => { if (acces && nomChoisi === pd) afficherNom(pd); });
