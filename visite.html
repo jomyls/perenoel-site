@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>La visite du père Noël</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* TJ-395 : réservée à l'administration (le serveur répond 404 aux autres). Compatible avec le Safari ancien : pas de light-dark(), inset, gap en flex ni aspect-ratio. */
+:root{color-scheme:light dark;--bg:#fbf7f2;--ink:#241414;--mute:#6d5552;--red:#b3122b;--pine:#1f5c3d;--card:#fff;--line:#d9c3ba;--creux:#f1e6de}
+@media (prefers-color-scheme:dark){:root{--bg:#14090b;--ink:#f6ece6;--mute:#c9b3ad;--card:#22121a;--line:#523541;--creux:#2a1720}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Nunito,system-ui,sans-serif}
+main{max-width:480px;margin:0 auto;padding:12px 14px calc(24px + env(safe-area-inset-bottom))}
+h1{font:800 21px/1.15 "Baloo 2",Nunito,sans-serif;margin:0 0 10px;text-align:center}
+button{font-family:inherit;color:var(--ink);cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:focus-visible{outline:3px solid #f2b632;outline-offset:2px}
+.haut{position:-webkit-sticky;position:sticky;top:0;z-index:5;background:var(--bg);padding:6px 0 4px}
+.onglets{display:grid;grid-template-columns:1fr 1fr;grid-gap:4px;background:var(--creux);border-radius:14px;padding:4px}
+.onglets button{min-height:48px;border:0;border-radius:11px;background:transparent;font-size:17px;font-weight:800}
+.onglets button[aria-selected=true]{background:var(--red);color:#fff}
+.fil{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));margin:12px 0 4px}
+.fil button{position:relative;min-height:60px;padding:0;border:0;background:transparent;font-size:12px;font-weight:700;color:var(--mute)}
+.fil span{position:relative;z-index:1;display:block;width:34px;height:34px;margin:0 auto 4px;border-radius:50%;border:2px solid var(--line);background:var(--card);font-size:16px;line-height:30px}
+.fil button+button::before{content:"";position:absolute;top:16px;left:-50%;width:100%;height:3px;background:var(--line)}
+.fil .fait span{background:var(--pine);border-color:var(--pine);color:#fff}
+.fil .fait+button::before{background:var(--pine)}
+.fil .ici{color:var(--ink);font-weight:800}
+.fil .ici span{background:var(--red);border-color:var(--red)}
+#info{min-height:22px;margin:2px 0 8px;text-align:center;font-size:14px;color:var(--mute)}
+.r{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;width:100%;min-height:60px;margin:0 0 8px;padding:10px 12px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);text-align:left;font-size:16px;line-height:1.35}
+.r b{-webkit-flex:none;flex:none;width:34px;font-size:20px;text-align:center;margin-right:10px}
+.r small{display:block;font-size:14px;font-weight:700;color:var(--mute)}
+.r.suiv{background:var(--red);border-color:var(--red);color:#fff;font-size:19px;font-weight:700;padding:18px 12px}
+.r.suiv small{color:#fff;font-size:15px}
+.r.fait{color:var(--mute)}
+.r.fait b{color:var(--pine)}
+.r.joue{outline:4px solid #f2b632}
+.r.vide{border-style:dashed}
+.besoin{margin-top:14px;padding-top:12px;border-top:1.5px solid var(--line)}
+.besoin h2{font-size:15px;margin:0 0 8px}
+.besoin div{display:grid;grid-template-columns:1fr 1fr;grid-gap:8px}
+.besoin button{min-height:52px;padding:6px 8px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);font-size:15px;font-weight:700}
+.besoin button:first-child{grid-column:1/-1}
+.stop,.debut{width:100%;min-height:48px;margin-top:10px;border:1.5px solid var(--line);border-radius:14px;background:transparent;font-size:15px;font-weight:700}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <h1 id="titre">La visite du père Noël</h1>
+  <div id="page" hidden>
+    <div class="haut">
+      <div class="onglets" id="onglets" role="tablist" aria-label="Choix du script"></div>
+      <div class="fil" id="fil" role="group" aria-label="Étapes de la visite"></div>
+    </div>
+    <p id="info" aria-live="polite"></p>
+    <div id="liste"></div>
+    <button type="button" class="stop" id="stop" hidden>⏹ Arrêter le son</button>
+    <div class="besoin"><h2>Au besoin</h2><div id="secours"></div></div>
+    <button type="button" class="debut" id="debut">↺ Recommencer ce script</button>
+  </div>
+  <p id="attente" style="text-align:center">Un instant…</p>
+  <button type="button" class="stop" id="reessayer" hidden>Réessayer</button>
+</main>
+<script>
+// Variables globales en var et sans syntaxe récente (ancien Safari de l'iPhone, TJ-313).
+var API = /^(localhost|127\.)/.test(location.hostname) ? 'http://localhost:4000/api/perenoel' : 'https://movebox.onrender.com/api/perenoel';
+var jeton = null, D = null, sons = {}, o = 0, etat = null, lu = null, audio = new Audio(), CLE = 'pn_visite';
+var ICONES = { 'Entrée': '🚪', 'Sac': '🎒', 'Sapin': '🎄', 'Jasette': '💬', 'Cadeaux': '🎁', 'Départ': '👋' };
+var SECOURS = { 'secours-rire': '🎅', 'secours-gene': '😊', 'secours-peur': '🤝', 'secours-piege': '🤫', 'secours-tour': '⏳' };
+try { jeton = localStorage.getItem('pn_jeton'); } catch (e) {}
+function el(i) { return document.getElementById(i); }
+function esc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
+function demander(chemin) { return fetch(API + chemin, { headers: { Authorization: 'Bearer ' + jeton } }); }
+function garder() { try { localStorage.setItem(CLE, JSON.stringify({ o: o, etat: etat, le: Date.now() })); } catch (e) {} }
+function neuf() { return { e: 0, r: 0, vue: 0 }; }
+function etapes() { return D.visites[o].etapes; }
+
+// Tous les sons sont chargés d'avance : pendant la visite, un réseau lent ne coupe rien.
+function chargerSon(n) {
+  if (!sons[n]) sons[n] = demander('/visite/' + n).then(function (r) { if (!r.ok) throw new Error('son'); return r.blob(); })
+    .then(function (b) { return (sons[n] = { url: URL.createObjectURL(new Blob([b], { type: 'audio/mpeg' })) }); })
+    .catch(function (err) { delete sons[n]; throw err; });
+  return sons[n];
+}
+function toutCharger() {
+  var l = [], fait = 0, rate = 0, manque = 0, i;
+  D.visites.forEach(function (v) { v.etapes.forEach(function (e) { e.repliques.forEach(function (r) { if (r.pret) l.push(r.son); else manque++; }); }); });
+  D.secours.forEach(function (r) { if (r.pret) l.push(r.son); });
+  var total = l.length;
+  function suite() {
+    if (!l.length) { if (fait + rate === total && !lu) dire(rate ? rate + ' sons non chargés. Vérifie le réseau, puis recharge la page.' : manque ? 'Sons prêts, sauf ' + manque + ' voix à enregistrer.' : 'Tous les sons sont prêts.'); return; }
+    var n = l.shift(), p = sons[n] && sons[n].url ? Promise.resolve() : chargerSon(n);
+    p.then(function () { fait++; }, function () { rate++; }).then(function () { if (!lu) dire('Sons prêts : ' + fait + ' sur ' + total); suite(); });
+  }
+  for (i = 0; i < 4; i++) suite();
+}
+function dire(t) { el('info').textContent = t; }
+
+function dessiner() {
+  var x = etat[o], E = etapes();
+  el('onglets').innerHTML = D.visites.map(function (v, k) { return '<button type="button" role="tab" data-o="' + k + '" aria-selected="' + (k === o) + '">' + esc(v.titre) + '</button>'; }).join('');
+  el('fil').innerHTML = E.map(function (e, k) {
+    var fait = k < x.e;
+    return '<button type="button" data-e="' + k + '" class="' + (k === x.vue ? 'ici' : fait ? 'fait' : '') + '"' + (k === x.vue ? ' aria-current="step"' : '') + '><span aria-hidden="true">' + (fait && k !== x.vue ? '✓' : ICONES[e.nom] || k + 1) + '</span>' + esc(e.nom) + '</button>';
+  }).join('');
+  el('liste').innerHTML = E[x.vue].repliques.map(function (r, k) {
+    var fait = x.vue < x.e || (x.vue === x.e && k < x.r), suiv = x.vue === x.e && k === x.r, joue = lu && lu.son === r.son;
+    return '<button type="button" data-r="' + k + '" class="r' + (suiv ? ' suiv' : fait ? ' fait' : '') + (joue ? ' joue' : '') + (r.pret ? '' : ' vide') + '"><b aria-hidden="true">' + (joue ? '🔊' : fait ? '✓' : '▶') + '</b><span><small>' + esc(r.geste) + (r.pret ? '' : ' · voix à venir') + '</small>' + esc(r.texte) + '</span></button>';
+  }).join('');
+  el('stop').hidden = !lu;
+}
+function avancer(p) { // la réplique p est finie : la suivante devient rouge, et l'étape change toute seule
+  var x = etat[p.o], E = D.visites[p.o].etapes, e = p.e, r = p.r + 1;
+  if (r >= E[e].repliques.length) { e++; r = 0; }
+  x.e = e; x.r = r;
+  if (e < E.length) x.vue = e;
+  garder();
+  return e < E.length;
+}
+function arreter() { lu = null; audio.pause(); }
+function jouer(r, place) {
+  if (!r.pret) { dire('Cette voix n\'est pas encore enregistrée.'); return; }
+  arreter();
+  var moi = lu = { son: r.son, place: place }, s = sons[r.son];
+  function partir() {
+    if (lu !== moi) return;
+    audio.src = sons[r.son].url;
+    var p = audio.play();
+    if (p && p.catch) p.catch(function (err) { if (lu === moi && (!err || err.name !== 'AbortError')) { lu = null; dire('Le son n\'a pas démarré. Touche encore.'); dessiner(); } });
+  }
+  dire('Le père Noël parle…'); dessiner();
+  if (s && s.url) partir(); // tout de suite, dans le toucher : exigé par l'iPhone
+  else chargerSon(r.son).then(partir).catch(function () { if (lu === moi) { lu = null; dire('Son non chargé. Vérifie le réseau.'); dessiner(); } });
+}
+audio.addEventListener('ended', function () {
+  if (!lu) return;
+  var p = lu.place; lu = null;
+  dire(p ? (avancer(p) ? '' : 'Visite terminée. Joyeux Noël!') : '');
+  dessiner();
+});
+el('onglets').addEventListener('click', function (ev) {
+  var b = ev.target.closest('button'); if (!b) return;
+  arreter(); o = +b.getAttribute('data-o'); dire(''); garder(); dessiner();
+});
+el('fil').addEventListener('click', function (ev) {
+  var b = ev.target.closest('button'); if (!b) return;
+  etat[o].vue = +b.getAttribute('data-e'); garder(); dessiner();
+});
+el('liste').addEventListener('click', function (ev) {
+  var b = ev.target.closest('button'); if (!b) return;
+  var v = etat[o].vue, k = +b.getAttribute('data-r'), r = etapes()[v].repliques[k];
+  if (lu && lu.son === r.son) return; // double toucher : le son ne repart pas du début
+  jouer(r, { o: o, e: v, r: k });
+});
+el('secours').addEventListener('click', function (ev) {
+  var b = ev.target.closest('button'); if (b) jouer(D.secours[+b.getAttribute('data-s')], null);
+});
+el('stop').addEventListener('click', function () { arreter(); dire(''); dessiner(); });
+el('debut').addEventListener('click', function () { arreter(); etat[o] = neuf(); garder(); dire(''); dessiner(); window.scrollTo(0, 0); });
+
+function ouvrir() {
+  el('reessayer').hidden = true; el('attente').hidden = false; el('attente').textContent = 'Un instant…';
+  if (!jeton) { el('attente').textContent = 'Page introuvable.'; return; }
+  demander('/visite').then(function (r) {
+    if (r.status === 404 || r.status === 401) { el('attente').textContent = 'Page introuvable.'; return; }
+    if (!r.ok) throw new Error('visite');
+    return r.json().then(function (j) {
+      D = j; etat = D.visites.map(neuf);
+      try { // reprise si l'écran s'est rechargé pendant la visite (moins de 3 heures)
+        var g = JSON.parse(localStorage.getItem(CLE));
+        if (g && Date.now() - g.le < 3 * 3600000 && g.etat.length === etat.length) { o = g.o; etat = g.etat; }
+      } catch (e) {}
+      el('titre').textContent = D.titre;
+      el('secours').innerHTML = D.secours.map(function (r, k) { return '<button type="button" data-s="' + k + '">' + (SECOURS[r.son] || '') + ' ' + esc(r.titre) + '</button>'; }).join('');
+      el('attente').hidden = true; el('page').hidden = false;
+      dessiner(); toutCharger();
+    });
+  }).catch(function () { el('attente').textContent = 'Pas de connexion.'; el('reessayer').hidden = false; });
+}
+el('reessayer').addEventListener('click', ouvrir);
+ouvrir();
+</script>
+</body>
+</html>

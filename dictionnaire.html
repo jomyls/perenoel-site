@@ -233,6 +233,7 @@ function quandAjout() { return new Date(Date.now() - 5 * 3600000).getUTCHours() 
     <nav id="nav" aria-label="Catégories"></nav>
   </div></div>
 <main class="wrap">
+  <a class="envoi cadeau" id="visite" href="visite.html" style="text-align:center;text-decoration:none;line-height:30px;display:none" hidden>🎅 La visite en famille</a>
   <div class="detail" id="detail" hidden></div>
   <div class="pourtous"><h2 class="pt">Répliques pour tous <small>sans prénom</small></h2>
   <div id="cats"><p>Chargement du dictionnaire…</p></div></div>
@@ -894,6 +895,8 @@ ${boutonsMessages(p, actif)}`;
       if (retourStripe) say.innerHTML = `<div class="sit">Paiement</div><q>${esc(r.j.message || 'Paiement non confirmé.')}</q>`;
       return null;
     }).catch(() => null);
+  // TJ-395 : la visite en famille, pour l'accès d'administration seulement (le serveur refuse les autres)
+  accesPret.then(() => { var v = document.getElementById('visite'); v.hidden = !(acces && acces.appelEssai); v.style.display = v.hidden ? 'none' : 'block'; });
   var prenomsPrets = fetch('prenoms.json').then(r => r.json()).then(l => {
     prenoms = l.map(p => Object.assign({}, p, { cle: norm(p.nom) }));
     var vus = {};
