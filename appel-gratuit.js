@@ -1,6 +1,6 @@
 // TJ-365 : attendre un appel gratuit du père Noël, avec un prénom tiré au hasard par le serveur ; deux par téléphone, puis les forfaits.
 // L'écran d'appel vient de appel.js ; les fonctions liées à la fiche du dictionnaire sont remplacées ici.
-var agDemande = 0, agRestants = 2, agFinis = {}, agClients = false, agSonne = 0, agLocal = 0, agRejoue = false; // agRejoue : le même exemple, sans en prendre un autre
+var agDemande = 0, agRestants = 2, agFinis = {}, agSonne = 0, agLocal = 0, agRejoue = false; // agRejoue : le même exemple, sans en prendre un autre
 function agVisiteur() { // même numéro au hasard que les autres pages (TJ-317)
   var v = '';
   try { v = localStorage.getItem('pn_visiteur') || ''; } catch (e) {}
@@ -31,18 +31,14 @@ function agPartager(b) {
     .then(function () { b.textContent = 'Lien copié : collez-le dans un message'; setTimeout(function () { b.textContent = AG_PARTAGE; }, 4000); }, function () { prompt('Copiez ce lien :', u); });
 }
 function agAttendre(t) { return '<button type="button" class="gros" data-ag="attendre" data-b="exemple_1">' + apTel() + t + '</button>'; }
-// TJ-371 : l'appel avec le prénom de l'enfant à 2,99 $, ou le forfait 1 prénom ; les deux autres forfaits restent dans le dictionnaire.
+// TJ-393 : un seul achat, le forfait 1 prénom, qui comprend l'appel ; les deux autres forfaits restent dans le dictionnaire.
 var agNoms = null, agNom = null, agTexte = ''; // liste des prénoms, prénom choisi, texte tapé
 function agCle(t) { return String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z]/g, ''); }
 function agForfaits() {
-  // Avant le 25 décembre (heure du Québec), un forfait donne deux appels par prénom : avant et après Noël (TJ-360)
-  var quoi = Date.now() < Date.UTC(2026, 11, 25, 5) ? '2 appels : avant Noël, puis dès le 25' : 'L\'appel du père Noël';
   if (!agNoms) { agNoms = []; fetch('prenoms.json').then(function (r) { return r.json(); }).then(function (l) { agNoms = l.filter(function (p) { return !p.generique; }); agChercher(); }).catch(function () { agNoms = null; }); }
   return '<div class="offre299"><h2>Et si le père Noël appelait votre enfant par son prénom?</h2><p>Découvrez sa réaction en direct!</p>'
     + '<label for="ag299">Son prénom</label><input id="ag299" type="text" autocomplete="off" autocapitalize="words" maxlength="30" value="' + esc(agTexte) + '"><div class="choix299" id="agChoix"></div>'
-    + '<button type="button" class="gros" data-forfait="appel">' + apTel() + '<span id="agBouton">Son appel · 2,99 $</span></button><p class="note">Moins cher qu\'un café ☕ À réécouter sans limite pendant 1 an.</p>'
-    + '<p class="ou299">Ou toute la magie de Noël</p><button type="button" class="forfait" data-forfait="un"><span class="t299"><span>Le forfait complet, 1 an</span><b>9,99 $</b></span>'
-    + '<span class="l299">' + (agClients ? '✓ ' + quoi + '<br>' : '') + '✓ 50 messages avec son prénom<br>✓ À partager avec vos proches</span></button>'
+    + '<button type="button" class="gros" data-forfait="un" id="agBouton"></button><div id="agInclus"></div>'
     + '<p class="err299" id="agErr" role="alert"></p><p class="note">Paiement par carte de crédit - Stripe, sans abonnement. <a href="dictionnaire.html">Plusieurs enfants? Voir les forfaits</a></p><p class="note">' + AP_VENTE + '</p></div>';
 }
 function agChercher() { // trois prénoms au plus ; un prénom tapé en entier est choisi tout seul
@@ -50,7 +46,8 @@ function agChercher() { // trois prénoms au plus ; un prénom tapé en entier e
   if (!apEl('agChoix')) return;
   if (t) (agNoms || []).forEach(function (p) { var c = agCle(p.nom); if (c === t && !exact) exact = p; else if (c.indexOf(t) === 0 && l.length < 3) l.push(p); });
   if (!agNom || agCle(agNom.nom) !== t) agNom = exact;
-  apEl('agBouton').innerHTML = agNom ? 'Appel pour ' + esc(agNom.nom) + '<br>2,99 $' : 'Son appel · 2,99 $';
+  apEl('agBouton').textContent = '🔓 Débloquer ' + (agNom ? agNom.nom + ' ' : '') + '· 9,99 $';
+  apEl('agInclus').innerHTML = apInclus(agNom ? agNom.nom : '', 50, 86);
   apEl('agChoix').innerHTML = agNom ? '' : l.map(function (p) { return '<button type="button" data-ag="nom" data-id="' + esc(p.id) + '">' + esc(p.nom) + '</button>'; }).join('');
 }
 document.addEventListener('input', function (e) { if (e.target.id === 'ag299') { agTexte = e.target.value; apEl('agErr').textContent = ''; agChercher(); } });
@@ -59,7 +56,7 @@ function agFiche(etat, info) {
   if (etat === 'fini') h = '<h1>Le père Noël a parlé à ' + n + '!</h1><p class="exemple">Exemple avec un prénom au hasard</p><button type="button" class="gros contour" data-ag="reprendre">' + apTel() + 'Reprendre l\'appel</button>' + agForfaits() + apEnvoi(apP, false)
     + (agRestants > 0 ? '<button type="button" class="gros contour" data-ag="attendre" data-b="exemple_2">' + apTel() + 'Entendre un autre appel</button><p class="note">Il vous reste 1 exemple gratuit.</p>' : '');
   else if (etat === 'payer') { h = '<h1>Vos 2 exemples gratuits sont terminés</h1>' + agForfaits(); }
-  else if (etat === 'offre') { agClients = true; h = agForfaits() + '<button type="button" class="gros contour" data-ag="attendre" data-b="exemple_offre">' + apTel() + 'Écouter un exemple gratuit</button>'; } // retour de Stripe sans payer
+  else if (etat === 'offre') { h = agForfaits() + '<button type="button" class="gros contour" data-ag="attendre" data-b="exemple_offre">' + apTel() + 'Écouter un exemple gratuit</button>'; } // retour de Stripe sans payer
   else h = '<h1>Attendez un appel du père Noël</h1><p class="exemple">Exemple gratuit</p><p>Il appelle un enfant au hasard, parmi 1 400 prénoms. Lequel?</p>'
     + agAttendre(etat === 'reprendre' ? 'Reprendre l\'appel' : 'Entendre son appel') + '<button type="button" class="gros contour" data-ag="partager">' + AG_PARTAGE + '</button><p class="note">2 exemples gratuits. Montez le volume.</p>';
   apEl('fiche').innerHTML = (info ? '<p id="info" role="status">' + esc(info) + '</p>' : '') + h + dernier;
@@ -84,7 +81,7 @@ apLancer = function () {
   tic(); apHorloge = setInterval(tic, 250);
   chargement = apMessage ? Promise.resolve() : apSignaler().then(function () { return appelApi('/appel-gratuit?visiteur=' + VISITEUR); }).then(function (r) {
     if (d !== agDemande) return;
-    if (r.statut === 402) { agRestants = 0; agClients = !!r.j.appelClients; apSon.pause(); apAller('repos'); agDemande++; agFiche('payer'); return; }
+    if (r.statut === 402) { agRestants = 0; apSon.pause(); apAller('repos'); agDemande++; agFiche('payer'); return; }
     if (!r.ok) throw new Error(r.j.message || '');
     var s = atob(r.j.mp3), o = new Uint8Array(s.length), i;
     for (i = 0; i < s.length; i++) o[i] = s.charCodeAt(i);
@@ -115,7 +112,7 @@ apSignaler = function () {
     return appelApi('/appel-gratuit/fin', { visiteur: VISITEUR, prenom: x.split('|')[0] }).then(function (r) {
       if (!r.ok) return;
       apGarderAttente(apAttente().filter(function (y) { return y !== x; }));
-      agRestants = r.j.restants; agClients = !!r.j.appelClients;
+      agRestants = r.j.restants;
     }).catch(function () {});
   }));
 };
@@ -138,7 +135,7 @@ document.addEventListener('click', function (e) {
   }
   b.disabled = true; b.textContent = 'Ouverture du paiement…';
   function remettre(m) { b.disabled = false; b.innerHTML = avant; apEl('agErr').textContent = m; }
-  appelApi('/paiement', { forfait: f, prenom: agNom.id, page: 'appel', bouton: f === 'appel' ? 'exemple_appel' : 'exemple_forfait', visiteur: VISITEUR }).then(function (r) { if (r.j.url) location.href = r.j.url; else remettre(r.j.message || 'Paiement indisponible. Réessayez.'); })
+  appelApi('/paiement', { forfait: f, prenom: agNom.id, page: 'appel', bouton: 'exemple_forfait', visiteur: VISITEUR }).then(function (r) { if (r.j.url) location.href = r.j.url; else remettre(r.j.message || 'Paiement indisponible. Réessayez.'); })
     .catch(function () { remettre('Pas de connexion. Réessayez.'); });
 });
 if (/[?&]offre=1/.test(location.search)) { agFiche('offre'); apSignaler(); } else apLancer(); // apLancer signale aussi les fins en attente

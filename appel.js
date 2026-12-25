@@ -10,8 +10,8 @@ var apSon, apEcran;
 function apEl(i) { return document.getElementById(i); }
 function apTel(t) { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor"' + (t ? ' transform="rotate(135 12 12)"' : '') + ' d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg>'; }
 
-// TJ-387 : conditions affichées avant l'achat d'un appel ; même sens que CONDITIONS_VENTE du serveur (page Stripe)
-var AP_VENTE = 'Vente finale, sans remboursement pour un changement d\'avis. Si l\'appel ne joue pas au complet à cause d\'un problème de notre côté, écrivez-nous : nous le réparons ou le remboursons.';
+// TJ-387 : conditions affichées avant l'achat, page de l'exemple ; même sens que CONDITIONS_VENTE du serveur (page Stripe)
+var AP_VENTE = 'Vente finale, sans remboursement pour un changement d\'avis. Si un message ou un appel ne joue pas au complet à cause d\'un problème de notre côté, écrivez-nous : nous le réparons ou le remboursons.';
 
 // ===== Fiche du prénom =====
 function apFait(p) {
@@ -20,27 +20,16 @@ function apFait(p) {
   return apFaits[p.id] || null;
 }
 function apQuand(d) { d = new Date(d); return d.toLocaleDateString('fr-CA', { day: 'numeric', month: 'long' }) + ' à ' + d.getHours() + ' h ' + (d.getMinutes() < 10 ? '0' : '') + d.getMinutes(); }
-// TJ-375 (version A) : l'appel seul, proposé dans la fiche. Pas à un client à qui il reste un prénom : son forfait comprend l'appel.
-function apVente(p) {
-  var n = esc(p.nom);
-  return '<div class="ap-carte"><p class="urgent ap-titre">📞 Le père Noël appelle ' + n + '</p><p class="ap-fin">Il lui parle par son prénom. À réécouter sans limite pendant 1 an.</p>'
-    + '<button type="button" class="ap-grand" data-ap="acheter">' + apTel() + '<span>Appel pour ' + n + ' · 2,99&nbsp;$</span></button><p class="ap-err" id="apErr" role="alert"></p>'
-    + '<a class="ap-lien ap-exemple" href="appel-gratuit.html?de=fiche">' + apTel() + 'Écouter un appel<span class="tag">Exemple</span></a><p class="sur">Appel simulé à l\'écran, pas un vrai appel téléphonique.</p><p class="sur">' + AP_VENTE + '</p></div>';
-}
-function apAcheter(p, b) {
-  var avant = b.innerHTML;
-  function remettre(m) { b.disabled = false; b.innerHTML = avant; if (apEl('apErr')) apEl('apErr').textContent = m; }
-  b.disabled = true; b.textContent = 'Ouverture du paiement…'; apEl('apErr').textContent = '';
-  // Retour en arrière depuis Stripe : la page gardée par le téléphone retrouve son bouton
-  window.addEventListener('pageshow', function retour(e) { if (e.persisted) { window.removeEventListener('pageshow', retour); remettre(''); } });
-  appelApi('/paiement', { forfait: 'appel', prenom: p.id, page: 'appel', bouton: 'fiche_appel', visiteur: VISITEUR }).then(function (r) {
-    if (r.ok && r.j.url) location.href = r.j.url; else remettre(r.j.message || 'Paiement indisponible. Réessayez.');
-  }).catch(function () { remettre('Pas de connexion. Réessayez.'); });
+// TJ-393 : l'appel ne se vend plus seul (2,99 $) ; il est compris dans les forfaits. Exemple et inclusions, communs à la fiche et à la page de l'exemple.
+var AP_EXEMPLE = '<a class="ap-lien ap-exemple" href="appel-gratuit.html?de=fiche">' + apTel() + 'Écouter un appel<span class="tag">Exemple</span></a>';
+function apInclus(nom, messages, repliques) { // nom vide : prénom pas encore choisi
+  return '<ul class="ap-inclus"><li><b>L\'appel du père Noël</b> ' + (nom ? 'pour ' + esc(nom) : 'avec son prénom') + ', à réécouter sans limite</li><li><b>' + messages + ' messages</b> avec son prénom</li>'
+    + (repliques ? '<li><b>' + repliques + ' répliques</b> sans prénom</li>' : '') + '<li><b>Accès immédiat</b>, valide 1 an</li></ul>';
 }
 function apCarte(p) {
-  if (!p.generique && !couvre(p) && !(acces && acces.valide && acces.restants > 0)) return apVente(p);
   // Appel ouvert seulement si le serveur le dit (champ « appels » de l'accès) : sinon la page reste comme avant
   if (p.generique || !acces || !acces.appels) return '';
+  if (!couvre(p) && !(acces.valide && acces.restants > 0)) return ''; // rien à débloquer avec son forfait : l'encadré « Débloquer » suffit
   var n = esc(p.nom), le = couvre(p) && !acces.appelChoix && apFait(p), h;
   if (!couvre(p)) h = '<button type="button" class="ap-grand ferme" data-ap="offre">' + apTel() + '<span>Appel du père Noël<small>Inclus en débloquant ' + n + '</small></span></button>';
   else if (le) h = '<button type="button" class="ap-grand" data-ap="preparer">' + apTel() + '<span>Réécouter l\'appel<small>Écouté le ' + apQuand(le) + '</small></span></button>'; // TJ-390 : sans limite
@@ -219,7 +208,6 @@ function apClic(b) { // touchers dans la fiche ; renvoie vrai si le bouton est �
   if (d) { apDelai = +d; l = apEl('apDelais').children; for (i = 0; i < l.length; i++) l[i].setAttribute('aria-pressed', l[i] === b ? 'true' : 'false'); return true; }
   if (!a) return false;
   if (a === 'offre') montrerOffre(nomChoisi);
-  else if (a === 'acheter') apAcheter(nomChoisi, b);
   else if (a === 'preparer') { if (audio) audio.pause(); apPreparer(nomChoisi); }
   else if (a === 'envoyer') apEnvoyer(nomChoisi, b);
   else if (a === 'refaire') {

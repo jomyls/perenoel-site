@@ -120,7 +120,7 @@ function barres(j) {
   }).join('');
 }
 // TJ-391 : la fiche du prénom dans l'ordre de la page, même à zéro ; ailleurs, les boutons touchés seulement ; anciens boutons en une ligne
-var FICHE = ['ecoute|prenom', 'ecoute|ex_joyeux', 'ecoute|ex_manger', 'ecoute|ex_drole_rire', 'bouton|fiche_debloquer', 'paiement|fiche_appel', 'bouton|fiche_exemple'];
+var FICHE = ['ecoute|prenom', 'ecoute|ex_joyeux', 'ecoute|ex_manger', 'ecoute|ex_drole_rire', 'bouton|fiche_exemple', 'bouton|fiche_debloquer'];
 function ligneBouton(x, page) {
   return '<div><span>' + escH(x.nom) + '<small>' + (page ? escH(x.page) + ' · ' : '') + x.telephones + ' tél.'
     + (x.acheteurs ? ' · <span class="paye">' + x.acheteurs + (x.acheteurs > 1 ? ' ont acheté ensuite' : ' a acheté ensuite') + '</span>' : '') + '</small></span><b>' + Number(x.n) + '</b></div>';
@@ -184,7 +184,7 @@ function charger() {
       $('cle').hidden = true; $('vue').hidden = false;
       var ap = Number(j.achatsAppel) || 0, fo = Number(j.achats) - ap;
       $('nAch').textContent = Number(j.achats);
-      $('detailAch').innerHTML = ap + (ap > 1 ? ' appels' : ' appel') + ' à 2,99 $<br>' + fo + (fo > 1 ? ' forfaits' : ' forfait');
+      $('detailAch').innerHTML = (ap ? ap + (ap > 1 ? ' appels' : ' appel') + ' à 2,99 $<br>' : '') + fo + (fo > 1 ? ' forfaits' : ' forfait');
       // TJ-326 : prénoms payés à ajouter, affichés seulement s'il en reste (toutes périodes)
       var sm = (j.surMesure || []).filter(function (c) { return !c.pret; });
       $('surMesure').hidden = !sm.length;
