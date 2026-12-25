@@ -42,10 +42,10 @@ function apCarte(p) {
   // Appel ouvert seulement si le serveur le dit (champ « appels » de l'accès) : sinon la page reste comme avant
   if (p.generique || !acces || !acces.appels) return '';
   var n = esc(p.nom), le = couvre(p) && !acces.appelChoix && apFait(p), h;
-  if (!couvre(p)) h = '<button type="button" class="ap-grand ferme" data-ap="offre">' + apTel() + '<span>Appel du père Noël<small>1 appel inclus en débloquant ' + n + '</small></span></button>';
-  else if (le) h = '<div class="ap-fait">' + apTel() + '<span>Appel déjà utilisé<small>' + n + ' a parlé au père Noël le ' + apQuand(le) + '</small></span></div>';
-  else h = '<button type="button" class="ap-grand" data-ap="preparer">' + apTel() + '<span>' + (apCoupes[p.id] ? 'Reprendre l\'appel' : 'Appel du père Noël') + '<small>1 appel pour ' + n + '</small></span></button>';
-  return '<div class="ap-carte">' + h + '<p class="ap-fin">' + (le ? 'Ses messages restent à écouter sans limite.' : 'Appel simulé à l\'écran, pas un vrai appel téléphonique.') + '</p>'
+  if (!couvre(p)) h = '<button type="button" class="ap-grand ferme" data-ap="offre">' + apTel() + '<span>Appel du père Noël<small>Inclus en débloquant ' + n + '</small></span></button>';
+  else if (le) h = '<button type="button" class="ap-grand" data-ap="preparer">' + apTel() + '<span>Réécouter l\'appel<small>Écouté le ' + apQuand(le) + '</small></span></button>'; // TJ-390 : sans limite
+  else h = '<button type="button" class="ap-grand" data-ap="preparer">' + apTel() + '<span>' + (apCoupes[p.id] ? 'Reprendre l\'appel' : 'Appel du père Noël') + '<small>Pour ' + n + ', à réécouter sans limite</small></span></button>';
+  return '<div class="ap-carte">' + h + '<p class="ap-fin">' + 'Appel simulé à l\'écran, pas un vrai appel téléphonique.' + '</p>'
     + (apLienSpecial(p) ? '<button type="button" class="ap-lien" data-ap="special">💌 Envoyer l\'appel spécial à ' + n + '</button>' : couvre(p) && jeton ? apEnvoi(p, true) : '')
     + (le && acces.appelEssai ? '<button type="button" class="ap-refaire" data-ap="refaire">Essai : refaire l\'appel</button>' : '') + '</div>';
 }
@@ -67,7 +67,7 @@ function apPreparer(p) {
     + [[5, '5 s'], [10, '10 s'], [60, '1 min']].map(function (d) { return '<button type="button" data-apd="' + d[0] + '" aria-pressed="' + (d[0] === apDelai) + '">' + d[1] + '</button>'; }).join('') + '</div>'
     + '<button type="button" class="f ok payer" id="apLancer" data-ap="lancer" disabled>Préparation de l\'appel…</button>'
     + '<button type="button" class="lien retour" data-ap="tester" aria-pressed="false">Tester la sonnerie</button>'
-    + '<p class="ap-regle"><b>Rien n\'est perdu en cas de coupure.</b> L\'appel compte seulement quand le père Noël a fini de parler.</p>'
+    + '<p class="ap-regle"><b>Écoutez-le d\'abord sans l\'enfant pour vous préparer.</b> L\'appel se refait autant de fois que vous voulez.</p>'
     + '<p class="ap-regle">Appel simulé à l\'écran, pas un vrai appel téléphonique. Gardez cette page ouverte.</p>'
     + '<button type="button" class="lien retour" data-ap="fiche">Annuler</button></div>');
   voirDetail();
@@ -114,7 +114,7 @@ function apEnvoi(p, paye) {
   apLien(p).catch(function () {});
   return '<button type="button" class="ap-lien" data-ap="envoyer" data-apo="' + (paye ? 'paye' : 'exemple') + '">💌 Envoyer l\'appel à un proche</button>'
     + '<p class="ap-fin">Votre proche ouvre le lien, touche « Recevoir l\'appel », et le père Noël appelle ' + esc(p.nom) + '. '
-    + (paye ? 'Cet envoi n\'utilise pas votre appel.' : 'Gratuit pour lui aussi.') + '</p>';
+    + (paye ? '' : 'Gratuit pour lui aussi.') + '</p>';
 }
 function apEnvoyer(p, b) {
   var l = apLiens[p.id], titre = '💌 Envoyer l\'appel à un proche', u, texte;

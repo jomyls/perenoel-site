@@ -137,8 +137,9 @@ input[type=search]:focus{outline:3px solid var(--gold);outline-offset:1px}
 .offre input{width:100%;font:600 16px Nunito,sans-serif;padding:10px 12px;border-radius:10px;border:1.5px solid #ead9d2;margin:4px 0}
 /* TJ-341 (maquette A) : fonctionnement en 3 étapes et vrai bouton « J'ai déjà payé » */
 .offre .prime{display:flex;align-items:center;margin:10px 0 0;padding:8px 12px;border-radius:12px;border:2px dashed var(--gold);background:#fdf1d3;color:#3a2200;font-size:14px;font-weight:600;line-height:1.35}
-.offre .prime>span{font-size:24px;margin-right:10px}
+.offre .prime>span{flex:none;font-size:24px;margin-right:10px}
 .offre .prime b{display:block;font-weight:800}
+.offre .prime div{min-width:0}
 .offre .etapes{background:#f1f7f3;border-radius:12px;padding:10px 12px;margin:10px 0 0;font-size:14px;font-weight:600}
 .offre .etapes b{color:#1f5c3d;font-weight:800}
 .offre .etapes ol{list-style:none;margin:6px 0 0;padding:0;counter-reset:e}
@@ -672,8 +673,8 @@ ${boutonsMessages(p, actif)}`;
          <button type="button" class="lien" data-retour="1">Annuler</button>`
       : `<p>${texte || 'Débloquer toutes les répliques :'}</p>` + FORFAITS.map(f =>
           `<button type="button" class="f" data-forfait="${f[0]}"><span>${esc(nomForfait(f, p))}</span><b>${f[2]}</b></button>`).join('') +
-        // Bonus du 1er janvier : la ligne disparaît d'elle-même au jour de l'An (minuit, heure du Québec)
-        (Date.now() < Date.UTC(2027, 0, 1, 5) ? '<div class="prime"><span aria-hidden="true">🎁</span><div><b>En prime, le 1er janvier</b>Un courriel du père Noël pour <span id="primeQui"></span></div></div>' : '') +
+        // TJ-390 : la prime est l'appel du père Noël, compris dans tous les forfaits et réécoutable
+        '<div class="prime"><span aria-hidden="true">🎁</span><div><b>En prime : un appel du père Noël pour <span id="primeQui"></span></b>(simulé à l\'écran, à réécouter sans limite pour bien vous préparer)</div></div>' +
         '<button type="button" class="f ok payer" data-payer="un"></button>' +
         `<div class="etapes"><b>Aucun compte à créer</b><ol><li>Choisissez un forfait</li><li>Payez par carte de crédit</li><li>Tout se débloque sur ce téléphone</li></ol></div>
         <p class="sur">Paiement par carte de crédit - Stripe</p>
