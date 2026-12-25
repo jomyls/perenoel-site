@@ -25,7 +25,7 @@ function apVente(p) {
   var n = esc(p.nom);
   return '<div class="ap-carte"><p class="urgent ap-titre">📞 Le père Noël appelle ' + n + '</p><p class="ap-fin">Il lui parle par son prénom. À réécouter sans limite pendant 1 an.</p>'
     + '<button type="button" class="ap-grand" data-ap="acheter">' + apTel() + '<span>Appel pour ' + n + ' · 2,99&nbsp;$</span></button><p class="ap-err" id="apErr" role="alert"></p>'
-    + '<a class="ap-lien" href="appel-gratuit.html?de=fiche">Écouter un exemple gratuit</a><p class="sur">Appel simulé à l\'écran, pas un vrai appel téléphonique.</p><p class="sur">' + AP_VENTE + '</p></div>';
+    + '<a class="ap-lien ap-exemple" href="appel-gratuit.html?de=fiche">' + apTel() + 'Écouter un appel<span class="tag">Exemple</span></a><p class="sur">Appel simulé à l\'écran, pas un vrai appel téléphonique.</p><p class="sur">' + AP_VENTE + '</p></div>';
 }
 function apAcheter(p, b) {
   var avant = b.innerHTML;

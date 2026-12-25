@@ -8,6 +8,10 @@
 .ap-titre{margin:0;font-size:16px}
 .ap-titre+.ap-fin{margin:2px 0 8px}
 .ap-err{margin:6px 0 0;font-weight:700}.ap-err:empty{display:none}
+/* TJ-389 : l'exemple d'appel bien en vue, d'une autre couleur que l'achat */
+a.ap-lien.ap-exemple{min-height:58px;padding:6px 12px;border:0;border-radius:14px;background:#fff;color:#8e0c21;font-size:17px}
+.ap-exemple svg{flex:none;width:24px;height:24px;margin-right:8px}
+.ap-exemple .tag{flex:none;background:#5a3a00;color:#fdf1d3}
 a.ap-lien{display:flex;align-items:center;justify-content:center;text-decoration:none}
 .ap-fin{font-size:13.5px;line-height:1.4;margin:8px 0 0}
 .ap-info{font-weight:700;font-size:15px;margin:0 0 10px;padding:8px 12px;border-radius:12px;background:#ffffff1f}
