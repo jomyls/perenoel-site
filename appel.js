@@ -237,7 +237,9 @@ document.body.insertAdjacentHTML('beforeend', '<section id="apEcran" hidden aria
   + '<div id="apGOui"><button type="button" class="ap-rond" id="apOui" aria-labelledby="apTOui">' + apTel() + '</button><span id="apTOui">Répondre</span></div></div>'
   + '<div id="apSuite" hidden><button type="button" id="apEncore">Reprendre l\'appel</button><button type="button" id="apRetour">Retour</button></div></section>'
   + '<audio id="apSon" preload="auto" playsinline></audio>');
-apSon = apEl('apSon'); apEcran = apEl('apEcran');
+apSon = apEl('apSon');
+try { if (window.parent !== window && window.parent.PN_SON) apSon = window.parent.PN_SON; } catch (e) {} // TJ-396 : lecteur déjà débloqué par le toucher (exemple-appel.js)
+apEcran = apEl('apEcran');
 apEl('apOui').addEventListener('click', function () {
   if (apPhase === 'sonne') apRepondre();
   else if (apPhase === 'pause') { apAller('parle'); apTic(); apHorloge = setInterval(function () { if (!apSon.paused) apTic(); }, 250); apLire(); }

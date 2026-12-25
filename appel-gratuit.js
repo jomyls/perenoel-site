@@ -1,6 +1,6 @@
 // TJ-365 : attendre un appel gratuit du père Noël, avec un prénom tiré au hasard par le serveur ; deux par téléphone, puis les forfaits.
 // L'écran d'appel vient de appel.js ; les fonctions liées à la fiche du dictionnaire sont remplacées ici.
-var agDemande = 0, agRestants = 2, agFinis = {}, agSonne = 0, agLocal = 0, agRejoue = false; // agRejoue : le même exemple, sans en prendre un autre
+var agDemande = 0, agRestants = 2, agFinis = {}, agSonne = 0, agLocal = 0, agRejoue = false, agMuet = false; // agMuet : son bloqué par le téléphone ; agRejoue : le même exemple, sans en prendre un autre
 function agVisiteur() { // même numéro au hasard que les autres pages (TJ-317)
   var v = '';
   try { v = localStorage.getItem('pn_visiteur') || ''; } catch (e) {}
@@ -77,7 +77,7 @@ apLancer = function () {
   apAller('attente'); apJouer(AP_SONS.silence, true);
   apEl('apNom').hidden = apEl('apLieu').hidden = false;
   agSonne = Date.now() + AG_DECOMPTE * 1000;
-  function tic() { var r = Math.ceil((agSonne - Date.now()) / 1000); apEl('apEtat').textContent = 'Le père Noël ouvre son grand livre…\n' + (r > 0 ? 'Appel dans ' + r + ' s' : 'Un instant…'); return r <= 0; }
+  function tic() { var r = Math.ceil((agSonne - Date.now()) / 1000); apEl('apEtat').textContent = 'Le père Noël ouvre son grand livre…\n' + (agMuet ? 'Touchez l\'écran pour le son' : r > 0 ? 'Appel dans ' + r + ' s' : 'Un instant…'); return r <= 0; }
   tic(); apHorloge = setInterval(tic, 250);
   chargement = apMessage ? Promise.resolve() : apSignaler().then(function () { return appelApi('/appel-gratuit?visiteur=' + VISITEUR); }).then(function (r) {
     if (d !== agDemande) return;
@@ -94,10 +94,14 @@ apLancer = function () {
     clearInterval(apHorloge); apHorloge = setInterval(function () { if (tic()) apSonner(); }, 250);
   }).catch(function () { if (d === agDemande) apQuitter('Pas de connexion. Réessayez.'); });
 };
-// Arrivé par un lien, sans toucher : la sonnerie peut être bloquée. L'écran sonne quand même ; toucher l'écran ou « Répondre » lance le son.
+// Arrivé par un lien reçu, sans toucher : la sonnerie peut être bloquée. L'écran le dit ; toucher l'écran ou « Répondre » lance le son.
+function agSon(muet) { agMuet = muet; if (apPhase === 'sonne') apEl('apEtat').textContent = muet ? 'Appel entrant…\nTouchez l\'écran pour le son' : 'Appel entrant…'; }
 apLire = function () {
   var p = apSon.play();
-  if (p && p.catch) p.catch(function (err) { if ((!err || err.name !== 'AbortError') && apPhase === 'parle') apPause(); });
+  if (p && p.then) p.then(function () { agSon(false); }, function (err) {
+    if (err && err.name === 'AbortError') return;
+    if (apPhase === 'parle') apPause(); else agSon(true);
+  });
 };
 apEcran.addEventListener('click', function (e) { if ((apPhase === 'attente' || apPhase === 'sonne') && apSon.paused && !e.target.closest('button')) apLire(); });
 // Terminé ou raccroché : la page rouge revient toute seule
@@ -135,7 +139,7 @@ document.addEventListener('click', function (e) {
   }
   b.disabled = true; b.textContent = 'Ouverture du paiement…';
   function remettre(m) { b.disabled = false; b.innerHTML = avant; apEl('agErr').textContent = m; }
-  appelApi('/paiement', { forfait: f, prenom: agNom.id, page: 'appel', bouton: 'exemple_forfait', visiteur: VISITEUR }).then(function (r) { if (r.j.url) location.href = r.j.url; else remettre(r.j.message || 'Paiement indisponible. Réessayez.'); })
+  appelApi('/paiement', { forfait: f, prenom: agNom.id, page: 'appel', bouton: 'exemple_forfait', visiteur: VISITEUR }).then(function (r) { if (r.j.url) window.top.location.href = r.j.url; else remettre(r.j.message || 'Paiement indisponible. Réessayez.'); })
     .catch(function () { remettre('Pas de connexion. Réessayez.'); });
 });
 if (/[?&]offre=1/.test(location.search)) { agFiche('offre'); apSignaler(); } else apLancer(); // apLancer signale aussi les fins en attente
