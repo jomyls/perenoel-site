@@ -1,6 +1,6 @@
 // TJ-365 : attendre un appel gratuit du père Noël, avec un prénom tiré au hasard par le serveur ; deux par téléphone, puis les forfaits.
 // L'écran d'appel vient de appel.js ; les fonctions liées à la fiche du dictionnaire sont remplacées ici.
-var agDemande = 0, agRestants = 2, agFinis = {}, agClients = false, agSonne = 0, agLocal = 0;
+var agDemande = 0, agRestants = 2, agFinis = {}, agClients = false, agSonne = 0, agLocal = 0, agRejoue = false; // agRejoue : le même exemple, sans en prendre un autre
 function agVisiteur() { // même numéro au hasard que les autres pages (TJ-317)
   var v = '';
   try { v = localStorage.getItem('pn_visiteur') || ''; } catch (e) {}
@@ -56,7 +56,7 @@ function agChercher() { // trois prénoms au plus ; un prénom tapé en entier e
 document.addEventListener('input', function (e) { if (e.target.id === 'ag299') { agTexte = e.target.value; apEl('agErr').textContent = ''; agChercher(); } });
 function agFiche(etat, info) {
   var n = apP ? esc(apP.nom) : '', h, dernier = '<p class="note">Appel simulé à l\'écran, pas un vrai appel téléphonique. Voix de synthèse.</p>';
-  if (etat === 'fini') h = '<h1>Le père Noël a parlé à ' + n + '!</h1><p class="exemple">Exemple avec un prénom au hasard</p>' + agForfaits() + apEnvoi(apP, false)
+  if (etat === 'fini') h = '<h1>Le père Noël a parlé à ' + n + '!</h1><p class="exemple">Exemple avec un prénom au hasard</p><button type="button" class="gros contour" data-ag="reprendre">' + apTel() + 'Reprendre l\'appel</button>' + agForfaits() + apEnvoi(apP, false)
     + (agRestants > 0 ? '<button type="button" class="gros contour" data-ag="attendre" data-b="exemple_2">' + apTel() + 'Entendre un autre appel</button><p class="note">Il vous reste 1 exemple gratuit.</p>' : '');
   else if (etat === 'payer') { h = '<h1>Vos 2 exemples gratuits sont terminés</h1>' + agForfaits(); }
   else if (etat === 'offre') { agClients = true; h = agForfaits() + '<button type="button" class="gros contour" data-ag="attendre" data-b="exemple_offre">' + apTel() + 'Écouter un exemple gratuit</button>'; } // retour de Stripe sans payer
@@ -72,13 +72,16 @@ apFiche = function (p, info) { // retour de l'écran d'appel
   if (apPhase !== 'repos') apAller('repos');
   if (apMessage && apFaits[p.id]) { if (!agFinis[p.id]) { agFinis[p.id] = 1; agLocal++; } agRestants = Math.min(agRestants, 2 - agLocal); agFiche('fini'); } else agFiche(apMessage ? 'reprendre' : '', info);
 };
-// Le toucher débloque le son tout de suite (iPhone) ; l'appel est chargé pendant l'attente
+// TJ-392 : écran d'appel et décompte de 5 s ; l'appel est chargé pendant ce temps. Un toucher dans la page débloque le son (iPhone).
+var AG_DECOMPTE = 5;
 apLancer = function () {
   var d = ++agDemande, chargement;
-  if (!apP || apFaits[apP.id]) { apP = { id: '', nom: '' }; apMessage = null; }
+  if (!agRejoue && (!apP || apFaits[apP.id])) { apP = { id: '', nom: '' }; apMessage = null; }
   apAller('attente'); apJouer(AP_SONS.silence, true);
-  apEl('apEtat').textContent = 'Le père Noël ouvre son grand livre…\nGardez le téléphone près de vous';
-  agSonne = Date.now() + 5000 + Math.random() * 5000;
+  apEl('apNom').hidden = apEl('apLieu').hidden = false;
+  agSonne = Date.now() + AG_DECOMPTE * 1000;
+  function tic() { var r = Math.ceil((agSonne - Date.now()) / 1000); apEl('apEtat').textContent = 'Le père Noël ouvre son grand livre…\n' + (r > 0 ? 'Appel dans ' + r + ' s' : 'Un instant…'); return r <= 0; }
+  tic(); apHorloge = setInterval(tic, 250);
   chargement = apMessage ? Promise.resolve() : apSignaler().then(function () { return appelApi('/appel-gratuit?visiteur=' + VISITEUR); }).then(function (r) {
     if (d !== agDemande) return;
     if (r.statut === 402) { agRestants = 0; agClients = !!r.j.appelClients; apSon.pause(); apAller('repos'); agDemande++; agFiche('payer'); return; }
@@ -91,9 +94,19 @@ apLancer = function () {
   });
   chargement.then(function () {
     if (d !== agDemande) return;
-    apHorloge = setInterval(function () { if (Date.now() >= agSonne) apSonner(); }, 250);
+    clearInterval(apHorloge); apHorloge = setInterval(function () { if (tic()) apSonner(); }, 250);
   }).catch(function () { if (d === agDemande) apQuitter('Pas de connexion. Réessayez.'); });
 };
+// Arrivé par un lien, sans toucher : la sonnerie peut être bloquée. L'écran sonne quand même ; toucher l'écran ou « Répondre » lance le son.
+apLire = function () {
+  var p = apSon.play();
+  if (p && p.catch) p.catch(function (err) { if ((!err || err.name !== 'AbortError') && apPhase === 'parle') apPause(); });
+};
+apEcran.addEventListener('click', function (e) { if ((apPhase === 'attente' || apPhase === 'sonne') && apSon.paused && !e.target.closest('button')) apLire(); });
+// Terminé ou raccroché : la page rouge revient toute seule
+function agRetour() { setTimeout(function () { if (apPhase === 'termine' || apPhase === 'coupe') apQuitter(''); }, 1200); }
+apSon.addEventListener('ended', agRetour);
+apEl('apNon').addEventListener('click', agRetour);
 // Fins d'appel gardées à part : ne jamais les mêler à celles des forfaits payés (pn_appels_finis)
 apAttente = function () { try { return JSON.parse(localStorage.getItem('pn_gratuits_finis')) || []; } catch (e) { return []; } };
 apGarderAttente = function (l) { try { localStorage.setItem('pn_gratuits_finis', JSON.stringify(l)); } catch (e) {} };
@@ -112,7 +125,8 @@ document.addEventListener('click', function (e) {
   var b = e.target.closest ? e.target.closest('[data-ag],[data-forfait],[data-ap="envoyer"]') : null, f, avant;
   if (!b) return;
   if (b.getAttribute('data-ap')) { apEnvoyer(apP, b); return; }
-  if (b.getAttribute('data-ag') === 'attendre') { apLancer(); agNoter(b.getAttribute('data-b')); return; }
+  if (b.getAttribute('data-ag') === 'reprendre') { agRejoue = true; apLancer(); agNoter('exemple_reprendre'); return; }
+  if (b.getAttribute('data-ag') === 'attendre') { agRejoue = false; apLancer(); agNoter(b.getAttribute('data-b')); return; }
   if (b.getAttribute('data-ag') === 'partager') { agPartager(b); return; }
   if (b.getAttribute('data-ag') === 'nom') {
     agNom = agNoms.filter(function (p) { return p.id === b.getAttribute('data-id'); })[0]; agTexte = agNom.nom; apEl('ag299').value = agTexte; agChercher(); return;
@@ -127,5 +141,4 @@ document.addEventListener('click', function (e) {
   appelApi('/paiement', { forfait: f, prenom: agNom.id, page: 'appel', bouton: f === 'appel' ? 'exemple_appel' : 'exemple_forfait', visiteur: VISITEUR }).then(function (r) { if (r.j.url) location.href = r.j.url; else remettre(r.j.message || 'Paiement indisponible. Réessayez.'); })
     .catch(function () { remettre('Pas de connexion. Réessayez.'); });
 });
-agFiche(/[?&]offre=1/.test(location.search) ? 'offre' : '');
-apSignaler();
+if (/[?&]offre=1/.test(location.search)) { agFiche('offre'); apSignaler(); } else apLancer(); // apLancer signale aussi les fins en attente
